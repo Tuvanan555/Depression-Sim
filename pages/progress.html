@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ความคืบหน้า | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/content.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+
+  <style>
+    .stat-card-premium {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s cubic-bezier(0.4,0,0.2,1), box-shadow 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .stat-card-premium::after {
+      content: '';
+      position: absolute; bottom: -20px; right: -20px;
+      width: 90px; height: 90px;
+      background: radial-gradient(circle, var(--card-color, rgba(91,107,248,0.08)) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .stat-card-premium:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .stat-card-premium .card-icon {
+      width: 46px; height: 46px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 16px;
+    }
+    .stat-card-premium .card-val {
+      font-size: 2.2rem; font-weight: 800; line-height: 1;
+      background: var(--grad-main); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 4px;
+    }
+    .stat-card-premium .card-val.mint-val {
+      background: linear-gradient(135deg, #10B981 0%, #059669 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .stat-card-premium .card-lbl { font-size: var(--text-sm); color: var(--text-muted); font-weight: 500; }
+  </style>
+</head>
+<body class="app-layout">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="app-content">
+    <app-header title-key="nav.progress" title="ความคืบหน้าของฉัน"></app-header>
+
+    <main class="app-main" style="max-width: 960px;">
+      <div class="page-header animate-in">
+        <h2 class="page-title" data-i18n="progress.title">แดชบอร์ดความคืบหน้า</h2>
+        <p class="page-subtitle" data-i18n="progress.subtitle">ติดตามการเรียนรู้และพัฒนาการของคุณ</p>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid animate-in" style="margin-bottom:32px; animation-delay: 0.1s;">
+        <div class="stat-card-premium" style="--card-color:rgba(91,107,248,0.08);">
+          <div class="card-icon" style="background:var(--accent-light);">🌟</div>
+          <div class="card-val" id="stat-stages">0</div>
+          <div class="card-lbl" data-i18n="dashboard.stages_done">ด่านที่ผ่านแล้ว</div>
+        </div>
+        <div class="stat-card-premium" style="--card-color:rgba(139,92,246,0.08);">
+          <div class="card-icon" style="background:var(--purple-light);">📚</div>
+          <div class="card-val" id="stat-progress">0%</div>
+          <div class="card-lbl" data-i18n="dashboard.progress">เปอร์เซ็นต์จบหลักสูตร</div>
+        </div>
+        <div class="stat-card-premium" style="--card-color:rgba(16,185,129,0.08);">
+          <div class="card-icon" style="background:var(--mint-light);">🧠</div>
+          <div class="card-val mint-val" id="stat-level">—</div>
+          <div class="card-lbl" style="color:var(--mint);" data-i18n="progress.level">ระดับนักเรียน</div>
+        </div>
+      </div>
+
+      <!-- Test scores + Assessments -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(400px, 1fr));gap:24px;margin-bottom:32px;" class="animate-in" style="animation-delay: 0.2s;">
+        <div class="card" style="padding:28px;">
+          <h3 style="font-family:var(--font-heading);font-size:var(--text-lg);margin-bottom:24px;display:flex;align-items:center;gap:8px;">
+            📊 <span data-i18n="progress.scores">คะแนนแบบทดสอบ</span>
+          </h3>
+          <div style="display:flex;flex-direction:column;gap:24px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+                <span style="font-weight:600;color:var(--text-primary);" data-i18n="progress.pretest">ก่อนเรียน (Pre-test)</span>
+                <span id="pretest-score" style="color:var(--accent);font-weight:700;">—</span>
+              </div>
+              <div class="progress"><div class="progress-bar" id="pretest-bar" style="width:0%;"></div></div>
+            </div>
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:10px;">
+                <span style="font-weight:600;color:var(--text-primary);" data-i18n="progress.posttest">หลังเรียน (Post-test)</span>
+                <span id="posttest-score" style="color:var(--mint);font-weight:700;">—</span>
+              </div>
+              <div class="progress"><div class="progress-bar mint" id="posttest-bar" style="width:0%;"></div></div>
+            </div>
+          </div>
+          <div id="score-diff" style="margin-top:20px;padding:14px 18px;background:var(--surface);border-radius:var(--radius-md);font-size:var(--text-sm);display:none;border-left:4px solid var(--accent);"></div>
+        </div>
+
+        <div class="card" style="padding:28px;">
+          <h3 style="font-family:var(--font-heading);font-size:var(--text-lg);margin-bottom:24px;display:flex;align-items:center;gap:8px;">
+            🩺 <span data-i18n="progress.latest_assess">ประเมินสุขภาพจิตล่าสุด</span>
+          </h3>
+          <div id="latest-assessments" style="min-height: 120px; display: flex; flex-direction: column; justify-content: center;">
+            <p style="color:var(--text-muted);text-align:center;padding:16px 0;" data-i18n="progress.no_assess">ยังไม่มีการประเมิน</p>
+          </div>
+          <div style="text-align:center;margin-top:20px;">
+            <a href="assessment.html" class="btn btn-secondary btn-full" data-i18n="progress.new_assess">ทำแบบประเมินใหม่</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chapter progress -->
+      <div class="chart-section animate-in" style="animation-delay: 0.3s;">
+        <div class="chart-title">
+          <span>📚</span> 
+          <span data-i18n="progress.chapter_progress">ความคืบหน้ารายบทเรียน</span>
+        </div>
+        <div class="chart-bars" id="chart-bars">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <chatbot-widget></chatbot-widget>
+
+  <script type="module">
+    async function init() {
+      try {
+      const user = await window.guard.setupProtectedRoute();
+      if (!user) return;
+
+      const [progressList, testResults, assessments] = await Promise.all([
+        window.data.getUserProgress(user.id),
+        window.data.getTestResults(user.id),
+        window.data.getAssessmentHistory(user.id)
+      ]);
+
+      const chapters = window.content.getAllChapters();
+      const totalStages = chapters.reduce((s, ch) => s + ch.stages.length, 0);
+      const completedStages = progressList.filter(p => p.completed).length;
+      const progressPercent = totalStages > 0 ? Math.round((completedStages / totalStages) * 100) : 0;
+
+      document.getElementById('stat-stages').textContent = completedStages;
+      document.getElementById('stat-progress').textContent = progressPercent + '%';
+
+
+
+      // Level
+      let levelText = 'ผู้เริ่มต้น';
+      if (progressPercent >= 80) levelText = 'ผู้เชี่ยวชาญ';
+      else if (progressPercent >= 40) levelText = 'ผู้เรียนรู้';
+      else if (progressPercent >= 10) levelText = 'นักสำรวจ';
+      
+      const levelEl = document.getElementById('stat-level');
+      levelEl.textContent = levelText;
+
+      // Test scores
+      const pre  = testResults.find(r => r.test_type === 'pre');
+      const post = testResults.find(r => r.test_type === 'post');
+
+      if (pre) {
+        const pct = pre.total > 0 ? Math.round((pre.score / pre.total) * 100) : 0;
+        document.getElementById('pretest-score').textContent = `${pre.score} / ${pre.total} (${pct}%)`;
+        document.getElementById('pretest-bar').style.width = pct + '%';
+      }
+      if (post) {
+        const pct = post.total > 0 ? Math.round((post.score / post.total) * 100) : 0;
+        document.getElementById('posttest-score').textContent = `${post.score} / ${post.total} (${pct}%)`;
+        document.getElementById('posttest-bar').style.width = pct + '%';
+      }
+      if (pre && post) {
+        const prePct  = pre.total  > 0 ? Math.round((pre.score  / pre.total)  * 100) : 0;
+        const postPct = post.total > 0 ? Math.round((post.score / post.total) * 100) : 0;
+        const diff = postPct - prePct;
+        const diffEl = document.getElementById('score-diff');
+        diffEl.style.display = 'block';
+        const improved = diff >= 0;
+        diffEl.style.borderLeftColor = improved ? 'var(--mint)' : 'var(--danger)';
+        const label = improved ? '📈 พัฒนาขึ้น' : '📉 ลดลง';
+        const afterLabel = 'หลังเรียน';
+        diffEl.innerHTML = `${label} <strong style="color:${improved?'var(--mint)':'var(--danger)'};">` +
+          `${improved ? '+' : ''}${diff}%</strong> ${afterLabel}`;
+      }
+
+      // Assessments
+      if (assessments.length > 0) {
+        const latestByType = {};
+        // Sort descending by date so first one seen is latest
+        assessments.sort((a,b) => new Date(b.taken_at) - new Date(a.taken_at));
+        assessments.forEach(a => { if (!latestByType[a.test_type]) latestByType[a.test_type] = a; });
+        document.getElementById('latest-assessments').innerHTML = Object.values(latestByType).map(a => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <span style="font-weight:600;font-size:var(--text-base);">${a.test_type.toUpperCase()}</span>
+              <div style="color:var(--text-muted);font-size:12px;margin-top:2px;">${new Date(a.taken_at).toLocaleDateString('th-TH')}</div>
+            </div>
+            <span class="badge" style="padding:6px 12px; background:${a.result_level==='normal'?'var(--mint-light)':a.result_level==='severe'||a.result_level==='at_risk'?'var(--danger-light)':'var(--warning-light)'};
+              color:${a.result_level==='normal'?'#065F46':a.result_level==='severe'||a.result_level==='at_risk'?'var(--danger)':'#92400E'}; font-size:13px;">
+              ${a.result_level || 'ไม่ระบุ'}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      // ─── Render Progress Chart ───────────────────────────────
+      const chartBars = document.getElementById('chart-bars');
+      chartBars.innerHTML = '';
+      chapters.forEach(chapter => {
+        const chCompleted = progressList.filter(p => p.chapter_id === chapter.id && p.completed).length;
+        const pct = chapter.stages.length > 0
+          ? Math.round((chCompleted / chapter.stages.length) * 100) : 0;
+
+        const row = document.createElement('div');
+        row.className = 'chart-row';
+        row.innerHTML = `
+          <div class="chart-label" title="${chapter.title}">${chapter.icon} ${chapter.title}</div>
+          <div class="chart-bar-bg">
+            <div class="chart-bar-fill" style="width: 0%; background: ${chapter.color};"
+              data-target="${pct}"></div>
+          </div>
+          <div class="chart-pct">${pct}%</div>
+        `;
+        chartBars.appendChild(row);
+      });
+
+      // Animate bars after render
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          document.querySelectorAll('.chart-bar-fill').forEach(bar => {
+            bar.style.width = bar.dataset.target + '%';
+          });
+        }, 150);
+      });
+
+
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
+

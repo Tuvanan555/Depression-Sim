@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-i18n="test.posttest_title">แบบทดสอบหลังเรียน | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+</head>
+<body class="app-layout" style="background: var(--surface);">
+
+  <div class="app-content" style="margin-left: 0;">
+    <header class="app-header" style="justify-content: center;">
+      <h1 class="header-title" style="text-align:center;flex:none;">🎓 <span data-i18n="test.posttest_title">แบบทดสอบหลังเรียน (Post-test)</span></h1>
+    </header>
+
+    <main class="app-main" style="max-width: 800px; padding-top: 48px;">
+      <!-- Intro -->
+      <div id="intro-view" style="text-align:center;padding:40px;background:white;border-radius:var(--radius-lg);border:1px solid var(--border);">
+        <div style="font-size:56px;margin-bottom:16px;">🏆</div>
+        <h2 style="font-size:var(--text-2xl);font-weight:700;margin-bottom:12px;" id="intro-title">ยินดีด้วย!</h2>
+        <p id="intro-desc" style="color:var(--text-secondary);margin-bottom:8px;line-height:1.7;"></p>
+        <p style="color:var(--text-muted);font-size:var(--text-sm);margin-bottom:32px;" data-i18n="test.post_intro_time">⏱️ ประมาณ 5 นาที</p>
+        <button id="start-btn" class="btn btn-primary btn-lg" style="min-width:200px;" data-i18n="test.start_test">เริ่มทำแบบทดสอบ</button>
+
+        <div id="skip-hint" style="display:none;margin-top:16px;">
+          <p style="color:var(--text-muted);font-size:var(--text-sm);" data-i18n="test.skip_hint">ไม่พบคำถามใน database</p>
+          <button id="skip-btn" class="btn btn-ghost btn-sm" style="margin-top:8px;" data-i18n="test.skip_dev">ข้ามแบบทดสอบ (dev mode)</button>
+        </div>
+      </div>
+
+      <!-- Quiz -->
+      <div id="quiz-view" class="quiz-wrap" style="display:none;">
+        <div class="card" style="padding:32px;">
+          <div class="quiz-header">
+            <div class="progress" style="margin-bottom:12px;height:8px;">
+              <div id="quiz-progress-bar" class="progress-bar" style="width:0%;"></div>
+            </div>
+            <div class="quiz-q-label"><span data-i18n="test.q_label">คำถามที่</span> <span id="q-current">1</span>/<span id="q-total">10</span></div>
+            <div class="quiz-question" id="q-text" data-i18n="test.loading_qs">กำลังโหลดคำถาม...</div>
+          </div>
+          <div class="quiz-options" id="q-options"></div>
+          <div style="margin-top:32px;display:flex;justify-content:space-between;">
+            <button id="prev-btn" class="btn btn-ghost" disabled data-i18n="test.prev_btn">← ย้อนกลับ</button>
+            <button id="next-btn" class="btn btn-primary" disabled data-i18n="test.next_btn">ข้อต่อไป →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div id="result-view" style="display:none;text-align:center;padding:48px;background:white;border-radius:var(--radius-lg);border:1px solid var(--border);">
+        <div style="font-size:72px;margin-bottom:16px;">🏆</div>
+        <h2 style="font-size:var(--text-3xl);font-weight:700;margin-bottom:8px;" data-i18n="test.post_result_title">ยอดเยี่ยมมาก!</h2>
+        <p style="color:var(--text-secondary);margin-bottom:24px;" data-i18n="test.post_score_label">คะแนนทดสอบหลังเรียนของคุณ</p>
+        <div style="font-size:72px;font-weight:700;color:var(--accent);line-height:1;margin-bottom:8px;">
+          <span id="score-text">0</span><span style="font-size:28px;color:var(--text-muted);">/<span id="score-total">10</span></span>
+        </div>
+        <div id="compare-bar" style="max-width:320px;margin:24px auto;padding:16px;background:var(--surface);border-radius:var(--radius-md);text-align:left;"></div>
+        <p style="color:var(--text-secondary);margin-bottom:36px;" data-i18n="test.post_thanks">ขอบคุณที่ร่วมเรียนรู้เกี่ยวกับโรคซึมเศร้า 💚</p>
+        <a href="dashboard.html" class="btn btn-primary btn-lg" style="min-width:200px;" data-i18n="test.to_dashboard_btn">กลับสู่หน้าหลัก</a>
+        <a href="progress.html" class="btn btn-ghost btn-lg" style="min-width:200px;margin-left:12px;" data-i18n="test.view_progress">ดูพัฒนาการ 📈</a>
+      </div>
+    </main>
+  </div>
+
+  <script type="module">
+    async function init() {
+      try {
+      const user = await window.guard.setupProtectedRoute();
+      if (!user) return;
+
+      const params = new URLSearchParams(window.location.search);
+      const chapterId = params.get('chapter') ? parseInt(params.get('chapter'), 10) : null;
+
+      // ตั้งค่า intro text
+      function updateIntroText() {
+        if (chapterId) {
+          document.getElementById('intro-title').textContent = 'ยินดีด้วยที่เรียนจบบทที่ ' + chapterId;
+          document.getElementById('intro-desc').textContent = 'ทำแบบทดสอบเพื่อวัดความรู้ที่ได้จากบทที่ ' + chapterId;
+        } else {
+          document.getElementById('intro-title').textContent = 'ยินดีด้วยที่คุณเรียนจบทุกบทเรียนแล้ว!';
+          document.getElementById('intro-desc').textContent = 'ทำแบบทดสอบเพื่อวัดความรู้ที่ได้ทั้งหมด';
+        }
+      }
+      updateIntroText();
+
+      let questions = [];
+      let currentIdx = 0;
+      const answers = {};
+
+      document.getElementById('start-btn').addEventListener('click', async () => {
+        window.ui.showLoading('กำลังเตรียมคำถาม...');
+        try {
+          questions = await window.data.getTestQuestions('post', chapterId);
+          if (!questions || questions.length === 0) {
+            document.getElementById('skip-hint').style.display = 'block';
+            window.ui.showToast('ไม่พบคำถามใน database', 'warning');
+            return;
+          }
+          document.getElementById('q-total').textContent = questions.length;
+          document.getElementById('intro-view').style.display = 'none';
+          document.getElementById('quiz-view').style.display = 'block';
+          renderQuestion();
+        } catch (err) {
+          console.error(err);
+          document.getElementById('skip-hint').style.display = 'block';
+          window.ui.showToast('ไม่สามารถดึงคำถามได้: ' + err.message, 'error');
+        } finally {
+          window.ui.hideLoading();
+        }
+      });
+
+      document.getElementById('skip-btn')?.addEventListener('click', async () => {
+        window.ui.showLoading('บันทึกข้อมูล...');
+        try {
+          await window.data.saveTestResult(user.id, chapterId, 'post', 0, 0, []);
+        } catch (e) { console.warn(e); }
+        window.ui.hideLoading();
+        window.location.href = 'dashboard.html';
+      });
+
+      function renderQuestion() {
+        const q = questions[currentIdx];
+        document.getElementById('q-current').textContent = currentIdx + 1;
+        document.getElementById('quiz-progress-bar').style.width =
+          ((currentIdx / questions.length) * 100) + '%';
+        
+        // Translate question text
+        const lang = window.i18n ? window.i18n.getLanguage() : (localStorage.getItem('lang') || 'th');
+        let qText = q.question_text;
+        if (lang === 'en' && q.question_text_en) {
+          qText = q.question_text_en;
+        }
+        document.getElementById('q-text').textContent = qText;
+
+        const container = document.getElementById('q-options');
+        container.innerHTML = '';
+        const opts = Array.isArray(q.options) ? q.options : JSON.parse(q.options || '[]');
+        opts.forEach((opt, idx) => {
+          const div = document.createElement('div');
+          div.className = 'quiz-option' + (answers[q.id] === (opt.id ?? idx) ? ' selected' : '');
+          
+          let optText = opt.option_text || opt.text || opt;
+          if (lang === 'en' && opt.option_text_en) optText = opt.option_text_en;
+          else if (lang === 'en' && opt.text_en) optText = opt.text_en;
+
+          div.innerHTML = `<div class="quiz-dot">${['A','B','C','D'][idx]}</div><div>${optText}</div>`;
+          div.addEventListener('click', () => {
+            container.querySelectorAll('.quiz-option').forEach(el => el.classList.remove('selected'));
+            div.classList.add('selected');
+            answers[q.id] = opt.id ?? idx;
+            document.getElementById('next-btn').disabled = false;
+          });
+          container.appendChild(div);
+        });
+
+        document.getElementById('prev-btn').disabled = currentIdx === 0;
+        document.getElementById('next-btn').disabled = answers[q.id] === undefined;
+        
+        const nextBtn = document.getElementById('next-btn');
+        nextBtn.textContent = currentIdx === questions.length - 1 ? 'ส่งคำตอบ' : 'ข้อถัดไป';
+      }
+      
+      function renderCompareBar() {
+        const diffTextElem = document.getElementById('compare-diff-text');
+        if (diffTextElem) {
+          const diff = parseInt(diffTextElem.dataset.diff, 10);
+          diffTextElem.textContent = diff >= 0 ? 
+            ((window.i18n ? window.i18n.getLanguage() : 'th') === 'en' ? '📈 Improved +' : '📈 พัฒนาขึ้น +') + diff + '%' : 
+            ((window.i18n ? window.i18n.getLanguage() : 'th') === 'en' ? '📉 Decreased ' : '📉 ลดลง ') + Math.abs(diff) + '%';
+        }
+      }
+
+      window.addEventListener('langchange', () => {
+        if (document.getElementById('intro-view').style.display !== 'none') {
+          updateIntroText();
+        }
+        if (document.getElementById('quiz-view').style.display === 'block' && questions.length > 0) {
+          renderQuestion();
+        }
+        if (document.getElementById('result-view').style.display === 'block') {
+          renderCompareBar();
+        }
+      });
+
+      document.getElementById('prev-btn').addEventListener('click', () => {
+        if (currentIdx > 0) { currentIdx--; renderQuestion(); }
+      });
+      document.getElementById('next-btn').addEventListener('click', async () => {
+        if (currentIdx < questions.length - 1) { currentIdx++; renderQuestion(); }
+        else await submitTest();
+      });
+
+      async function submitTest() {
+        window.ui.showLoading('กำลังประมวลผลคะแนน...');
+        try {
+          let score = 0;
+          const answerLog = [];
+          questions.forEach(q => {
+            const chosen = answers[q.id];
+            const opts = Array.isArray(q.options) ? q.options : JSON.parse(q.options || '[]');
+            const sel = opts.find((o, i) => (o.id ?? i) === chosen);
+            const correct = sel?.is_correct ?? false;
+            if (correct) score++;
+            answerLog.push({ q_id: q.id, chosen, correct });
+          });
+
+          await window.data.saveTestResult(user.id, chapterId, 'post', score, questions.length, answerLog);
+
+          document.getElementById('quiz-view').style.display = 'none';
+          document.getElementById('result-view').style.display = 'block';
+          document.getElementById('score-text').textContent = score;
+          document.getElementById('score-total').textContent = questions.length;
+
+          // เปรียบเทียบกับ pre-test
+          try {
+            const allResults = await window.data.getTestResults(user.id);
+            const pre = allResults.find(r => r.test_type === 'pre');
+            if (pre) {
+              const preScore = pre.score;
+              const prePct  = Math.round((preScore / pre.total) * 100);
+              const postPct = Math.round((score / questions.length) * 100);
+              const diff    = postPct - prePct;
+                document.getElementById('compare-bar').innerHTML = `
+                  <p style="font-weight:600;margin-bottom:8px;">เปรียบเทียบกับก่อนเรียน</p>
+                  <div style="display:flex;gap:8px;align-items:center;margin-bottom:4px;">
+                    <span style="width:80px;font-size:13px;">ก่อนเรียน</span>
+                    <div style="flex:1;background:#eee;border-radius:99px;height:8px;">
+                      <div style="width:${prePct}%;background:var(--accent);border-radius:99px;height:8px;"></div>
+                    </div>
+                    <span style="width:40px;font-size:13px;font-weight:600;">${prePct}%</span>
+                  </div>
+                  <div style="display:flex;gap:8px;align-items:center;">
+                    <span style="width:80px;font-size:13px;">หลังเรียน</span>
+                    <div style="flex:1;background:#eee;border-radius:99px;height:8px;">
+                      <div style="width:${postPct}%;background:var(--mint);border-radius:99px;height:8px;"></div>
+                    </div>
+                    <span style="width:40px;font-size:13px;font-weight:600;">${postPct}%</span>
+                  </div>
+                  <p id="compare-diff-text" data-diff="${diff}" style="margin-top:8px;font-size:13px;color:${diff>=0?'var(--mint)':'var(--danger)'};">
+                     ${diff >= 0 ? 
+                      ((window.i18n ? window.i18n.getLanguage() : 'th') === 'en' ? '📈 Improved +' : '📈 พัฒนาขึ้น +') : 
+                      ((window.i18n ? window.i18n.getLanguage() : 'th') === 'en' ? '📉 Decreased ' : '📉 ลดลง ')}${Math.abs(diff)}%
+                  </p>`;
+                if (window.i18n) window.i18n.updateDOM(document.getElementById('compare-bar'));
+            }
+          } catch (e) { console.warn(e); }
+        } catch (err) {
+          console.error(err);
+          window.ui.showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        } finally {
+          window.ui.hideLoading();
+        }
+      }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
+

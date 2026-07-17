@@ -1,0 +1,727 @@
+// 
+//  Static content: chapters, stages, knowledge summaries
+//  2Q / 9Q / 8Q assessment question banks (clinical tools)
+// 
+
+export const CHAPTERS = [
+  {
+    id: 1,
+    title: '',
+    description: '',
+    icon: '',
+    color: '#74B9FF',
+    colorLight: '#EBF5FF',
+    totalStages: 9,
+    subchapters: [
+      {
+        id: '1.1',
+        title: '',
+        stages: [
+          {
+            id: 1,
+            title: '',
+            code: 'GEN001',
+            emoji: '',
+            content: `  (   )      `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                '  2-3 ',
+                '  40-70%',
+                ' ',
+                ''
+              ],
+              advice: '   '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 2,
+            title: '',
+            code: 'BRN002',
+            emoji: '',
+            content: ` hyper intensities  subcortical regions  (structural brain imaging)   (prefrontal cortex) `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                'Prefrontal cortex ',
+                'Amygdala () ',
+                ' ',
+                ' '
+              ],
+              advice: ' '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 3,
+            title: '',
+            code: 'SER003',
+            emoji: '',
+            content: `   (Serotonin)  (Norepinephrine)      (Antidepressants) `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                'Serotonin   ',
+                'Norepinephrine ',
+                'Dopamine ',
+                ' SSRI  Serotonin '
+              ],
+              advice: ' Serotonin  Endorphin '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 4,
+            title: '',
+            code: 'HPA004',
+            emoji: '',
+            content: `HPA axis (Hypothalamic-Pituitary-Adrenal axis)     adrenal axis, thyroid hormone  growth hormones  cortisol `,
+            knowledgeSummary: {
+              title: 'HPA Axis ',
+              points: [
+                'HPA axis ',
+                'Cortisol  Hippocampus',
+                '',
+                ' cortisol'
+              ],
+              advice: '     HPA axis'
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 5,
+            title: ' ',
+            code: 'SLP005',
+            emoji: '',
+            content: ` (abnormalities in sleep neurophysiology)  (abnormal regulation of sleep-wake cycle)    `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                ' 90%  ',
+                'REM sleep ',
+                '',
+                ''
+              ],
+              advice: '-  '
+            },
+            gameUrl: 'about:blank'
+          }
+        ]
+      },
+      {
+        id: '1.2',
+        title: '',
+        stages: [
+          {
+            id: 6,
+            title: '',
+            code: 'PSY006',
+            emoji: '',
+            content: `      `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                '',
+                '',
+                '',
+                ''
+              ],
+              advice: ''
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 7,
+            title: '',
+            code: 'COG007',
+            emoji: '',
+            content: `    (Cognitive Triad)  Automatic Negative Thoughts    `,
+            knowledgeSummary: {
+              title: 'Cognitive Distortions',
+              points: [
+                'Cognitive Triad:   ',
+                'All-or-nothing thinking:  ',
+                'Catastrophizing: ',
+                'CBT '
+              ],
+              advice: ': "?" '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 8,
+            title: '',
+            code: 'BHV008',
+            emoji: '',
+            content: `      (rumination)  `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                'Learned helplessness: ',
+                'Rumination () ',
+                'Behavioral activation: ',
+                ' '
+              ],
+              advice: '   (Action before motivation)'
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 9,
+            title: '',
+            code: 'SOC009',
+            emoji: '',
+            content: `          `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                '',
+                '',
+                '',
+                'Interpersonal Therapy (IPT) '
+              ],
+              advice: '  '
+            },
+            gameUrl: 'about:blank'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 2,
+    title: '',
+    description: '',
+    icon: '',
+    color: '#00B894',
+    colorLight: '#E8FBF5',
+    totalStages: 3,
+    subchapters: [
+      {
+        id: '2.1',
+        title: '',
+        stages: [
+          {
+            id: 1,
+            title: '',
+            code: 'EXP101',
+            emoji: '',
+            content: `             `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                '',
+                ' (Assertiveness) ',
+                '',
+                ''
+              ],
+              advice: '  "......"  '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 2,
+            title: '',
+            code: 'PER102',
+            emoji: '',
+            content: `  (Empathy)    (Feelings Managing Skills) `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                '',
+                'Empathy  ',
+                ' ',
+                ' STOP: Stop, Take a breath, Observe, Proceed'
+              ],
+              advice: ' '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 3,
+            title: '',
+            code: 'CON103',
+            emoji: '',
+            content: `     (Problem Solving Skills)  `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                ' ',
+                ' SMART Goals: Specific, Measurable, Achievable, Relevant, Time-bound',
+                '',
+                ' Mindfulness '
+              ],
+              advice: '     '
+            },
+            gameUrl: 'about:blank'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 3,
+    title: '',
+    description: ' ',
+    icon: '',
+    color: '#A29BFE',
+    colorLight: '#F0EEFF',
+    totalStages: 5,
+    subchapters: [
+      {
+        id: '3.1',
+        title: '',
+        stages: [
+          {
+            id: 1,
+            title: '',
+            code: 'MOD201',
+            emoji: '',
+            content: `Mood symptoms       (markedly diminished interest or pleasure)       `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                ' 2 ',
+                ' Anhedonia',
+                '',
+                ''
+              ],
+              advice: '  '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 2,
+            title: '',
+            code: 'THK202',
+            emoji: '',
+            content: `Cognitive symptoms          `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                ' ',
+                '',
+                '',
+                ''
+              ],
+              advice: '  1323 '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 3,
+            title: '',
+            code: 'MTR203',
+            emoji: '',
+            content: `Motivational symptoms        Avolition`,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                'Avolition ',
+                ' ',
+                'Behavioral Activation ',
+                ' '
+              ],
+              advice: ' " 5 "   5   '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 4,
+            title: '',
+            code: 'SOM204',
+            emoji: '',
+            content: `Somatic symptoms          (Psychomotor retardation) `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                '  ""',
+                '',
+                '',
+                ''
+              ],
+              advice: ':   '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 5,
+            title: '',
+            code: 'REL205',
+            emoji: '',
+            content: `Relationship symptoms        `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                ' ',
+                ' ',
+                '',
+                'Interpersonal Therapy '
+              ],
+              advice: '    '
+            },
+            gameUrl: 'about:blank'
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: 4,
+    title: '',
+    description: '  ',
+    icon: '',
+    color: '#FDCB6E',
+    colorLight: '#FFFBF0',
+    totalStages: 8,
+    subchapters: [
+      {
+        id: '4.1',
+        title: '',
+        stages: [
+          {
+            id: 1,
+            title: ' Anhedonia',
+            code: 'ANH301',
+            emoji: '',
+            content: `Anhedonia        `,
+            knowledgeSummary: {
+              title: ' Anhedonia',
+              points: [
+                'Anhedonia  ',
+                '',
+                'Behavioral Activation ',
+                ''
+              ],
+              advice: ' Anhedonia   '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 2,
+            title: '',
+            code: 'REJ302',
+            emoji: '',
+            content: ` (Rejection Sensitivity)   `,
+            knowledgeSummary: {
+              title: 'Rejection Sensitivity',
+              points: [
+                '',
+                '',
+                '',
+                'CBT '
+              ],
+              advice: '  "?" '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 3,
+            title: '',
+            code: 'UNF303',
+            emoji: '',
+            content: ` (Worthlessness)      `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                ' ',
+                'Self-compassion ',
+                ' ',
+                ''
+              ],
+              advice: ' Self-compassion:  '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 4,
+            title: '',
+            code: 'EMO304',
+            emoji: '',
+            content: ` (Emotion Regulation)        Mindfulness,   Grounding `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                '4-7-8 Breathing:  4   7  8',
+                'Grounding 5-4-3-2-1:  5 , 4 , 3  ',
+                '',
+                'Mindfulness '
+              ],
+              advice: '  3    '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 5,
+            title: '',
+            code: 'COP305',
+            emoji: '',
+            content: `Coping strategies         Mindfulness `,
+            knowledgeSummary: {
+              title: 'Coping Strategies',
+              points: [
+                '',
+                ' 30  3-5 ',
+                ' Mindfulness Meditation  10 ',
+                ''
+              ],
+              advice: ' 1323  24  '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 6,
+            title: '',
+            code: 'EMP306',
+            emoji: '',
+            content: `Empathy      `,
+            knowledgeSummary: {
+              title: '',
+              points: [
+                '',
+                ': ""',
+                ' ""  "" ',
+                ' "?" '
+              ],
+              advice: ' '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 7,
+            title: '',
+            code: 'SNS307',
+            emoji: '',
+            content: `Self-awareness          trigger `,
+            knowledgeSummary: {
+              title: 'Self-awareness ',
+              points: [
+                ' trigger  ',
+                ' Mood Tracker ',
+                '',
+                ''
+              ],
+              advice: ' Mood Journal:  1-10    trigger '
+            },
+            gameUrl: 'about:blank'
+          },
+          {
+            id: 8,
+            title: '',
+            code: 'NET308',
+            emoji: '',
+            content: `Support Network          `,
+            knowledgeSummary: {
+              title: ' Support Network',
+              points: [
+                '',
+                ' Support Group ',
+                ' ( ) ',
+                ''
+              ],
+              advice: ' ""  '
+            },
+            gameUrl: 'about:blank'
+          }
+        ]
+      }
+    ]
+  }
+]
+
+//  Helper: Get stage by chapter/stage id 
+
+export function getStage(chapterId, stageId) {
+  const chapter = CHAPTERS.find(c => c.id === chapterId)
+  if (!chapter) return null
+  for (const sub of chapter.subchapters) {
+    const stage = sub.stages.find(s => s.id === stageId)
+    if (stage) return { chapter, subchapter: sub, stage }
+  }
+  return null
+}
+
+export function getChapter(chapterId) {
+  return CHAPTERS.find(c => c.id === chapterId) || null
+}
+
+export function getChapterStages(chapterId) {
+  const chapter = CHAPTERS.find(c => c.id === chapterId)
+  if (!chapter) return []
+  return chapter.subchapters.flatMap(sub => sub.stages)
+}
+
+//  2Q Assessment 
+
+export const QUESTIONS_2Q = [
+  {
+    id: 1,
+    text: ' 2     ?',
+    options: ['', ' (1-6 )', ' (7-11 )', ' (12-14 )'],
+    scores: [0, 1, 2, 3]
+  },
+  {
+    id: 2,
+    text: ' 2   ?',
+    options: ['', ' (1-6 )', ' (7-11 )', ' (12-14 )'],
+    scores: [0, 1, 2, 3]
+  }
+]
+
+export function interpret2Q(score) {
+  if (score <= 1) return {
+    level: 'normal',
+    label: '',
+    color: '#00B894',
+    description: ' ',
+    recommend: ''
+  }
+  return {
+    level: 'positive',
+    label: '',
+    color: '#FDCB6E',
+    description: '  9Q ',
+    recommend: ' 9Q'
+  }
+}
+
+//  9Q Assessment (PHQ-9 adapted) 
+
+export const QUESTIONS_9Q = [
+  { id: 1, text: '  ' },
+  { id: 2, text: '' },
+  { id: 3, text: '   ' },
+  { id: 4, text: ' ' },
+  { id: 5, text: '' },
+  { id: 6, text: '  ' },
+  { id: 7, text: '   ' },
+  { id: 8, text: '   ' },
+  { id: 9, text: ' ' }
+]
+
+export const OPTIONS_9Q = [
+  { label: '', score: 0 },
+  { label: '', score: 1 },
+  { label: '', score: 2 },
+  { label: '', score: 3 }
+]
+
+export function interpret9Q(score) {
+  if (score <= 6) return {
+    level: 'normal', label: '', color: '#00B894',
+    description: ' ',
+    recommend: ''
+  }
+  if (score <= 12) return {
+    level: 'mild', label: '', color: '#FDCB6E',
+    description: ' ',
+    recommend: ''
+  }
+  if (score <= 18) return {
+    level: 'moderate', label: '', color: '#F39C12',
+    description: ' ',
+    recommend: ''
+  }
+  return {
+    level: 'severe', label: '', color: '#D63031',
+    description: ' ',
+    recommend: '  1323'
+  }
+}
+
+//  8Q Assessment (Suicidal Risk) 
+
+export const QUESTIONS_8Q = [
+  { id: 1, text: ' ' },
+  { id: 2, text: '' },
+  { id: 3, text: '' },
+  { id: 4, text: '' },
+  { id: 5, text: '' },
+  { id: 6, text: ' ' },
+  { id: 7, text: '' },
+  { id: 8, text: ' ' }
+]
+
+export const OPTIONS_8Q = [
+  { label: '', score: 0 },
+  { label: '', score: 1 },
+  { label: '', score: 2 },
+  { label: '', score: 3 }
+]
+
+export function interpret8Q(score, answers) {
+  // Q3  Q4  >= 1 = 
+  const immediateRisk = (answers[2] >= 1 || answers[3] >= 1)
+  if (immediateRisk || score >= 16) return {
+    level: 'at_risk', label: '', color: '#D63031',
+    description: ' ',
+    recommend: ' 1323  ',
+    emergency: true
+  }
+  if (score >= 8) return {
+    level: 'moderate', label: '', color: '#FDCB6E',
+    description: ' ',
+    recommend: '',
+    emergency: false
+  }
+  return {
+    level: 'low', label: '', color: '#00B894',
+    description: ' ',
+    recommend: '',
+    emergency: false
+  }
+}
+
+// 
+//  Helper functions  expose chapters with flattened stages
+// 
+
+export function getAllChapters() {
+  return CHAPTERS.map(ch => ({
+    ...ch,
+    stages: (ch.subchapters || []).flatMap(sub => sub.stages || [])
+  }))
+}
+
+export function getChapterById(id) {
+  const numId = parseInt(id, 10)
+  const ch = CHAPTERS.find(c => c.id === numId)
+  if (!ch) return null
+  return {
+    ...ch,
+    stages: (ch.subchapters || []).flatMap(sub => sub.stages || [])
+  }
+}
+
+export function getStageById(chapterId, stageId) {
+  const ch = getChapterById(chapterId)
+  if (!ch) return null
+  return ch.stages.find(s => s.id === parseInt(stageId, 10)) || null
+}
+
+export function getAllStages() {
+  return getAllChapters().flatMap(ch =>
+    ch.stages.map(s => ({ ...s, chapterId: ch.id }))
+  )
+}
+
+//  Expose to window 
+window.content = {
+  CHAPTERS,
+  getAllChapters,
+  getChapterById,
+  getStageById,
+  getAllStages,
+  QUESTIONS_2Q,
+  QUESTIONS_9Q,
+  QUESTIONS_8Q,
+  OPTIONS_9Q,
+  OPTIONS_8Q,
+  interpret2Q,
+  interpret9Q,
+  interpret8Q
+}
+
+ 
+ 

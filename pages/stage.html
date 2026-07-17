@@ -1,0 +1,233 @@
+﻿<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เนื้อหาบทเรียน | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/content.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+</head>
+<body class="app-layout">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="app-content">
+    <app-header title-key="header.stage_content" title="เนื้อหาบทเรียน"></app-header>
+
+    <main class="app-main" style="max-width: 860px;">
+      <a href="#" id="back-link" style="display:inline-flex;align-items:center;gap:6px;color:var(--text-secondary);margin-bottom:24px;font-weight:500;text-decoration:none;transition: color 0.2s;" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--text-secondary)'">
+        ← <span data-i18n="quiz.back_to_stages">กลับไปหน้ารายการด่าน</span>
+      </a>
+
+      <div class="card animate-in" style="padding: 48px 40px; box-shadow: var(--shadow-md); border-radius: var(--radius-xl);">
+        <div style="font-size: 64px; margin-bottom: 20px; text-align: center;" id="st-icon">📄</div>
+        <h2 class="page-title" id="st-title" style="text-align: center; margin-bottom: 36px; font-size: var(--text-3xl);">กำลังโหลด...</h2>
+
+        <!-- เนื้อหา -->
+        <div id="st-content" style="font-size: var(--text-lg); line-height: 1.9; color: var(--text-primary); margin-bottom: 48px;"></div>
+
+        <!-- รหัสด่าน -->
+        <div id="code-section" style="background: var(--surface); border: 2px dashed var(--border-strong); border-radius: var(--radius-xl); padding: 36px 28px; margin-bottom: 36px; text-align: center;">
+          <div style="font-size: 40px; margin-bottom: 16px;">🔐</div>
+          <h3 style="font-family: var(--font-heading); font-size: var(--text-xl); margin-bottom: 12px; color: var(--text-primary);" data-i18n="stage.pass_code_title">กรอกรหัสผ่านด่าน</h3>
+          <p style="color: var(--text-secondary); font-size: var(--text-base); margin-bottom: 24px;" data-i18n="stage.pass_code_desc">รหัสอยู่ใน <strong>เนื้อหาด้านบน</strong> (ดูที่โค้ดด่าน)</p>
+          <div style="display:flex; gap: 12px; max-width: 400px; margin: 0 auto;">
+            <input id="code-input" type="text" class="form-input"
+              data-i18n="stage.pass_code_placeholder"
+              placeholder="เช่น GEN001"
+              style="text-transform:uppercase; letter-spacing: 3px; font-weight: 700; font-size: var(--text-xl); text-align: center; flex: 1; padding: 14px; border-radius: var(--radius-lg);"
+              maxlength="10">
+            <button id="submit-code-btn" class="btn btn-primary" style="min-width: 120px; font-size: var(--text-lg); border-radius: var(--radius-lg);" data-i18n="stage.pass_code_confirm">ยืนยัน</button>
+          </div>
+          <p id="code-hint" style="color: var(--text-muted); font-size: var(--text-sm); margin-top: 16px; font-weight: 500;"></p>
+        </div>
+
+        <!-- สรุปความรู้ (แสดงหลังผ่านด่าน) -->
+        <div id="knowledge-summary" class="knowledge-card" style="display: none; margin-bottom: 40px; box-shadow: var(--shadow-sm);">
+          <h3 class="knowledge-title" id="ks-title" data-i18n="stage.summary">สรุปความรู้</h3>
+          <div class="knowledge-points" id="ks-points" style="font-size: var(--text-lg); line-height: 1.6;"></div>
+          <div class="knowledge-advice" id="ks-advice" style="font-size: var(--text-base); line-height: 1.6;"></div>
+        </div>
+
+        <!-- ปุ่มถัดไป (แสดงหลังผ่านด่าน) -->
+        <div id="next-section" style="display:none; text-align: center; border-top: 1px solid var(--border); padding-top: 32px;">
+          <button id="next-btn" class="btn btn-primary btn-lg" style="min-width: 240px; box-shadow: 0 4px 20px var(--accent-glow);">ด่านถัดไป →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <chatbot-widget></chatbot-widget>
+
+  <script type="module">
+    // Make sure it runs as a module to access window globals
+    async function init() {
+      try {
+      const user = await window.guard.setupProtectedRoute();
+      if (!user) return;
+
+      const params = new URLSearchParams(window.location.search);
+      const chapterId = parseInt(params.get('ch'), 10);
+      const stageId   = parseInt(params.get('st'), 10);
+
+      const backLink = document.getElementById('back-link');
+      backLink.href = chapterId ? `map.html?id=${chapterId}` : 'dashboard.html';
+
+      if (!chapterId || !stageId) {
+        window.location.href = 'dashboard.html';
+        return;
+      }
+
+      const chapter = window.content.getChapterById(chapterId);
+      if (!chapter) { window.location.href = 'dashboard.html'; return; }
+
+      const stage = chapter.stages.find(s => s.id === stageId);
+      if (!stage) { window.location.href = `map.html?id=${chapterId}`; return; }
+
+      // ── แสดงเนื้อหา ──────────────────────────────────────────
+      document.getElementById('st-icon').textContent = stage.emoji || '📄';
+      document.getElementById('st-title').textContent = stage.title;
+      document.getElementById('st-content').innerHTML =
+        `<p>${stage.content.replace(/\n/g, '</p><p>') }</p>` +
+        `<div style="margin-top:28px;padding:16px 20px;background:var(--accent-light);border-left: 4px solid var(--accent); border-radius:0 var(--radius-md) var(--radius-md) 0;font-size:var(--text-base);">` +
+        `📌 รหัสด่านนี้คือ: <strong style="color:var(--accent-dark);letter-spacing:2px;font-size:var(--text-lg); margin-left: 8px;">${stage.code}</strong></div>`;
+
+      // ── ตรวจว่าผ่านด่านนี้แล้วหรือยัง ────────────────────────
+      const progressList = await window.data.getUserProgress(user.id);
+      const alreadyDone = progressList.some(
+        p => p.chapter_id === chapterId && p.stage_id === stageId && p.completed
+      );
+
+      if (alreadyDone) {
+        showKnowledge();
+        showNext();
+        const t = window.i18n ? window.i18n.t.bind(window.i18n) : (k) => k;
+        document.getElementById('code-section').innerHTML =
+          `<div style="text-align:center;"><span style="font-size:48px;">✅</span><p style="font-weight:700;font-size:var(--text-lg);margin-top:12px;color:var(--mint);">${t('stage.completed_alert')}</p></div>`;
+      }
+
+      // ── กรอกรหัส ─────────────────────────────────────────────
+      const codeInput  = document.getElementById('code-input');
+      const submitBtn  = document.getElementById('submit-code-btn');
+      const codeHint   = document.getElementById('code-hint');
+
+      // กด Enter ในช่อง input
+      codeInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submitBtn.click();
+      });
+
+      submitBtn.addEventListener('click', async () => {
+        const inputCode = codeInput.value.trim().toUpperCase();
+        const t = window.i18n ? window.i18n.t.bind(window.i18n) : (k) => k;
+        if (!inputCode) {
+          codeHint.textContent = t('stage.code_hint_empty');
+          return;
+        }
+
+        window.ui.showLoading(t('stage.saving_code'));
+        try {
+          let success = false;
+
+          // ลอง Supabase RPC ก่อน
+          try {
+            const result = await window.data.validateStageCode(
+              user.id, chapterId, stageId, inputCode
+            );
+            success = result?.success === true;
+          } catch (rpcErr) {
+            console.warn('RPC fallback to local check:', rpcErr);
+            // Fallback: เทียบกับ local content
+            success = inputCode === (stage.code || '').toUpperCase();
+            if (success) {
+              // บันทึกผ่าน insert โดยตรง (ถ้า RLS อนุญาต)
+              try {
+                const { supabase } = await import('../lib/supabase.js');
+                await supabase.from('user_progress').upsert({
+                  user_id: user.id,
+                  chapter_id: chapterId,
+                  stage_id: stageId,
+                  completed: true,
+                  code_used: inputCode,
+                  completed_at: new Date().toISOString()
+                }, { onConflict: 'user_id,chapter_id,stage_id' });
+              } catch (insertErr) { console.warn('Insert error:', insertErr); }
+            }
+          }
+
+          if (success) {
+            codeHint.style.color = 'var(--mint)';
+            codeHint.textContent = t('stage.code_hint_correct');
+            submitBtn.disabled = true;
+            codeInput.disabled = true;
+            window.ui.showToast(t('stage.save_correct_toast'), 'success');
+            showKnowledge();
+            showNext();
+          } else {
+            codeHint.style.color = 'var(--danger)';
+            codeHint.textContent = t('stage.code_hint_incorrect');
+            codeInput.focus();
+          }
+        } catch (err) {
+          console.error(err);
+          window.ui.showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        } finally {
+          window.ui.hideLoading();
+        }
+      });
+
+      function showKnowledge() {
+        if (!stage.knowledgeSummary) return;
+        const ks = stage.knowledgeSummary;
+        document.getElementById('knowledge-summary').style.display = 'block';
+        document.getElementById('ks-title').textContent = ks.title;
+        document.getElementById('ks-advice').textContent = '💡 ' + ks.advice;
+        const ptsEl = document.getElementById('ks-points');
+        ptsEl.innerHTML = '';
+        (ks.points || []).forEach(pt => {
+          const d = document.createElement('div');
+          d.className = 'knowledge-point';
+          d.textContent = pt;
+          ptsEl.appendChild(d);
+        });
+      }
+
+      function showNext() {
+        document.getElementById('next-section').style.display = 'block';
+        const btn = document.getElementById('next-btn');
+        const t = window.i18n ? window.i18n.t.bind(window.i18n) : (k) => k;
+        const currentIdx = chapter.stages.findIndex(s => s.id === stageId);
+
+        if (currentIdx < chapter.stages.length - 1) {
+          const next = chapter.stages[currentIdx + 1];
+          btn.textContent = t('stage.next_stage');
+          btn.onclick = () => window.location.href = `stage.html?ch=${chapterId}&st=${next.id}`;
+        } else {
+          btn.textContent = t('stage.take_posttest');
+          btn.classList.replace('btn-primary', 'btn-mint');
+          btn.onclick = () => window.location.href = `posttest.html?chapter=${chapterId}`;
+        }
+
+        // Refresh i18n on newly shown elements
+        if (window.i18n) window.i18n.updateDOM();
+      }
+      } catch (err) {
+        console.error(err);
+      }
+    }
+    init();
+  </script>
+</body>
+</html>
+

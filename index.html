@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Depression Simulation | สื่อการเรียนรู้โรคซึมเศร้า</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="lib/supabase.js"></script>
+
+  <script type="module" src="lib/auth.js"></script>
+  <script type="module" src="lib/profile.js"></script>
+  <script type="module" src="lib/guard.js"></script>
+
+  <style>
+    /* Premium Landing Page Additions */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-page);
+      padding: 140px 20px 100px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -10%;
+      left: -10%;
+      width: 60vw;
+      height: 60vw;
+      background: radial-gradient(circle, rgba(167, 139, 250, 0.15) 0%, transparent 60%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero::after {
+      content: '';
+      position: absolute;
+      bottom: -20%;
+      right: -10%;
+      width: 70vw;
+      height: 70vw;
+      background: radial-gradient(circle, rgba(91, 107, 248, 0.15) 0%, transparent 60%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .hero-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 60px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      padding: 8px 16px;
+      background: var(--accent-light);
+      color: var(--accent);
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: var(--text-sm);
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(91, 107, 248, 0.15);
+      border: 1px solid rgba(91, 107, 248, 0.2);
+    }
+
+    .hero-title {
+      font-family: var(--font-heading);
+      font-size: 64px;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--text-primary);
+      margin-bottom: 24px;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-title .accent {
+      background: var(--grad-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-tagline {
+      font-size: var(--text-xl);
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 40px;
+      max-width: 540px;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+    }
+
+    .hero-visual {
+      position: relative;
+    }
+
+    .hero-visual img {
+      width: 100%;
+      height: auto;
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-xl);
+      transform: perspective(1000px) rotateY(-5deg) rotateX(5deg);
+      transition: transform 0.5s ease;
+    }
+
+    .hero-visual:hover img {
+      transform: perspective(1000px) rotateY(0deg) rotateX(0deg);
+    }
+
+    /* Floating elements */
+    .float-card {
+      position: absolute;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      padding: 16px 24px;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      z-index: 2;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .float-card.c1 {
+      top: 10%;
+      right: -5%;
+      animation-delay: 0s;
+    }
+
+    .float-card.c2 {
+      bottom: 15%;
+      left: -10%;
+      animation-delay: -3s;
+    }
+
+    @keyframes float {
+      0% {
+        transform: translateY(0px);
+      }
+
+      50% {
+        transform: translateY(-15px);
+      }
+
+      100% {
+        transform: translateY(0px);
+      }
+    }
+
+    .feature-section {
+      padding: 100px 20px;
+      background: var(--surface);
+      text-align: center;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 32px;
+      max-width: 1200px;
+      margin: 60px auto 0;
+    }
+
+    .feature-card {
+      background: var(--bg);
+      padding: 40px 32px;
+      border-radius: var(--radius-xl);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-md);
+      transition: transform 0.3s, box-shadow 0.3s;
+      text-align: left;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-8px);
+      box-shadow: var(--shadow-xl);
+    }
+
+    .feature-icon {
+      font-size: 48px;
+      margin-bottom: 24px;
+      display: inline-block;
+      padding: 16px;
+      background: var(--surface-2);
+      border-radius: var(--radius-lg);
+    }
+
+    @media (max-width: 992px) {
+      .hero-inner {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 40px;
+      }
+
+      .hero-tagline {
+        margin-left: auto;
+        margin-right: auto;
+      }
+
+      .hero-cta {
+        justify-content: center;
+        flex-direction: column;
+      }
+
+      .hero-title {
+        font-size: 48px;
+      }
+
+      .float-card {
+        display: none;
+      }
+
+      .hero-visual img {
+        transform: none;
+      }
+
+      .hero-visual:hover img {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <nav class="landing-nav"
+    style="background: var(--bg-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border-glass);">
+    <div class="landing-nav-logo">
+      <div class="landing-nav-logo-icon" style="background: none;"><img src="assets/LOGO(กอด)2.png" width="48px" alt=""
+          style="border-radius: var(--radius-sm);"></div>
+      <span
+        style="font-family: var(--font-heading); font-weight: 800; font-size: 20px; letter-spacing: -0.5px;">Depression
+        Sim</span>
+    </div>
+    <div style="display: flex; align-items: center; gap: 16px;">
+      <a href="pages/login.html" class="btn btn-ghost" style="font-weight: 600;"
+        data-i18n="landing.login">เข้าสู่ระบบ</a>
+      <a href="pages/signup.html" class="btn btn-primary" style="box-shadow: 0 4px 12px var(--accent-glow);"
+        data-i18n="landing.start_free">เริ่มต้นเรียนรู้</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="animate-in" style="animation-delay: 0.1s;">
+        <div class="hero-badge" data-i18n="landing.new_platform">✨ แพลตฟอร์มการเรียนรู้ใหม่ล่าสุด</div>
+        <h1 class="hero-title">
+          <span data-i18n="landing.hero_title_1">เข้าใจโรคซึมเศร้า</span><br>
+          <span data-i18n="landing.hero_title_2">ผ่าน</span><span class="accent"
+            data-i18n="landing.hero_title_accent">ประสบการณ์จำลอง</span>
+        </h1>
+        <p class="hero-tagline" data-i18n="landing.hero_tagline">เรียนรู้ เข้าใจ
+          และค้นหาวิธีรับมือโรคซึมเศร้าอย่างถูกต้อง ผ่านบทเรียนแบบอินเทอร์แอคทีฟ สถานการณ์จำลอง และแบบประเมินทางจิตวิทยา
+          ใช้งานได้ฟรีสำหรับทุกคน</p>
+        <div class="hero-cta">
+          <a href="pages/signup.html" class="btn btn-primary btn-lg" style="box-shadow: 0 8px 24px var(--accent-glow);"
+            data-i18n="landing.start_quiz">เริ่มต้นเรียนรู้</a>
+          <a href="#features" class="btn btn-secondary btn-lg" data-i18n="landing.view_details">ดูรายละเอียด</a>
+        </div>
+      </div>
+      <div class="hero-visual animate-in" style="animation-delay: 0.3s;">
+        <img src="assets/home.jpg" alt="นักเรียนเรียนรู้ด้วยแท็บเล็ต" style="background: white; padding: 40px;">
+        <div class="float-card c1">
+          <div style="font-size: 24px;">🎯</div>
+          <div>
+            <div style="font-weight: 700; font-size: 14px;">จำลองสถานการณ์สมจริง</div>
+            <div style="color: var(--text-muted); font-size: 12px;">เรียนรู้จากประสบการณ์จริง</div>
+          </div>
+        </div>
+        <div class="float-card c2">
+          <div style="font-size: 24px;">📈</div>
+          <div>
+            <div style="font-weight: 700; font-size: 14px;">ติดตามความคืบหน้า</div>
+            <div style="color: var(--text-muted); font-size: 12px;">เห็นพัฒนาการอย่างชัดเจน</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features" class="feature-section">
+    <div class="section-label"
+      style="display: inline-block; padding: 6px 16px; background: var(--accent-light); color: var(--accent); border-radius: 999px; font-weight: 700; font-size: var(--text-sm); margin-bottom: 16px;"
+      data-i18n="landing.features_label">ฟีเจอร์เด่น</div>
+    <h2 class="section-title"
+      style="font-family: var(--font-heading); font-size: 40px; font-weight: 800; margin-bottom: 16px;"
+      data-i18n="landing.features_title">เครื่องมือที่ช่วยให้คุณเข้าใจอย่างถ่องแท้</h2>
+    <p class="section-sub"
+      style="font-size: var(--text-lg); color: var(--text-secondary); max-width: 600px; margin: 0 auto;"
+      data-i18n="landing.features_sub">แพลตฟอร์มของเราออกแบบตามหลักวิชาการ
+      เพื่อให้ความรู้ที่ถูกต้องและนำไปปรับใช้ได้จริง</p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📚</div>
+        <h3 class="feature-title"
+          style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
+          data-i18n="landing.feat1_title">บทเรียนทีละขั้นตอน</h3>
+        <p class="feature-desc" style="color: var(--text-secondary); line-height: 1.6;" data-i18n="landing.feat1_desc">
+          เริ่มตั้งแต่พื้นฐานว่าโรคซึมเศร้าคืออะไร สาเหตุ อาการ และการรักษา ผ่านระบบ Chapter และ Stage ที่ค่อยๆ ปลดล็อก
+        </p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎮</div>
+        <h3 class="feature-title"
+          style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
+          data-i18n="landing.feat2_title">เกมจำลองสถานการณ์</h3>
+        <p class="feature-desc" style="color: var(--text-secondary); line-height: 1.6;" data-i18n="landing.feat2_desc">
+          สวมบทบาทเป็นผู้ป่วยและคนรอบข้าง เพื่อสร้างความเห็นอกเห็นใจ (Empathy) และรู้วิธีรับมือที่ถูกต้อง</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3 class="feature-title"
+          style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
+          data-i18n="landing.feat3_title">MindBot ผู้ช่วย AI</h3>
+        <p class="feature-desc" style="color: var(--text-secondary); line-height: 1.6;" data-i18n="landing.feat3_desc">
+          AI ประจำแพลตฟอร์มที่พร้อมตอบคำถาม ให้คำปรึกษาเบื้องต้น และรับฟังคุณตลอด 24 ชั่วโมง</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📝</div>
+        <h3 class="feature-title"
+          style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
+          data-i18n="landing.feat4_title">แบบประเมินมาตรฐาน</h3>
+        <p class="feature-desc" style="color: var(--text-secondary); line-height: 1.6;" data-i18n="landing.feat4_desc">
+          คัดกรองเบื้องต้นด้วยแบบประเมิน 2Q, 9Q และ 8Q ที่ได้รับการยอมรับในทางการแพทย์</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📈</div>
+        <h3 class="feature-title"
+          style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
+          data-i18n="landing.feat5_title">ระบบติดตามความคืบหน้า</h3>
+        <p class="feature-desc" style="color: var(--text-secondary); line-height: 1.6;" data-i18n="landing.feat5_desc">
+          เปรียบเทียบคะแนน Pre-test และ Post-test เพื่อวัดความเข้าใจที่เพิ่มขึ้น และบันทึกประวัติการทำแบบประเมิน</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3 class="feature-title"
+          style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
+          data-i18n="landing.feat6_title">ปลอดภัยและเป็นส่วนตัว</h3>
+        <p class="feature-desc" style="color: var(--text-secondary); line-height: 1.6;" data-i18n="landing.feat6_desc">
+          ข้อมูลทั้งหมดถูกจัดเก็บอย่างปลอดภัยด้วยมาตรฐานสากล เราให้ความสำคัญกับความเป็นส่วนตัวของผู้ใช้อย่างสูงสุด</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-section" style="background: var(--bg-page); padding: 80px 20px;">
+    <div class="stats-inner"
+      style="max-width: 1000px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; text-align: center; background: var(--surface); padding: 60px 40px; border-radius: var(--radius-xl); box-shadow: var(--shadow-lg); border: 1px solid var(--border);">
+      <div>
+        <div class="stat-num"
+          style="font-family: var(--font-heading); font-size: 56px; font-weight: 800; color: var(--accent); margin-bottom: 12px;"
+          data-i18n="landing.stats1_num">4</div>
+        <div class="stat-txt" style="font-size: var(--text-lg); color: var(--text-secondary); font-weight: 600;"
+          data-i18n="landing.stats1_txt">บทเรียนหลัก<br>ครอบคลุมทุกมิติ</div>
+      </div>
+      <div>
+        <div class="stat-num"
+          style="font-family: var(--font-heading); font-size: 56px; font-weight: 800; color: var(--mint); margin-bottom: 12px;"
+          data-i18n="landing.stats2_num">20+</div>
+        <div class="stat-txt" style="font-size: var(--text-lg); color: var(--text-secondary); font-weight: 600;"
+          data-i18n="landing.stats2_txt">สถานการณ์จำลอง<br>ที่พบได้จริง</div>
+      </div>
+      <div>
+        <div class="stat-num"
+          style="font-family: var(--font-heading); font-size: 56px; font-weight: 800; color: var(--purple); margin-bottom: 12px;"
+          data-i18n="landing.stats3_num">100%</div>
+        <div class="stat-txt" style="font-size: var(--text-lg); color: var(--text-secondary); font-weight: 600;"
+          data-i18n="landing.stats3_txt">ใช้งานฟรี<br>สำหรับทุกคน</div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="landing-footer"
+    style="background: var(--surface-2); padding: 60px 20px; text-align: center; border-top: 1px solid var(--border);">
+    <h3
+      style="font-family: var(--font-heading); font-size: 24px; font-weight: 700; margin-bottom: 16px; color: var(--text-primary);"
+      data-i18n="landing.footer_title">Depression Simulation</h3>
+    <p style="color: var(--text-secondary); margin-bottom: 8px;" data-i18n="landing.footer_desc1">
+      โครงงานพัฒนาสื่อการเรียนรู้แบบอินเทอร์แอคทีฟ โรงเรียนศรีเมืองวิทยาคาร</p>
+    <p style="color: var(--text-secondary);" data-i18n="landing.footer_desc2">
+      สนับสนุนโดยโครงการพัฒนาสื่อดิจิทัลเพื่อการศึกษา</p>
+    <p style="margin-top: 32px; font-size: 14px; color: var(--text-muted); font-weight: 500;"
+      data-i18n="landing.footer_copy">© 2026 สงวนลิขสิทธิ์</p>
+  </footer>
+
+  <script type="module">
+    // Redirect if already logged in
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.guard) window.guard.setupPublicRoute('pages/dashboard.html');
+    });
+  </script>
+
+</body>
+
+</html>

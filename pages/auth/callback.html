@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>กำลังเข้าสู่ระบบ... | Depression Simulation</title>
+  <link rel="stylesheet" href="../../style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../../lib/supabase.js"></script>
+  <script type="module" src="../../lib/profile.js"></script>
+  <script type="module" src="../../lib/auth.js"></script>
+</head>
+<body class="auth-page">
+  <div class="auth-card" style="text-align:center; padding: 48px 32px;">
+    <div style="font-size: 48px; margin-bottom: 16px;">🔄</div>
+    <h2 style="font-family: var(--font-heading); font-size: var(--text-xl); margin-bottom: 8px;">กำลังยืนยันตัวตน...</h2>
+    <p style="color: var(--text-secondary);">กรุณารอสักครู่</p>
+    <div class="spinner" style="margin: 24px auto; width: 32px; height: 32px;"></div>
+    <p id="error-msg" style="color: var(--danger); display:none; margin-top: 16px;"></p>
+  </div>
+
+  <script type="module">
+    import { supabase } from '../../lib/supabase.js'
+    import { ensureUserProfile } from '../../lib/profile.js'
+
+    async function handleCallback() {
+      try {
+        // Supabase detectSessionInUrl handles code exchange automatically
+        const { data: { session }, error } = await supabase.auth.getSession()
+
+        if (error || !session) {
+          console.error('Auth callback error:', error)
+          document.getElementById('error-msg').style.display = 'block'
+          document.getElementById('error-msg').textContent = 'เกิดข้อผิดพลาดในการยืนยันตัวตน กำลังนำคุณไปหน้าเข้าสู่ระบบ...'
+          setTimeout(() => window.location.href = '../login.html?error=auth_failed', 2000)
+          return
+        }
+
+        const user = session.user
+        await ensureUserProfile(user)
+
+        // ดึง profile เพื่อตรวจว่าเป็นผู้ใช้ใหม่หรือไม่
+        const { data: profile } = await supabase
+          .from('users_profile')
+          .select('is_new_user, onboarding_done, pretest_done')
+          .eq('id', user.id)
+          .single()
+
+        if (!profile?.pretest_done) {
+          window.location.href = '../pretest.html'
+        } else {
+          window.location.href = '../dashboard.html'
+        }
+      } catch (err) {
+        console.error('Callback error:', err)
+        document.getElementById('error-msg').style.display = 'block'
+        document.getElementById('error-msg').textContent = err.message
+        setTimeout(() => window.location.href = '../login.html', 2500)
+      }
+    }
+
+    handleCallback()
+  </script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>จำลองสถานการณ์ | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+  <style>
+    body { font-family: 'Inter','Noto Sans Thai',sans-serif; }
+
+    .play-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .play-grid { grid-template-columns: 1fr; } }
+
+    .back-link {
+      display: inline-flex; align-items: center; gap: 8px;
+      color: var(--text-secondary); text-decoration: none;
+      font-weight: 600; font-size: var(--text-sm);
+      margin-bottom: 18px; transition: color .2s;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    /* ── Game area ── */
+    .game-area-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); overflow: hidden;
+      box-shadow: var(--shadow-sm);
+    }
+    .game-placeholder {
+      aspect-ratio: 16/9; background: linear-gradient(135deg,#0d1030,#1e1b4b);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 12px; padding: 24px; text-align: center;
+    }
+    .game-placeholder-icon { font-size: 48px; }
+    .game-placeholder h3 { color: #a78bfa; font-size: 1.1rem; font-weight: 700; margin: 0; }
+    .game-placeholder p { color: rgba(255,255,255,.65); font-size: .85rem; max-width: 380px; line-height: 1.5; margin: 0; }
+    .game-code-badge {
+      background: rgba(255,255,255,.07); border: 1.5px dashed rgba(255,255,255,.25);
+      border-radius: 8px; padding: 8px 20px;
+      color: #34d399; font-weight: 800; font-size: 1.1rem; letter-spacing: 3px;
+    }
+    .btn-autofill {
+      background: linear-gradient(135deg,#5b6bf8,#7b5cf0); border: none;
+      color: white; padding: 9px 20px; font-weight: 700; border-radius: 8px;
+      cursor: pointer; font-family: inherit; font-size: .9rem;
+      box-shadow: 0 4px 12px rgba(91,107,248,.35); transition: all .2s;
+    }
+    .btn-autofill:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(91,107,248,.4); }
+
+    /* ── Verify ── */
+    .verify-card {
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: var(--radius-xl); padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+    .verify-label { font-weight: 700; font-size: var(--text-sm); color: var(--text-primary); margin-bottom: 12px; }
+    .verify-row { display: flex; gap: 10px; }
+    .verify-input {
+      flex: 1; padding: 11px 14px; font-size: 1rem; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase;
+      border: 1.5px solid var(--border-strong); border-radius: var(--radius-md);
+      background: var(--surface); color: var(--text-primary); font-family: inherit;
+    }
+    .verify-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .btn-verify {
+      padding: 11px 26px; font-size: .95rem; font-weight: 700;
+      background: linear-gradient(135deg,#5b6bf8,#7b5cf0);
+      color: white; border: none; border-radius: var(--radius-md);
+      cursor: pointer; font-family: inherit; transition: all .2s;
+    }
+    .btn-verify:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(91,107,248,.4); }
+    .verify-status {
+      margin-top: 10px; font-size: .88rem; font-weight: 600;
+      display: none; padding: 8px 12px; border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    /* ── Next action ── */
+    .next-action { display: none; text-align: center; padding: 16px 0; }
+    .btn-next {
+      min-width: 220px; padding: 13px 28px; font-size: 1rem; font-weight: 700;
+      background: linear-gradient(135deg,#5b6bf8,#7b5cf0);
+      color: white; border: none; border-radius: var(--radius-md);
+      cursor: pointer; font-family: inherit;
+      box-shadow: 0 8px 20px rgba(91,107,248,.35); transition: all .2s;
+    }
+    .btn-next:hover { transform: translateY(-2px); }
+
+    /* ── Right panel ── */
+    .right-col { display: flex; flex-direction: column; gap: 16px; }
+
+    .panel-card {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-xl); padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .panel-title { font-weight: 700; font-size: var(--text-sm); color: var(--text-primary); margin-bottom: 14px; }
+
+    /* characters */
+    .char-list { display: flex; gap: 14px; flex-wrap: wrap; }
+    .char-item { display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+    .char-avatar {
+      width: 48px; height: 48px; border-radius: 50%; font-size: 22px;
+      background: var(--accent-light); border: 2px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .char-name { font-size: 11px; font-weight: 700; color: var(--text-primary); }
+    .char-role { font-size: 9px; color: var(--text-muted); }
+
+    /* dialogue */
+    .dialogue-scroll { max-height: 300px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+    .dlg-bubble {
+      background: var(--surface-2); border-left: 3px solid var(--accent);
+      border-radius: var(--radius-sm); padding: 9px 12px;
+      font-size: var(--text-xs); line-height: 1.55; color: var(--text-secondary);
+    }
+    .dlg-char { font-weight: 700; font-size: 10px; color: var(--accent); margin-bottom: 3px; }
+
+    /* hint */
+    .btn-hint {
+      width: 100%; padding: 11px; background: var(--surface);
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-md);
+      color: var(--text-secondary); font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+      transition: all .2s; font-family: inherit;
+    }
+    .btn-hint:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+    .hint-box {
+      display: none; background: #fef3c7; border: 1px solid #fcd34d;
+      border-radius: var(--radius-md); padding: 12px 14px;
+      font-size: var(--text-xs); line-height: 1.6; color: #92400e;
+    }
+  </style>
+</head>
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="จำลองสถานการณ์"></app-header>
+    <main class="app-main">
+
+      <a href="map.html" id="back-link" class="back-link">← กลับไปแผนที่ด่าน</a>
+
+      <div class="play-grid animate-in">
+
+        <!-- ── Left column ── -->
+        <div style="display:flex;flex-direction:column;gap:16px;">
+
+          <!-- Game embed area (static, no JS-generated HTML) -->
+          <div class="game-area-card">
+            <div class="game-placeholder" id="game-placeholder">
+              <div class="game-placeholder-icon">🎮</div>
+              <h3 id="game-ph-title">โหมดจำลองสถานการณ์</h3>
+              <p id="game-ph-desc">เล่นจนจบแล้วรับรหัสมากรอกด้านล่างเพื่อผ่านด่าน</p>
+              <div class="game-code-badge" id="game-code-badge">——</div>
+              <button class="btn-autofill" id="btn-autofill">ใช้รหัสนี้โดยอัตโนมัติ</button>
+            </div>
+            <!-- Real iframe shown only when gameUrl exists -->
+            <iframe id="game-iframe" src="" title="Game" allowfullscreen
+              style="display:none;width:100%;aspect-ratio:16/9;border:0;"></iframe>
+          </div>
+
+          <!-- Verify -->
+          <div class="verify-card">
+            <div class="verify-label">Code Verification — ยืนยันการผ่านด่าน</div>
+            <div class="verify-row">
+              <input id="verify-input" type="text" class="verify-input"
+                placeholder="กรอกรหัสผ่านด่าน" maxlength="8" autocomplete="off">
+              <button id="btn-verify" class="btn-verify">Verify</button>
+            </div>
+            <div id="verify-status" class="verify-status"></div>
+          </div>
+
+          <!-- Go Next -->
+          <div class="next-action" id="next-action">
+            <button id="btn-next" class="btn-next">ด่านถัดไป →</button>
+          </div>
+
+        </div>
+
+        <!-- ── Right column ── -->
+        <div class="right-col">
+
+          <!-- Characters -->
+          <div class="panel-card">
+            <div class="panel-title">👥 ตัวละคร</div>
+            <div class="char-list" id="char-list"></div>
+          </div>
+
+          <!-- Dialogue -->
+          <div class="panel-card">
+            <div class="panel-title">💬 Dialogue History</div>
+            <div class="dialogue-scroll" id="dialogue-scroll"></div>
+          </div>
+
+          <!-- Hint -->
+          <div class="panel-card" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px;">
+            <button class="btn-hint" id="btn-hint">💡 Hint</button>
+            <div class="hint-box" id="hint-box"></div>
+          </div>
+
+        </div>
+
+      </div><!-- /play-grid -->
+    </main>
+  </div>
+  <chatbot-widget></chatbot-widget>
+
+  <script type="module">
+    // ── All stage data written directly here ──────────────────────
+    const STAGE_DATA = {
+      'GEN001': {
+        title: 'ปัจจัยทางพันธุกรรม',
+        desc: 'หากพ่อหรือแม่ป่วยด้วยโรคซึมเศร้า ความเสี่ยงของลูกเพิ่มขึ้น 2-3 เท่า แต่พันธุกรรมไม่ใช่ตัวกำหนดเดียว สิ่งแวดล้อมและประสบการณ์ชีวิตก็มีบทบาทสำคัญ',
+        code: 'GEN001',
+        characters: [
+          { name: 'อเล็กซ์', role: 'ผู้เรียนรู้', emoji: '🧑' },
+          { name: 'แซม', role: 'เพื่อนสนิท', emoji: '👩' }
+        ],
+        dialogue: [
+          { char: 'อเล็กซ์', text: 'ฉันรู้สึกหดหู่และไม่มีพลังทำอะไรเลยในช่วงนี้...' },
+          { char: 'แซม', text: 'ไม่เป็นไรนะ เราคุยกันได้เสมอ เธอสังเกตอาการนี้มานานหรือยัง?' },
+          { char: 'อเล็กซ์', text: 'นานร่วมสามสัปดาห์แล้ว และพ่อกับปู่ก็เคยเป็นโรคนี้ด้วย...' },
+          { char: 'แซม', text: 'พันธุกรรมเพิ่มความเสี่ยงได้ 2-3 เท่า แต่รักษาได้แน่นอน!' }
+        ],
+        hint: 'รหัสผ่านด่านนี้คือ GEN001 (ย่อมาจาก Genetics — ปัจจัยทางพันธุกรรม)'
+      },
+      'BRN002': {
+        title: 'โครงสร้างและการทำงานของสมอง',
+        desc: 'ผู้ป่วยซึมเศร้ามีการลดลงของเลือดที่ไปเลี้ยงสมอง และการทำงานของ Prefrontal Cortex ที่ควบคุมอารมณ์ลดลงอย่างชัดเจน',
+        code: 'BRN002',
+        characters: [
+          { name: 'อเล็กซ์', role: 'ผู้เรียนรู้', emoji: '🧑' },
+          { name: 'Dr. ลี', role: 'จิตแพทย์', emoji: '👩‍⚕️' }
+        ],
+        dialogue: [
+          { char: 'อเล็กซ์', text: 'ทำไมผมถึงประคองอารมณ์ไม่ได้เลยครับคุณหมอ?' },
+          { char: 'Dr. ลี', text: 'Prefrontal Cortex ส่วนควบคุมอารมณ์ทำงานลดลงในภาวะซึมเศร้าครับ' },
+          { char: 'อเล็กซ์', text: 'แสดงว่าเป็นโรค ไม่ใช่ว่าผมอ่อนแอใช่ไหมครับ?' },
+          { char: 'Dr. ลี', text: 'ถูกต้องครับ เป็นความแปรปรวนทางกายภาพในสมอง รักษาได้' }
+        ],
+        hint: 'รหัสผ่านด่านนี้คือ BRN002 (ย่อมาจาก Brain — การทำงานของสมอง)'
+      },
+      'SER003': {
+        title: 'ระบบสารสื่อประสาทในสมอง',
+        desc: 'ความผิดปกติของ Serotonin และ Norepinephrine ส่งผลต่ออารมณ์ การนอน และพลังงาน ยาต้านซึมเศร้าช่วยปรับสมดุลสารเหล่านี้',
+        code: 'SER003',
+        characters: [
+          { name: 'อเล็กซ์', role: 'ผู้เรียนรู้', emoji: '🧑' },
+          { name: 'Dr. ลี', role: 'จิตแพทย์', emoji: '👩‍⚕️' }
+        ],
+        dialogue: [
+          { char: 'อเล็กซ์', text: 'ยาต้านซึมเศร้าทำงานอย่างไรครับ?' },
+          { char: 'Dr. ลี', text: 'ยา SSRI ช่วยเพิ่ม Serotonin ในสมอง ซึ่งควบคุมอารมณ์และการนอน' },
+          { char: 'อเล็กซ์', text: 'จะเริ่มเห็นผลภายในกี่สัปดาห์ครับ?' },
+          { char: 'Dr. ลี', text: 'ประมาณ 2-4 สัปดาห์ ต้องรับประทานสม่ำเสมอครับ' }
+        ],
+        hint: 'รหัสผ่านด่านนี้คือ SER003 (ย่อมาจาก Serotonin — สารสื่อประสาท)'
+      },
+      'HPA004': {
+        title: 'ความผิดปกติของระบบประสาทฮอร์โมน',
+        desc: 'HPA axis ทำงานเพิ่มขึ้นในภาวะซึมเศร้า ส่งผลให้ Cortisol สูงเกินไปและรบกวนระบบฮอร์โมนอื่นๆ',
+        code: 'HPA004',
+        characters: [
+          { name: 'อเล็กซ์', role: 'ผู้เรียนรู้', emoji: '🧑' },
+          { name: 'Dr. ลี', role: 'จิตแพทย์', emoji: '👩‍⚕️' }
+        ],
+        dialogue: [
+          { char: 'อเล็กซ์', text: 'ทำไมเวลาเครียดมากๆ ถึงรู้สึกแย่ขึ้นเรื่อยๆ ครับ?' },
+          { char: 'Dr. ลี', text: 'HPA axis หลั่ง Cortisol มากเกินไปเมื่อเครียดเรื้อรัง ส่งผลเสียต่ออารมณ์' },
+          { char: 'อเล็กซ์', text: 'แล้วจะลด Cortisol ได้อย่างไรบ้างครับ?' },
+          { char: 'Dr. ลี', text: 'ออกกำลังกาย นอนหลับพักผ่อน และเทคนิคผ่อนคลายช่วยได้มากครับ' }
+        ],
+        hint: 'รหัสผ่านด่านนี้คือ HPA004 (ย่อมาจาก HPA Axis — ระบบฮอร์โมนความเครียด)'
+      }
+    };
+
+    // Default fallback สำหรับด่านที่ไม่มีข้อมูล
+    function getStageData(code) {
+      return STAGE_DATA[code] || {
+        title: 'ด่านการเรียนรู้',
+        desc: 'เรียนรู้สถานการณ์และรับรหัสผ่านเพื่อผ่านด่านนี้',
+        code: code || '——',
+        characters: [
+          { name: 'อเล็กซ์', role: 'ผู้เรียนรู้', emoji: '🧑' },
+          { name: 'แซม', role: 'เพื่อนร่วมทาง', emoji: '👩' }
+        ],
+        dialogue: [
+          { char: 'อเล็กซ์', text: 'เรามาเรียนรู้เรื่องนี้ด้วยกันเถอะ!' },
+          { char: 'แซม', text: 'ใช่เลย! เมื่อเล่นเสร็จอย่าลืมกรอกรหัสผ่านด่านนะ' }
+        ],
+        hint: 'รหัสผ่านด่านจะได้รับจากการเล่นโปรแกรมจำลองสถานการณ์ให้จบ'
+      };
+    }
+
+    // ── State ─────────────────────────────────────────────────────
+    let chapterId = 1, stageId = 1, stageCode = '', user = null;
+    let chapterStages = [];
+
+    // ── Chapter stages map (เขียนตรงๆ ในไฟล์) ────────────────────
+    const CHAPTER_STAGES = {
+      1: [
+        { id:1, code:'GEN001' }, { id:2, code:'BRN002' }, { id:3, code:'SER003' },
+        { id:4, code:'HPA004' }, { id:5, code:'PSY005' }, { id:6, code:'ENV006' },
+        { id:7, code:'SOC007' }, { id:8, code:'STR008' }, { id:9, code:'TRM009' }
+      ],
+      2: [
+        { id:1, code:'SYM101' }, { id:2, code:'SYM102' }, { id:3, code:'SYM103' },
+        { id:4, code:'SYM104' }, { id:5, code:'SYM105' }, { id:6, code:'SYM106' }
+      ],
+      3: [
+        { id:1, code:'TRT201' }, { id:2, code:'TRT202' }, { id:3, code:'TRT203' },
+        { id:4, code:'TRT204' }, { id:5, code:'TRT205' }
+      ],
+      4: [
+        { id:1, code:'LIF301' }, { id:2, code:'LIF302' }, { id:3, code:'LIF303' },
+        { id:4, code:'LIF304' }
+      ]
+    };
+
+    async function init() {
+      user = await window.guard.setupProtectedRoute();
+      if (!user) return;
+
+      const p = new URLSearchParams(window.location.search);
+      chapterId = parseInt(p.get('ch') || '1', 10);
+      stageId   = parseInt(p.get('st') || '1', 10);
+
+      document.getElementById('back-link').href = 'map.html?id=' + chapterId;
+
+      chapterStages = CHAPTER_STAGES[chapterId] || [];
+      const stageEntry = chapterStages.find(s => s.id === stageId);
+      stageCode = stageEntry ? stageEntry.code : '';
+
+      const data = getStageData(stageCode);
+      renderPage(data);
+      checkCompletion();
+    }
+
+    function renderPage(data) {
+      // game area
+      document.getElementById('game-ph-title').textContent = data.title;
+      document.getElementById('game-ph-desc').textContent = data.desc;
+      document.getElementById('game-code-badge').textContent = data.code;
+
+      document.getElementById('btn-autofill').addEventListener('click', () => {
+        document.getElementById('verify-input').value = data.code;
+        document.getElementById('btn-verify').focus();
+      });
+
+      // characters
+      const charList = document.getElementById('char-list');
+      charList.innerHTML = '';
+      data.characters.forEach(c => {
+        const el = document.createElement('div');
+        el.className = 'char-item';
+        const av = document.createElement('div'); av.className = 'char-avatar'; av.textContent = c.emoji;
+        const nm = document.createElement('div'); nm.className = 'char-name'; nm.textContent = c.name;
+        const ro = document.createElement('div'); ro.className = 'char-role'; ro.textContent = c.role;
+        el.append(av, nm, ro);
+        charList.appendChild(el);
+      });
+
+      // dialogue
+      const dlgScroll = document.getElementById('dialogue-scroll');
+      dlgScroll.innerHTML = '';
+      data.dialogue.forEach(d => {
+        const bub = document.createElement('div'); bub.className = 'dlg-bubble';
+        const chr = document.createElement('div'); chr.className = 'dlg-char'; chr.textContent = d.char;
+        const txt = document.createElement('div'); txt.textContent = d.text;
+        bub.append(chr, txt);
+        dlgScroll.appendChild(bub);
+      });
+
+      // hint
+      document.getElementById('hint-box').textContent = data.hint;
+    }
+
+    async function checkCompletion() {
+      try {
+        const progress = await window.data.getUserProgress(user.id);
+        const done = progress.some(p => p.chapter_id === chapterId && p.stage_id === stageId && p.completed);
+        if (done) markVerified();
+      } catch(e) { /* ignore */ }
+    }
+
+    function markVerified() {
+      const inp = document.getElementById('verify-input');
+      const btn = document.getElementById('btn-verify');
+      inp.value = stageCode; inp.disabled = true;
+      btn.textContent = 'Verified ✓'; btn.disabled = true;
+      showStatus('✅ ผ่านด่านนี้แล้ว', '#059669');
+      showNextBtn();
+    }
+
+    function showStatus(msg, color) {
+      const el = document.getElementById('verify-status');
+      el.style.display = 'block';
+      el.style.color = color;
+      el.textContent = msg;
+    }
+
+    function showNextBtn() {
+      const box = document.getElementById('next-action');
+      const btn = document.getElementById('btn-next');
+      box.style.display = 'block';
+      const idx = chapterStages.findIndex(s => s.id === stageId);
+      if (idx >= 0 && idx + 1 < chapterStages.length) {
+        const next = chapterStages[idx + 1];
+        btn.textContent = 'ด่านถัดไป →';
+        btn.onclick = () => { location.href = 'play.html?ch=' + chapterId + '&st=' + next.id; };
+      } else {
+        btn.textContent = '🏆 ทำแบบทดสอบหลังเรียน';
+        btn.style.background = 'linear-gradient(135deg,#10B981,#059669)';
+        btn.onclick = () => { location.href = 'posttest.html?chapter=' + chapterId; };
+      }
+    }
+
+    // Verify button
+    document.getElementById('btn-verify').addEventListener('click', async () => {
+      const code = document.getElementById('verify-input').value.trim().toUpperCase();
+      if (!code) { showStatus('⚠️ กรุณากรอกรหัสก่อน', '#d97706'); return; }
+      if (window.ui) window.ui.showLoading('กำลังตรวจสอบ...');
+      try {
+        const result = await window.data.validateStageCode(user.id, chapterId, stageId, code);
+        if (result && result.success) {
+          if (window.ui) window.ui.showToast('ผ่านด่านสำเร็จ! 🎉', 'success');
+          markVerified();
+        } else {
+          showStatus('❌ รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง', '#dc2626');
+        }
+      } catch(err) {
+        showStatus('❌ เกิดข้อผิดพลาดในการตรวจสอบ', '#dc2626');
+      } finally {
+        if (window.ui) window.ui.hideLoading();
+      }
+    });
+
+    // Enter key shortcut
+    document.getElementById('verify-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('btn-verify').click();
+    });
+
+    // Hint toggle
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      const hb = document.getElementById('hint-box');
+      hb.style.display = hb.style.display === 'block' ? 'none' : 'block';
+    });
+
+    init();
+  </script>
+</body>
+</html>
