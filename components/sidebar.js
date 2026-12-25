@@ -68,7 +68,7 @@ class AppSidebar extends HTMLElement {
     }
     return GROUPS.map(g => {
       const items = NAV.filter(n => n.group === g.id && filter(n))
-        .map(n => `<a href="${pageHref(n.file)}" class="${rowCls}${cur(n)}">${svgIcon(n.icon)} <span>${n.label}</span></a>`).join('')
+        .map(n => `<a href="${pageHref(n.file)}" class="${rowCls}${cur(n)}">${svgIcon(n.icon)} <span>${n.label}</span>${n.key === 'chat' ? '<b class="adm-count msg-count" hidden>0</b>' : ''}</a>`).join('')
       const body = (g.id === 'care' ? extra.care : '') + items + (g.id === 'learn' ? extra.learn : '')
       return body ? `<div class="nav-group" role="group" aria-label="${g.label}"><div class="nav-group-label">${g.label}</div>${body}</div>` : ''
     }).join('')
@@ -95,7 +95,7 @@ class AppSidebar extends HTMLElement {
         </a>
         <nav class="gn-links" aria-label="เมนูหลัก">${links}
           <div class="gn-more">
-            <button class="gn-link${NAV.some(n => !n.desk && isActive(n)) ? ' active' : ''}" data-action="menu" aria-haspopup="true" aria-expanded="false" aria-controls="gn-drop" title="เมนูเพิ่มเติม">${svgIcon('grid')}<span>เพิ่มเติม</span>${svgIcon('chevron-down')}</button>
+            <button class="gn-link${NAV.some(n => !n.desk && isActive(n)) ? ' active' : ''}" data-action="menu" aria-haspopup="true" aria-expanded="false" aria-controls="gn-drop" title="เมนูเพิ่มเติม">${svgIcon('grid')}<span>เพิ่มเติม</span>${svgIcon('chevron-down')}<span class="adm-dot msg-dot" id="gn-msg-dot" hidden></span></button>
             <div class="gn-drop glass-card" id="gn-drop" hidden>
               ${this.groupedRows(n => !n.desk, 'gn-drop-row')}
             </div>
@@ -125,7 +125,7 @@ class AppSidebar extends HTMLElement {
 
       <nav class="bottom-nav" aria-label="เมนูหลักมือถือ">
         ${tabs}
-        <button class="bn-item${moreActive}" data-action="more" aria-haspopup="dialog" aria-expanded="false">${svgIcon('grid')}<span>เพิ่มเติม</span><span class="adm-dot" id="bn-adm-dot" hidden></span></button>
+        <button class="bn-item${moreActive}" data-action="more" aria-haspopup="dialog" aria-expanded="false">${svgIcon('grid')}<span>เพิ่มเติม</span><span class="adm-dot" id="bn-adm-dot" hidden></span><span class="adm-dot msg-dot" id="bn-msg-dot" hidden></span></button>
       </nav>
 
       <div class="more-sheet-backdrop" id="more-backdrop" hidden>
@@ -306,6 +306,7 @@ class AppSidebar extends HTMLElement {
       if (!user) return
       const fallback = user.email?.split('@')[0] || '?'
       this.setAvatar(null, fallback)
+      this.startChatAlerts(user.id)
 
       const prof = await window.profile?.getProfile(user.id)
       if (!prof) return
@@ -377,5 +378,138 @@ function showAdminPopup({ title, body, href, risk }) {
   wrap.appendChild(card)
   setTimeout(() => card.remove(), risk ? 20000 : 12000)
 }
+
+// ─── แจ้งเตือนข้อความแชทจากเพื่อน (ทุกหน้า) ─────────────────────────
+// เก็บเวลาที่ "อ่านแล้ว" ของแต่ละเพื่อนไว้ใน localStorage (ไม่ต้องแก้ฐานข้อมูล)
+// หน้า chat.html เรียก window.chatNotify.markSeen() ตอนเปิดห้อง/ได้รับข้อความในห้องที่เปิดอยู่
+const chatNotify = window.chatNotify = window.chatNotify || {
+  uid: null, current: null, unread: {}, ready: false,
+  key() { return 'chat-seen-' + this.uid },
+  seen() { try { return JSON.parse(localStorage.getItem(this.key())) || {} } catch { return {} } },
+  total() { return Object.values(this.unread).reduce((a, b) => a + b, 0) },
+  emit() { window.dispatchEvent(new CustomEvent('chat:unread', { detail: { ...this.unread } })) },
+  /** ทำเครื่องหมายว่าอ่านข้อความจากเพื่อนคนนี้แล้ว (ts = เวลาของข้อความล่าสุดที่เห็น) */
+  markSeen(fid, uid, ts) {
+    if (uid) this.uid = uid
+    if (!this.uid || !fid) return
+    const s = this.seen()
+    const t = Math.max(Date.now(), ts ? Date.parse(ts) || 0 : 0, s[fid] ? Date.parse(s[fid]) : 0)
+    s[fid] = new Date(t).toISOString()
+    localStorage.setItem(this.key(), JSON.stringify(s))
+    if (this.unread[fid]) { delete this.unread[fid]; this.emit() }
+  },
+}
+
+AppSidebar.prototype.startChatAlerts = async function (uid) {
+  const sb = window.supabase
+  if (!sb?.from || this._msgCh) return
+  chatNotify.uid = uid
+  const onChatPage = /\/chat(\.html)?$/.test(location.pathname)
+  const chatHref = fid => pageHref('chat.html') + (fid ? '?with=' + encodeURIComponent(fid) : '')
+  const baseTitle = document.title.replace(/^\(\d+\+?\)\s*/, '')
+
+  const paint = () => {
+    const n = chatNotify.total()
+    this.querySelectorAll('.msg-count').forEach(b => { b.hidden = !n; b.textContent = n > 99 ? '99+' : n })
+    for (const id of ['gn-msg-dot', 'bn-msg-dot']) { const d = this.querySelector('#' + id); if (d) d.hidden = !n }
+    document.title = (n ? `(${n > 99 ? '99+' : n}) ` : '') + baseTitle
+  }
+  window.addEventListener('chat:unread', paint)
+
+  // ชื่อ/รูปเพื่อน (ใช้ในการ์ดแจ้งเตือน)
+  const friends = new Map()
+  const loadFriends = async () => {
+    const { data } = await sb.rpc('my_friends')
+    ;(data || []).forEach(f => friends.set(f.friend_id, f))
+  }
+
+  // นับข้อความที่ยังไม่ได้อ่านตอนเปิดหน้า
+  const s = chatNotify.seen()
+  if (!s._init) { s._init = new Date().toISOString(); localStorage.setItem(chatNotify.key(), JSON.stringify(s)) } // ครั้งแรก: ไม่นับข้อความเก่าทั้งหมด
+  const since = new Date(Math.min(...Object.values(s).map(v => Date.parse(v)).filter(n => !isNaN(n)))).toISOString()
+  const { data: rows, error } = await sb.from('messages').select('sender_id, created_at')
+    .eq('receiver_id', uid).gt('created_at', since).order('created_at', { ascending: false }).limit(300)
+  if (!error) {
+    for (const r of rows || []) {
+      const t = Date.parse(s[r.sender_id] || s._init)
+      if (Date.parse(r.created_at) > t && r.sender_id !== chatNotify.current) chatNotify.unread[r.sender_id] = (chatNotify.unread[r.sender_id] || 0) + 1
+    }
+  }
+  chatNotify.ready = true
+  paint(); chatNotify.emit()
+  loadFriends()
+
+  this._msgCh = sb.channel('nav-chat-' + uid)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_id=eq.${uid}` }, async ({ new: m }) => {
+      // กำลังเปิดห้องแชทกับคนนี้อยู่และเห็นหน้าจอ → หน้าแชทจัดการเอง ไม่ต้องเตือน
+      if (onChatPage && chatNotify.current === m.sender_id && !document.hidden) return
+      chatNotify.unread[m.sender_id] = (chatNotify.unread[m.sender_id] || 0) + 1
+      chatNotify.emit()
+      if (!friends.has(m.sender_id)) await loadFriends()
+      const f = friends.get(m.sender_id) || { name: 'เพื่อน' }
+      const n = chatNotify.unread[m.sender_id]
+      showMsgPopup({ fid: m.sender_id, name: f.name || 'เพื่อน', avatar: f.avatar_url, text: m.content, count: n, href: chatHref(m.sender_id) })
+      playPing()
+      if (document.hidden && 'Notification' in window && Notification.permission === 'granted') {
+        try {
+          const nt = new Notification(`${f.name || 'เพื่อน'} ส่งข้อความถึงคุณ`, {
+            body: String(m.content).slice(0, 120), tag: 'chat-' + m.sender_id, renotify: true,
+            icon: assetHref('assets/logo.webp'),
+          })
+          nt.onclick = () => { window.focus(); location.href = chatHref(m.sender_id); nt.close() }
+        } catch { /* บางเบราว์เซอร์ (iOS) ไม่รองรับ */ }
+      }
+    })
+    .subscribe()
+}
+
+// การ์ดเด้ง "เพื่อนส่งข้อความ" — ข้อความจากคนเดิมจะรวมเป็นการ์ดเดียว
+function showMsgPopup({ fid, name, avatar, text, count, href }) {
+  let wrap = document.getElementById('adm-pop-wrap')
+  if (!wrap) {
+    wrap = document.createElement('div'); wrap.id = 'adm-pop-wrap'
+    wrap.setAttribute('role', 'status'); wrap.setAttribute('aria-live', 'polite')
+    document.body.appendChild(wrap)
+  }
+  const sel = `.adm-pop.msg[data-fid="${CSS.escape(fid)}"]`
+  let card = wrap.querySelector(sel)
+  if (card) { clearTimeout(card._t); card.remove() }
+  card = document.createElement('div')
+  card.className = 'adm-pop msg glass-card'
+  card.dataset.fid = fid
+  const ic = avatar
+    ? `<img src="${esc(avatar)}" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:50%">`
+    : esc((name || '?').charAt(0).toUpperCase())
+  card.innerHTML = `<div class="adm-pop-ic">${ic}</div>
+    <div class="adm-pop-tx"><b>${esc(name)}${count > 1 ? ` <small>· ${count} ข้อความใหม่</small>` : ''}</b><span>${esc(String(text).slice(0, 120))}</span></div>
+    <a class="adm-pop-go" href="${href}">ตอบ</a>
+    <button class="adm-pop-x" aria-label="ปิด">${svgIcon('x')}</button>`
+  card.querySelector('.adm-pop-x').onclick = () => card.remove()
+  wrap.appendChild(card)
+  card._t = setTimeout(() => card.remove(), 9000)
+}
+
+// เสียงแจ้งเตือนเบาๆ (เล่นได้หลังผู้ใช้เคยคลิกหน้าเว็บแล้วเท่านั้น ตามข้อจำกัดของเบราว์เซอร์)
+let _actx = null
+function playPing() {
+  if (localStorage.getItem('chat-sound') === 'off') return
+  try {
+    _actx = _actx || new (window.AudioContext || window.webkitAudioContext)()
+    if (_actx.state === 'suspended') return
+    const t = _actx.currentTime
+    ;[[880, 0], [1320, 0.11]].forEach(([f, d]) => {
+      const o = _actx.createOscillator(), g = _actx.createGain()
+      o.type = 'sine'; o.frequency.value = f
+      g.gain.setValueAtTime(0.0001, t + d)
+      g.gain.exponentialRampToValueAtTime(0.12, t + d + 0.02)
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.22)
+      o.connect(g).connect(_actx.destination); o.start(t + d); o.stop(t + d + 0.25)
+    })
+  } catch { /* ไม่มีเสียงก็ไม่เป็นไร */ }
+}
+// ปลดล็อกเสียงเมื่อผู้ใช้แตะหน้าเว็บครั้งแรก
+window.addEventListener('pointerdown', () => {
+  try { _actx = _actx || new (window.AudioContext || window.webkitAudioContext)(); _actx.resume() } catch { }
+}, { once: true })
 
 customElements.define('app-sidebar', AppSidebar)

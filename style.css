@@ -2438,3 +2438,20 @@ body {
 @media (prefers-reduced-motion: reduce) { .adm-pop, .adm-dot { animation: none; } }
 html[data-theme="dark"] .adm-pop { background: #1e293b; color: #f1f5f9; }
 html[data-theme="dark"] .adm-pop-tx span { color: #cbd5e1; }
+
+/* ─── แจ้งเตือนข้อความแชทจากเพื่อน ─── */
+.gn-more > .gn-link { position: relative; }
+.msg-dot { background: #4A7BA6; box-shadow: none; animation: none; }
+.gn-link .msg-dot { top: 3px; left: 22px; }
+.bn-item .msg-dot { left: calc(50% - 17px); }
+.adm-pop.msg { border-color: #bcd3e8; border-left-color: #4A7BA6; }
+.adm-pop.msg .adm-pop-ic { background: #e6eff7; color: #4A7BA6; font-weight: 700; overflow: hidden; }
+.adm-pop.msg .adm-pop-go { background: linear-gradient(135deg, #6B9AC4, #4A7BA6); color: #fff; }
+.adm-pop.msg .adm-pop-tx small { font-weight: 500; color: #4A7BA6; }
+.adm-pop.msg .adm-pop-tx span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fr-item .msg-count { margin-left: auto; }
+.chat-notif-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 12px; padding: 10px 12px; border-radius: 12px; background: #e6eff7; color: #1e3a5a; font-size: .86rem; }
+.chat-notif-ask span { flex: 1; }
+.chat-notif-ask button { flex: none; }
+html[data-theme="dark"] .adm-pop.msg .adm-pop-ic { background: #23384f; color: #9cc0e0; }
+html[data-theme="dark"] .chat-notif-ask { background: #1f3247; color: #dbe7f3; }

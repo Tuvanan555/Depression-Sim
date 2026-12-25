@@ -22,6 +22,12 @@
     <app-header title="แชทส่วนตัว"></app-header>
     <main class="app-main">
 
+      <div class="chat-notif-ask" id="notif-ask" hidden>
+        <span class="icon" data-icon="message-square"></span>
+        <span>เปิดการแจ้งเตือน เพื่อรู้ทันทีเมื่อเพื่อนส่งข้อความมา แม้จะเปิดแท็บอื่นอยู่</span>
+        <button class="btn btn-primary btn-sm" id="notif-yes" type="button">เปิดการแจ้งเตือน</button>
+        <button class="btn btn-ghost btn-sm" id="notif-no" type="button">ไม่ตอนนี้</button>
+      </div>
       <div class="chat-shell" id="shell">
         <aside class="chat-side glass-card">
           <div class="chat-side-head">
@@ -59,6 +65,18 @@
 
     const av = (f, size = 36) => `<div class="user-avatar" style="width:${size}px;height:${size}px">${f.avatar_url ? `<img src="${esc(f.avatar_url)}" alt="" style="width:100%;height:100%;object-fit:cover">` : esc((f.name || '?').charAt(0).toUpperCase())}</div>`
 
+    // จำนวนข้อความที่ยังไม่อ่าน (นับโดย components/sidebar.js → window.chatNotify)
+    const unreadOf = id => window.chatNotify?.unread?.[id] || 0
+    const unreadBadge = id => { const n = unreadOf(id); return `<b class="adm-count msg-count-fr"${n ? '' : ' hidden'}>${n > 99 ? '99+' : n}</b>` }
+    function paintUnread() {
+      document.querySelectorAll('#friends [data-open]').forEach(el => {
+        const b = el.querySelector('.msg-count-fr'); if (!b) return
+        const n = unreadOf(el.dataset.open); b.hidden = !n; b.textContent = n > 99 ? '99+' : n
+      })
+    }
+    window.addEventListener('chat:unread', paintUnread)
+    const markSeen = (fid, ts) => window.chatNotify?.markSeen(fid, me?.id, ts)
+
     async function loadFriends() {
       const { data, error } = await supabase.rpc('my_friends')
       if (error) return ui.showToast('โหลดรายชื่อเพื่อนไม่สำเร็จ: ' + error.message, 'error')
@@ -70,7 +88,7 @@
         (inc.length ? '<div class="fr-sec">คำขอเป็นเพื่อน</div>' + inc.map(f => `<div class="fr-item" data-fid="${f.friendship_id}">${av(f)}<span class="grow">${esc(f.name)}</span>
           <span class="fr-act"><button class="btn btn-primary btn-sm" data-act="accept">รับ</button><button class="btn btn-ghost btn-sm" data-act="decline">ปฏิเสธ</button></span></div>`).join('') : '') +
         '<div class="fr-sec">เพื่อน</div>' +
-        (ok.length ? ok.map(f => `<button class="fr-item ${current?.friend_id === f.friend_id ? 'active' : ''}" data-open="${f.friend_id}">${av(f)}<span class="grow">${esc(f.name)}</span></button>`).join('') : '<p class="chat-empty">ยังไม่มีเพื่อน ลองค้นหาด้านบน</p>') +
+        (ok.length ? ok.map(f => `<button class="fr-item ${current?.friend_id === f.friend_id ? 'active' : ''}" data-open="${f.friend_id}">${av(f)}<span class="grow">${esc(f.name)}</span>${unreadBadge(f.friend_id)}</button>`).join('') : '<p class="chat-empty">ยังไม่มีเพื่อน ลองค้นหาด้านบน</p>') +
         (out.length ? '<div class="fr-sec">รอการตอบรับ</div>' + out.map(f => `<div class="fr-item" data-fid="${f.friendship_id}">${av(f)}<span class="grow">${esc(f.name)}</span>
           <button class="btn btn-ghost btn-sm" data-act="decline">ยกเลิก</button></div>`).join('') : '')
     }
@@ -129,9 +147,26 @@
         .order('created_at', { ascending: false }).limit(100)
       if (error) return ui.showToast('โหลดข้อความไม่สำเร็จ', 'error')
       ;(data || []).reverse().forEach(bubble)
+      if (window.chatNotify) window.chatNotify.current = f.friend_id
+      markSeen(f.friend_id, data?.[0]?.created_at)
       loadFriends(); $('#chat-input').focus()
     }
-    $('#back').addEventListener('click', () => $('#shell').classList.remove('in-room'))
+    $('#back').addEventListener('click', () => {
+      $('#shell').classList.remove('in-room')
+      current = null; if (window.chatNotify) window.chatNotify.current = null
+      loadFriends()
+    })
+    // กลับมาที่แท็บนี้ → ข้อความในห้องที่เปิดอยู่ถือว่าอ่านแล้ว
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && current) markSeen(current.friend_id) })
+
+    // ขออนุญาตแจ้งเตือนของเบราว์เซอร์ (ต้องกดจากผู้ใช้เอง)
+    if ('Notification' in window && Notification.permission === 'default' && !localStorage.getItem('chat-notif-ask')) $('#notif-ask').hidden = false
+    $('#notif-yes').addEventListener('click', async () => {
+      $('#notif-ask').hidden = true
+      const r = await Notification.requestPermission().catch(() => 'denied')
+      ui.showToast(r === 'granted' ? 'เปิดการแจ้งเตือนแล้ว' : 'ยังไม่ได้เปิดการแจ้งเตือน เปิดได้ที่การตั้งค่าเว็บไซต์ของเบราว์เซอร์', r === 'granted' ? 'success' : 'info')
+    })
+    $('#notif-no').addEventListener('click', () => { $('#notif-ask').hidden = true; localStorage.setItem('chat-notif-ask', 'no') })
 
     $('#chat-form').addEventListener('submit', async e => {
       e.preventDefault()
@@ -158,11 +193,15 @@
       await loadFriends()
       supabase.channel('chat-' + me.id)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `receiver_id=eq.${me.id}` }, ({ new: m }) => {
-          if (current && m.sender_id === current.friend_id) bubble(m)
-          else ui.showToast('มีข้อความใหม่จากเพื่อน', 'info')
+          // ข้อความจากห้องที่เปิดอยู่ → แสดงเลย; ห้องอื่น → components/sidebar.js เด้งการ์ดแจ้งเตือน + นับยังไม่อ่าน
+          if (current && m.sender_id === current.friend_id) { bubble(m); if (!document.hidden) markSeen(m.sender_id, m.created_at) }
         })
         .on('postgres_changes', { event: '*', schema: 'public', table: 'friendships' }, () => loadFriends())
         .subscribe()
+      // เปิดจากการ์ดแจ้งเตือน: chat.html?with=<friend_id>
+      const w = new URLSearchParams(location.search).get('with')
+      const wf = w && friends.find(f => f.friend_id === w && f.status === 'accepted')
+      if (wf) { openRoom(wf); history.replaceState(null, '', location.pathname) }
     })()
 
   </script>
