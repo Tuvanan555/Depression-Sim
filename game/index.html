@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>เมืองหมอกเทา — เกมจำลองสถานการณ์</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="game.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="stage"></div>
+
+  <!-- HUD -->
+  <div id="hud" class="hidden">
+    <div class="hud-card" id="quest">
+      <button class="q-toggle" id="q-toggle" aria-expanded="true" aria-controls="q-list"><span class="q-title" id="q-title"></span><svg class="q-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></button>
+      <ul id="q-list"></ul>
+      <div class="q-code-wrap"><small>รหัสผ่านด่าน</small><div id="q-code" class="q-code"></div></div>
+    </div>
+    <div class="hud-card map-card"><canvas id="minimap" width="300" height="300"></canvas></div>
+    <div id="fog-meter"><span>หมอก</span><div class="bar"><i id="fog-bar"></i></div></div>
+  </div>
+
+  <div id="prompt" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+
+  <!-- บทสนทนา -->
+  <div id="dialog" class="hidden">
+    <div class="dlg-head"><span class="dlg-dot" id="dlg-dot"></span><b id="dlg-name"></b><small id="dlg-role"></small></div>
+    <div class="dlg-text" id="dlg-text"></div>
+    <div class="dlg-opts" id="dlg-opts"></div>
+    <div class="dlg-foot"><button id="dlg-next" class="btn">ต่อไป (E) ▸</button></div>
+  </div>
+
+  <!-- มินิเกม -->
+  <div id="mini" class="hidden"></div>
+
+  <!-- หน้าต่างเปิด/ปิดด่าน -->
+  <div id="overlay">
+    <div class="ov-card" id="ov-card"></div>
+  </div>
+
+  <!-- ปุ่มสัมผัส -->
+  <!-- ปุ่มควบคุมบนจอสัมผัส -->
+  <div id="touch-zone" class="touch-only" aria-hidden="true"></div>
+  <div id="joy" class="touch-only" aria-hidden="true"><div id="joy-knob"></div><span class="joy-hint">ลากเพื่อเดิน</span></div>
+  <div id="tc-side" class="touch-only">
+    <button class="tc-btn" id="btn-zin" aria-label="ซูมเข้า"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg></button>
+    <button class="tc-btn" id="btn-zout" aria-label="ซูมออก"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M8 11h6"/></svg></button>
+    <button class="tc-btn" id="btn-fs" aria-label="เต็มจอ"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
+  </div>
+  <button id="btn-act" class="touch-only" aria-label="โต้ตอบ (E)"><span id="act-ic"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span><span id="act-lbl">E</span></button>
+
+  <script type="module" src="game.js"></script>
+</body>
+</html>

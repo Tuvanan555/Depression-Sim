@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="th" class="is-mobile">
+
+<head>
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>คำแนะนำการใช้งาน | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+    <meta name="theme-color" content="#F2F6F9">
+  <link rel="stylesheet" href="./mobile.css">
+  <script src="./mobile.js" defer></script>
+<script src="../lib/icons.js"></script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../lib/devconsole.js"></script>
+
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+    }
+
+    .guide-hero {
+      background: linear-gradient(135deg, #6b9ac4 0%, #4a7ba6 50%, #8db8d6 100%);
+      border-radius: var(--radius-xl);
+      padding: 36px 40px;
+      color: white;
+      margin-bottom: 32px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--shadow-lg);
+    }
+
+    .guide-hero h2 {
+      font-family: var(--font-heading);
+      font-size: 2rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .guide-hero p {
+      font-size: 1rem;
+      color: rgba(255, 255, 255, 0.85);
+      margin: 0;
+      max-width: 600px;
+      line-height: 1.6;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    .guide-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 28px;
+      box-shadow: var(--shadow-sm);
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .guide-card:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--accent);
+    }
+
+    .guide-step-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 800;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .guide-card-title {
+      font-family: var(--font-heading);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .guide-card-desc {
+      color: var(--text-secondary);
+      font-size: 0.95rem;
+      line-height: 1.65;
+      flex: 1;
+    }
+
+    .guide-tip-box {
+      margin-top: 16px;
+      padding: 12px 16px;
+      background: var(--surface-2);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+    }
+
+    .action-row {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+
+    .btn-start-play {
+      padding: 14px 32px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #6b9ac4, #4a7ba6);
+      color: white;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(107, 154, 196, 0.35);
+      transition: all 0.2s;
+    }
+
+    .btn-start-play:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(107, 154, 196, 0.45);
+    }
+
+    .pdf-guide-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 32px;
+    }
+
+    .pdf-guide-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pdf-guide-title {
+      font-family: var(--font-heading);
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pdf-guide-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .pdf-guide-frame {
+      width: 100%;
+      height: 80vh;
+      min-height: 480px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+  </style>
+</head>
+
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="คำแนะนำการใช้งานด่าน"></app-header>
+    <main class="app-main" style="max-width: 960px;">
+
+      <div class="guide-hero animate-in">
+        <h2><span class="icon" data-icon="book-open"></span> วิธีการใช้งานและคำแนะนำการเล่นด่าน</h2>
+        <p>ยินดีต้อนรับสู่คู่มือการเรียนรู้! ทำความเข้าใจขั้นตอนการเรียน สวมบทบาทในด่านจำลอง การรับรหัสผ่านด่าน
+          และการทำแบบประเมิน</p>
+      </div>
+
+      <div class="guide-grid animate-in">
+
+        <!-- Step 1 -->
+        <div class="guide-card">
+          <div class="guide-step-num">1</div>
+          <div class="guide-card-title"><span class="icon" data-icon="map"></span> เลือกด่านในแผนที่บทเรียน</div>
+          <div class="guide-card-desc">
+            เริ่มต้นที่ <strong>หน้าแผนที่ด่าน (Map)</strong> เพื่อเลือกบทและด่านที่คุณต้องการเรียนรู้
+            โดยด่านจะถูกปลดล็อกทีละขั้นตอนเมื่อคุณผ่านด่านก่อนหน้า
+          </div>
+          <div class="guide-tip-box">
+            <span class="icon" data-icon="lightbulb"></span> <strong>คำแนะนำ:</strong> ควรทำแบบทดสอบวัดความรู้ก่อนเรียน (Pre-test)
+            ให้เรียบร้อยเพื่อปลดล็อกเนื้อหาทั้งหมด
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="guide-card">
+          <div class="guide-step-num">2</div>
+          <div class="guide-card-title"><span class="icon" data-icon="gamepad"></span> เล่นเกมจำลองสถานการณ์</div>
+          <div class="guide-card-desc">
+            ในหน้าด่านจำลองสถานการณ์ คุณจะได้สัมผัสประสบการณ์ตรงผ่านเกมจำลอง ให้โต้ตอบ ตัดสินใจ
+            และเรียนรู้เรื่องราวทางจิตวิทยา
+          </div>
+          <div class="guide-tip-box">
+            <span class="icon" data-icon="lightbulb"></span> <strong>จุดมุ่งหมาย:</strong> เล่นจนจบด่านเพื่อสร้างความเข้าอกเข้าใจ (Empathy)
+            และได้รับรหัสผ่านด่านในตอนท้าย
+          </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="guide-card">
+          <div class="guide-step-num">3</div>
+          <div class="guide-card-title"><span class="icon" data-icon="lock-key"></span> รับและกรอกรหัสผ่านด่าน</div>
+          <div class="guide-card-desc">
+            เมื่อเล่นเกมจบหรืออ่านเนื้อหาด่าน คุณจะได้รับรหัสผ่านด่าน (เช่น <code>GEN888</code>, <code>BRN999</code>)
+            นำรหัสนั้นมากรอกในช่อง <strong>"ยืนยันการผ่านด่าน"</strong>
+          </div>
+          <div class="guide-tip-box">
+            <span class="icon" data-icon="lightbulb"></span> <strong>ปุ่มลัด:</strong> สามารถกดปุ่ม <em>"ใช้รหัสนี้โดยอัตโนมัติ"</em> เพื่อเติมรหัสลงในช่องแล้วกด
+            <strong>"ยืนยันรหัส"</strong> ได้ทันที
+          </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="guide-card">
+          <div class="guide-step-num">4</div>
+          <div class="guide-card-title"><span class="icon" data-icon="message-circle"></span> ดูประวัติบทสนทนา &amp; คำใบ้</div>
+          <div class="guide-card-desc">
+            ในแถบด้านขวาของหน้าเล่นด่าน จะมีตัวละครที่เกี่ยวข้อง ประวัติบทสนทนาในเรื่องราว และปุ่ม <span class="icon" data-icon="lightbulb"></span> <strong>คำใบ้
+              (Hint)</strong> หากคุณต้องการความช่วยเหลือ
+          </div>
+          <div class="guide-tip-box">
+            <span class="icon" data-icon="lightbulb"></span> <strong>ผู้ช่วย AI:</strong> กดไอคอน MindBot มุมขวาล่างได้ตลอด 24 ชม. เพื่อสอบถามข้อสงสัยเพิ่มเติม
+          </div>
+        </div>
+
+        <!-- Step 5 -->
+        <div class="guide-card">
+          <div class="guide-step-num">5</div>
+          <div class="guide-card-title"><span class="icon" data-icon="file-text"></span> ทำแบบทดสอบหลังเรียน (Post-test)</div>
+          <div class="guide-card-desc">
+            เมื่อเล่นครบทุกด่านในบทเรียนแล้ว ให้ทำแบบทดสอบ Post-test เพื่อวัดระดับความเข้าใจที่เพิ่มขึ้น
+            และดูเปรียบเทียบคะแนนในหน้า <strong>ความคืบหน้า</strong>
+          </div>
+          <div class="guide-tip-box">
+            <span class="icon" data-icon="trophy"></span> <strong>ติดตามผล:</strong> ความคืบหน้าจะบันทึกเข้าสู่ระบบโดยอัตโนมัติ
+          </div>
+        </div>
+
+        <!-- Step 6 -->
+        <div class="guide-card">
+          <div class="guide-step-num">6</div>
+          <div class="guide-card-title"><span class="icon" data-icon="stethoscope"></span> ประเมินสุขภาพจิตเบื้องต้น</div>
+          <div class="guide-card-desc">
+            คุณสามารถเข้าสู่หน้า <strong>แบบประเมินสุขภาพจิต</strong> เพื่อทำแบบประเมิน 2Q, 9Q และ 8Q
+            ประเมินสภาวะอารมณ์ของตนเองได้อย่างปลอดภัยและเป็นส่วนตัว
+          </div>
+          <div class="guide-tip-box">
+            <span class="icon" data-icon="heart"></span> <strong>เป็นส่วนตัว:</strong> ผลประเมินจะถูกเก็บไว้ให้คุณดูย้อนหลังได้ในหน้าความคืบหน้า
+          </div>
+        </div>
+
+      </div>
+
+      <div class="pdf-guide-card animate-in">
+        <div class="pdf-guide-header">
+          <div class="pdf-guide-title"><span class="icon" data-icon="file"></span> คู่มือการใช้งานฉบับเต็ม (ภาพประกอบทุกขั้นตอน)</div>
+          <div class="pdf-guide-actions">
+            <a href="../assets/คู่มือการใช้งาน.pdf" target="_blank" rel="noopener" class="btn btn-secondary btn-sm"><span class="icon" data-icon="link"></span> เปิดแท็บใหม่</a>
+            <a href="../assets/คู่มือการใช้งาน.pdf" download class="btn btn-secondary btn-sm"><span class="icon" data-icon="download"></span> ดาวน์โหลด</a>
+          </div>
+        </div>
+        <iframe class="pdf-guide-frame" src="../assets/คู่มือการใช้งาน.pdf" title="คู่มือการใช้งาน Depression Simulation"></iframe>
+      </div>
+
+      <div class="action-row animate-in">
+        <a href="map.html" class="btn-start-play"><span class="icon" data-icon="map"></span> ไปยังแผนที่ด่าน</a>
+        <a href="dashboard.html" class="btn btn-secondary btn-lg"><span class="icon" data-icon="home"></span> กลับสู่หน้าหลัก</a>
+      </div>
+
+    </main>
+  </div>
+  <chatbot-widget></chatbot-widget>
+
+  <script type="module">
+    async function init() {
+      const user = await window.guard.setupProtectedRoute();
+      if (!user) return;
+    }
+    init();
+  </script>
+</body>
+
+</html>

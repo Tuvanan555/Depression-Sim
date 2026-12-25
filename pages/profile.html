@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>โปรไฟล์ของฉัน | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../lib/icons.js"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/content.js"></script>
+</head>
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="โปรไฟล์ของฉัน"></app-header>
+    <main class="app-main">
+
+      <div class="page-narrow">
+        <form class="profile-card glass-card" id="pf-form">
+          <div class="pf-top">
+            <div class="pf-avatar" id="pf-avatar">?</div>
+            <div>
+              <input type="file" id="pf-file" accept="image/png,image/jpeg,image/webp" hidden>
+              <button type="button" class="btn btn-ghost btn-sm" id="pf-pick"><span class="icon" data-icon="download"></span> เปลี่ยนรูปโปรไฟล์</button>
+              <div class="char-count" style="margin-top:6px">JPG / PNG / WebP ไม่เกิน 2 MB</div>
+            </div>
+          </div>
+          <div class="pf-stats" id="pf-stats"></div>
+          <label class="pf-field">ชื่อที่แสดง
+            <input class="form-input" id="pf-name" maxlength="40" required>
+          </label>
+          <label class="pf-field">แนะนำตัว (Bio)
+            <textarea class="form-input" id="pf-bio" maxlength="200" rows="3" placeholder="เขียนอะไรสั้นๆ เกี่ยวกับตัวคุณ"></textarea>
+          </label>
+          <div><button class="btn btn-primary" type="submit" id="pf-save">บันทึกโปรไฟล์</button></div>
+        </form>
+
+        <h3 style="margin-bottom:10px">เหรียญตรา (Badges)</h3>
+        <div class="badges" id="badges"></div>
+      </div>
+    </main>
+  </div>
+  <chatbot-widget></chatbot-widget>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light')</script>
+  <script type="module">
+
+    import { supabase } from '../lib/supabase.js'
+    import { setupProtectedRoute } from '../lib/guard.js'
+    import { getUserProgress } from '../lib/data.js'
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+    const $ = s => document.querySelector(s)
+    let user, prof
+
+    function paintAvatar() {
+      const el = $('#pf-avatar')
+      el.textContent = ''
+      if (prof.avatar_url) {
+        const img = new Image(); img.alt = ''; img.src = prof.avatar_url
+        img.onerror = () => { el.textContent = (prof.display_name || prof.username || '?').charAt(0).toUpperCase() }
+        el.appendChild(img)
+      } else el.textContent = (prof.display_name || prof.username || '?').charAt(0).toUpperCase()
+    }
+
+    function renderStats(done) {
+      const stat = (v, l) => `<div class="pf-stat"><b>${v}</b><span>${l}</span></div>`
+      $('#pf-stats').innerHTML = stat(prof.streak_count ?? 0, 'สตรีคปัจจุบัน') + stat(prof.longest_streak ?? 0, 'สตรีคสูงสุด')
+        + stat(prof.hope_coins ?? 0, 'Hope Coins') + stat(done, 'ด่านที่ผ่าน')
+    }
+
+    function renderBadges(progress) {
+      const chapters = window.content?.getAllChapters?.() || []
+      const completedCh = id => {
+        const ch = chapters.find(c => c.id === id)
+        return !!ch && ch.stages.length > 0 && progress.filter(p => p.chapter_id === id && p.completed).length >= ch.stages.length
+      }
+      const done = progress.filter(p => p.completed).length
+      const L = prof.longest_streak ?? 0
+      const list = [
+        ['rocket', 'เริ่มต้นเดินทาง', 'ทำแบบทดสอบก่อนเรียนแล้ว', !!prof.pretest_done],
+        ['star', 'ก้าวแรก', 'ผ่านด่านแรก', done >= 1],
+        ['flame', 'ไฟลุก 3 วัน', 'สตรีค 3 วัน', L >= 3],
+        ['flame', 'ไฟลุก 7 วัน', 'สตรีค 7 วัน', L >= 7],
+        ['flame', 'ไฟลุก 30 วัน', 'สตรีค 30 วัน', L >= 30],
+        ...[1, 2, 3, 4].map(n => ['trophy', `จบบทที่ ${n}`, 'ผ่านทุกด่านในบท', completedCh(n)]),
+        ['graduation-cap', 'ผู้เรียนจบ', 'ผ่านทั้ง 4 บท', [1, 2, 3, 4].every(completedCh)],
+      ]
+      $('#badges').innerHTML = list.map(([i, t, d, got]) => `<div class="badge ${got ? 'got' : ''}"><span class="bi">${svgIcon(got ? i : 'lock')}</span><b>${esc(t)}</b>${esc(d)}</div>`).join('')
+    }
+
+    $('#pf-pick').addEventListener('click', () => $('#pf-file').click())
+    $('#pf-file').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return
+      const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[f.type]
+      if (!ext) return ui.showToast('รองรับเฉพาะ JPG, PNG, WebP', 'error')
+      if (f.size > 2 * 1024 * 1024) return ui.showToast('ไฟล์ใหญ่เกิน 2 MB', 'error')
+      const path = `${user.id}/avatar-${Date.now()}.${ext}`
+      const up = await supabase.storage.from('avatars').upload(path, f, { contentType: f.type, upsert: true })
+      if (up.error) return ui.showToast('อัปโหลดไม่สำเร็จ: ' + up.error.message, 'error')
+      const url = supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl
+      const { error } = await supabase.from('users_profile').update({ avatar_url: url }).eq('id', user.id)
+      if (error) return ui.showToast('บันทึกรูปไม่สำเร็จ', 'error')
+      prof.avatar_url = url; paintAvatar(); ui.showToast('เปลี่ยนรูปโปรไฟล์แล้ว')
+    })
+
+    $('#pf-form').addEventListener('submit', async e => {
+      e.preventDefault()
+      const display_name = $('#pf-name').value.trim(), bio = $('#pf-bio').value.trim() || null
+      const { error } = await supabase.from('users_profile').update({ display_name, bio }).eq('id', user.id)
+      if (error) return ui.showToast('บันทึกไม่สำเร็จ: ' + error.message, 'error')
+      Object.assign(prof, { display_name, bio }); ui.showToast('บันทึกโปรไฟล์แล้ว')
+    })
+
+    ;(async () => {
+      user = await setupProtectedRoute(); if (!user) return
+      prof = await window.profile.getProfile(user.id)
+      $('#pf-name').value = prof.display_name || prof.username || ''
+      $('#pf-bio').value = prof.bio || ''
+      paintAvatar()
+      const progress = await getUserProgress(user.id).catch(() => [])
+      renderStats(progress.filter(p => p.completed).length)
+      renderBadges(progress)
+    })()
+
+  </script>
+</body>
+</html>

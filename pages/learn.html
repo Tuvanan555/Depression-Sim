@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>คลังบทเรียนจิตวิทยา | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../lib/icons.js"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+</head>
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="คลังบทเรียนจิตวิทยา"></app-header>
+    <main class="app-main">
+
+      <div class="page-narrow">
+        <div class="seg" id="seg" role="tablist">
+          <button class="seg-btn active" data-t="diff">เศร้า vs ซึมเศร้า</button>
+          <button class="seg-btn" data-t="cause">สาเหตุ</button>
+          <button class="seg-btn" data-t="myth">ความเข้าใจผิด</button>
+        </div>
+
+        <section id="t-diff" class="lesson">
+          <h2>ความเศร้าทั่วไป กับโรคซึมเศร้า ต่างกันอย่างไร?</h2>
+          <p class="lead">ทุกคนเคยเศร้า แต่โรคซึมเศร้าคือภาวะที่อาการอยู่ต่อเนื่องและรบกวนชีวิตจริง เปรียบเทียบง่ายๆ ได้ดังนี้</p>
+          <div class="vs">
+            <div class="vs-col sad"><h4>ความเศร้าทั่วไป</h4>
+              <ul><li><b>ระยะเวลา</b> ชั่วคราว มักดีขึ้นภายในไม่กี่วัน</li>
+              <li><b>ตัวกระตุ้น</b> มีเหตุชัดเจน เช่น เรื่องผิดหวัง</li>
+              <li><b>ความสุข</b> ยังรู้สึกยินดีกับเรื่องดีๆ ได้</li>
+              <li><b>ชีวิตประจำวัน</b> ยังทำสิ่งต่างๆ ได้ แม้ไม่สดใส</li>
+              <li><b>มองตัวเอง</b> ยังเห็นคุณค่าของตัวเอง</li></ul></div>
+            <div class="vs-col dep"><h4>โรคซึมเศร้า</h4>
+              <ul><li><b>ระยะเวลา</b> ต่อเนื่องอย่างน้อย 2 สัปดาห์</li>
+              <li><b>ตัวกระตุ้น</b> อาจไม่มีเหตุชัดเจนเลย</li>
+              <li><b>ความสุข</b> เบื่อ หมดความสนใจ (Anhedonia)</li>
+              <li><b>ชีวิตประจำวัน</b> กระทบการเรียน งาน การนอน การกิน</li>
+              <li><b>มองตัวเอง</b> รู้สึกไร้ค่า โทษตัวเองมาก</li></ul></div>
+          </div>
+          <div class="callout">โรคซึมเศร้าเป็นภาวะทางการแพทย์ที่รักษาได้ ไม่ใช่นิสัยหรือความอ่อนแอ หากอาการเข้าข่ายและอยู่นานเกิน 2 สัปดาห์ ควรปรึกษาแพทย์หรือนักจิตวิทยา</div>
+        </section>
+
+        <section id="t-cause" class="lesson" hidden>
+          <h2>สาเหตุเกิดจากหลายปัจจัยร่วมกัน</h2>
+          <p class="lead">ไม่มีสาเหตุเดียว แพทย์มองแบบ "ชีวภาพ–จิตใจ–สังคม" ปัจจัยหลายอย่างซ้อนกันจนเกินกำลังรับมือ</p>
+          <div class="factors">
+            <div class="factor"><span class="fi"><span class="icon" data-icon="dna"></span></span><h4>พันธุกรรม</h4><p>มีญาติสายตรงป่วย เพิ่มความเสี่ยงราว 2–3 เท่า แต่ไม่ได้หมายความว่าจะป่วยแน่นอน</p></div>
+            <div class="factor"><span class="fi"><span class="icon" data-icon="brain"></span></span><h4>ชีวภาพ</h4><p>เซโรโทนินและนอร์เอพิเนฟรินลดลง ระบบตอบสนองความเครียด (HPA axis) ทำงานมากเกินไป ทำให้คอร์ติซอลสูง</p></div>
+            <div class="factor"><span class="fi"><span class="icon" data-icon="puzzle"></span></span><h4>จิตใจ</h4><p>มองตัวเอง โลก และอนาคตในแง่ลบ (Cognitive Triad) คิดวนเวียน (Rumination) รู้สึกควบคุมอะไรไม่ได้</p></div>
+            <div class="factor"><span class="fi"><span class="icon" data-icon="users"></span></span><h4>สังคม</h4><p>สูญเสียคนรัก ตกงาน หย่าร้าง ขาดคนสนับสนุน ถูกปฏิเสธ หรือโดดเดี่ยวเรื้อรัง</p></div>
+          </div>
+          <div class="callout">ข่าวดี: ปัจจัยด้านจิตใจและสังคมปรับได้ด้วยจิตบำบัด (เช่น CBT) การดูแลตัวเอง และคนรอบข้างที่เข้าใจ ขณะที่ปัจจัยด้านชีวภาพช่วยได้ด้วยยาที่แพทย์สั่ง</div>
+        </section>
+
+        <section id="t-myth" class="lesson" hidden>
+          <h2>แก้ความเข้าใจผิดเรื่องโรคซึมเศร้า</h2>
+          <p class="lead">แตะการ์ดเพื่อดูความจริง</p>
+          <div class="myths" id="myths"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+  <chatbot-widget></chatbot-widget>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light')</script>
+  <script type="module">
+
+    import { setupProtectedRoute } from '../lib/guard.js'
+    import '../lib/safety.js'
+    setupProtectedRoute()
+
+    const $ = s => document.querySelector(s)
+    document.querySelectorAll('.seg-btn').forEach(b => b.addEventListener('click', () => {
+      document.querySelectorAll('.seg-btn').forEach(x => x.classList.toggle('active', x === b))
+      for (const k of ['diff', 'cause', 'myth']) $('#t-' + k).hidden = k !== b.dataset.t
+    }))
+    const MYTHS = [
+      ['"ซึมเศร้าก็แค่คิดมาก ขี้เกียจ อ่อนแอ"', 'โรคซึมเศร้าเกี่ยวกับสารเคมีในสมอง พันธุกรรม และสภาพแวดล้อม ไม่ใช่เรื่องของความขยันหรือความเข้มแข็ง'],
+      ['"คิดบวก/สู้ๆ ก็หายเอง"', 'การบอกให้คิดบวกเฉยๆ ไม่ช่วยและอาจทำให้รู้สึกผิด การรักษาที่ได้ผลคือยาร่วมกับจิตบำบัด และกำลังใจที่เข้าใจ'],
+      ['"กินยาแล้วจะติดยา/เปลี่ยนเป็นคนอื่น"', 'ยาต้านซึมเศร้าไม่ได้ทำให้ติดและไม่เปลี่ยนบุคลิก แต่ต้องกินต่อเนื่อง 2–4 สัปดาห์จึงเห็นผล และห้ามหยุดเองโดยไม่ปรึกษาแพทย์'],
+      ['"คนที่ยิ้มและร่าเริงจะไม่ซึมเศร้า"', 'บางคนซ่อนความรู้สึกไว้ภายใต้รอยยิ้ม (Smiling depression) ดูภายนอกอาจไม่รู้เลย จึงควรใส่ใจสัญญาณรอบด้าน'],
+      ['"พูดเรื่องฆ่าตัวตายจะยิ่งกระตุ้นให้ทำ"', 'การถามด้วยความห่วงใยและรับฟังช่วยลดความโดดเดี่ยว ไม่ได้เพิ่มความเสี่ยง และควรพาไปหาผู้เชี่ยวชาญ หรือโทร 1323'],
+      ['"หายแล้วก็ไม่กลับมาเป็นอีก"', 'อาจกลับเป็นซ้ำได้ การรักษาต่อเนื่อง ดูแลตัวเอง และสังเกตสัญญาณเตือนช่วยลดโอกาสเกิดซ้ำ'],
+    ]
+    $('#myths').innerHTML = MYTHS.map(([m, f]) => `<button class="myth" type="button"><div class="myth-in"><div class="myth-f myth-front"><small>ความเชื่อ</small><b></b></div><div class="myth-f myth-back"><small>ความจริง</small><p></p></div></div></button>`).join('')
+    document.querySelectorAll('.myth').forEach((el, i) => {
+      el.querySelector('.myth-front b').textContent = MYTHS[i][0]
+      el.querySelector('.myth-back p').textContent = MYTHS[i][1]
+      el.addEventListener('click', () => el.classList.toggle('flip'))
+    })
+
+  </script>
+</body>
+</html>

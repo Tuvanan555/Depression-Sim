@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="th" class="is-mobile">
+
+<head>
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>จำลองสถานการณ์ | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+    <meta name="theme-color" content="#F2F6F9">
+  <link rel="stylesheet" href="./mobile.css">
+  <script src="./mobile.js" defer></script>
+<script src="../lib/icons.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/content.js"></script>
+  <script type="module" src="../lib/stage-stories.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+    }
+
+    /* ── Main Layout Container ── */
+    .play-container {
+      max-width: 1065px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      padding: 0 4px;
+    }
+
+    .play-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 4px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: var(--text-sm);
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      transition: all .2s ease;
+    }
+
+    .back-link:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-light);
+      transform: translateX(-2px);
+    }
+
+    .guide-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: var(--text-sm);
+      padding: 8px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-light);
+      border: 1px solid rgba(116, 185, 255, 0.3);
+      transition: all .2s ease;
+    }
+
+    .guide-link:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ── Stage Story Card ── */
+    .stage-story-card {
+      background: var(--bg);
+      border: 1.5px solid var(--accent);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+      transition: all .3s ease;
+    }
+
+    .stage-story-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 5px;
+      height: 100%;
+      background: linear-gradient(180deg, var(--accent), var(--purple));
+    }
+
+    .story-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: var(--text-xs);
+      padding: 4px 14px;
+      border-radius: var(--radius-full);
+      margin-bottom: 14px;
+      border: 1px solid rgba(116, 185, 255, 0.3);
+    }
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 768px) {
+      .story-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+
+    .story-img-container {
+      width: 100%;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-2);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .story-img {
+      width: 100%;
+      height: auto;
+      max-height: 230px;
+      object-fit: cover;
+      display: block;
+      border-radius: var(--radius-lg);
+    }
+
+    .story-placeholder-icon {
+      font-size: 56px;
+      padding: 30px;
+      color: var(--accent);
+    }
+
+    .story-title {
+      font-family: var(--font-heading);
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0 0 12px 0;
+      line-height: 1.4;
+    }
+
+    .story-text {
+      font-size: 0.95rem;
+      line-height: 1.75;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .story-text p {
+      margin: 0;
+    }
+
+    /* ── Stage Map & Details Card ── */
+    .stage-map-details-card {
+      background: var(--surface);
+      border: 1.5px dashed var(--accent);
+      border-radius: var(--radius-xl);
+      padding: 20px 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: all .2s ease;
+    }
+
+    /* ── Game Area Card ── */
+    .game-area-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      overflow-x: auto;
+      overflow-y: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .game-iframe {
+      /* ขนาดตรงกับ unity-canvas (1025x604) เป๊ะๆ — ไม่ย่อ/ขยาย เพื่อไม่ให้เกิดสกรอลบาร์ในตัวเกม */
+      width: 1025px;
+      height: 604px;
+      border: 0;
+      display: block;
+      background: #231F20;
+      margin: 0 auto;
+    }
+
+    /* ── Verify & Passcode Combined Card ── */
+    .verify-card {
+      background: var(--bg);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .verify-header-bar {
+      background: var(--surface-2);
+      border-radius: var(--radius-lg);
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .verify-code-badge-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-autofill {
+      background: linear-gradient(135deg, #6b9ac4, #4a7ba6);
+      border: none;
+      color: white;
+      padding: 8px 18px;
+      font-weight: 700;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.88rem;
+      box-shadow: 0 4px 12px rgba(107, 154, 196, .35);
+      transition: all .2s;
+    }
+
+    .btn-autofill:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px rgba(107, 154, 196, .4);
+    }
+
+    .btn-hint {
+      padding: 8px 16px;
+      background: var(--surface);
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all .2s;
+      font-family: inherit;
+    }
+
+    .btn-hint:hover {
+      background: var(--accent-light);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .hint-box {
+      display: none;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      line-height: 1.6;
+      color: #92400e;
+    }
+
+    .verify-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .verify-label {
+      font-weight: 700;
+      font-size: var(--text-sm);
+      color: var(--text-primary);
+    }
+
+    .verify-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .verify-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 12px 16px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      color: var(--text-primary);
+      font-family: inherit;
+    }
+
+    .verify-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-glow);
+    }
+
+    .btn-verify {
+      padding: 12px 28px;
+      font-size: .95rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, #6b9ac4, #4a7ba6);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .2s;
+    }
+
+    .btn-verify:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(107, 154, 196, .4);
+    }
+
+    .verify-status {
+      margin-top: 6px;
+      font-size: .88rem;
+      font-weight: 600;
+      display: none;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+
+    /* ── Next Action ── */
+    .next-action {
+      display: none;
+      text-align: center;
+      padding: 12px 0;
+    }
+
+    .btn-next {
+      min-width: 240px;
+      padding: 14px 32px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #6b9ac4, #4a7ba6);
+      color: white;
+      border: none;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      font-family: inherit;
+      box-shadow: 0 8px 20px rgba(107, 154, 196, .35);
+      transition: all .2s;
+    }
+
+    .btn-next:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(107, 154, 196, .45);
+    }
+
+    /* ── Phase 3: PC = เกม + แผงควบคุมวางคู่กัน · Mobile = Webtoon + Bottom Sheet ── */
+    .play-split { display: flex; flex-direction: column; gap: 24px; }
+    .vc-handle { display: none; }
+    @media (min-width: 1100px) {
+      .play-split { display: grid; grid-template-columns: minmax(0, 1fr) 340px; align-items: start; }
+      .play-split .verify-card { position: sticky; top: 92px; }
+      .play-split .verify-row { flex-direction: column; align-items: stretch; }
+      .play-split .verify-header-bar { flex-direction: column; align-items: flex-start; gap: 10px; }
+    }
+    @media (max-width: 768px) {
+      /* การ์ตูนแนวตั้งสไตล์ Webtoon */
+      .story-grid { gap: 0; }
+      .story-img-container { border-radius: var(--radius-xl); border: 0; background: transparent; box-shadow: var(--shadow-md); }
+      .story-img { max-height: none; border-radius: var(--radius-xl); }
+      .story-text { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
+      .story-text p { margin: 0; padding: 14px 16px; border-radius: 18px; background: var(--glass-bg); border: 1px solid var(--glass-border); border-left: 4px solid var(--accent); font-size: 1.02rem; line-height: 1.85; }
+      .story-text p:nth-child(even) { border-left: 1px solid var(--glass-border); border-right: 4px solid var(--amber); }
+      .app-content { padding-bottom: calc(150px + env(safe-area-inset-bottom)); }
+
+      /* Secret Code เป็น Bottom Sheet กึ่งโปร่งใส — ไม่ให้คีย์บอร์ดบังจอ */
+      .verify-card { position: fixed; left: 8px; right: 8px; z-index: 108; margin: 0; padding: 0; gap: 0;
+        bottom: calc(86px + env(safe-area-inset-bottom)); max-height: 54px; overflow: hidden;
+        background: var(--glass-bg); -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow); border-radius: 22px;
+        transition: max-height .3s ease, bottom .2s ease; }
+      .verify-card.open { bottom: var(--kb, 0px); max-height: 84vh; overflow-y: auto; border-radius: 26px 26px 0 0; background: color-mix(in srgb, var(--bg) 82%, transparent); padding-bottom: env(safe-area-inset-bottom); }
+      .vc-handle { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 54px; padding: 0 18px; font-weight: 700; color: var(--accent); position: sticky; top: 0; }
+      .vc-handle .vc-chev { margin-left: auto; transform: rotate(-90deg); transition: transform .25s; }
+      .verify-card.open .vc-handle .vc-chev { transform: rotate(90deg); }
+      .verify-card > :not(.vc-handle) { margin: 0 18px 16px; }
+      .verify-card .verify-row { flex-direction: column; align-items: stretch; }
+      .verify-input { font-size: 16px; } /* กัน iOS ซูมอัตโนมัติเมื่อโฟกัส */
+    }
+  </style>
+</head>
+
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="จำลองสถานการณ์"></app-header>
+    <main class="app-main">
+
+      <div class="play-container animate-in">
+
+        <!-- Nav Bar -->
+        <div class="play-nav-bar">
+          <a href="map.html" id="back-link" class="back-link"><span class="icon" data-icon="arrow-left"></span> กลับไปแผนที่ด่าน</a>
+          <a href="guide.html" class="guide-link"><span class="icon" data-icon="book-open"></span> คำแนะนำการเล่นด่าน</a>
+        </div>
+
+        <!-- Stage Story Card (ด้านบนหน้าเกม) -->
+        <div id="stage-story-card" class="stage-story-card">
+          <div id="story-badge" class="story-badge"><span class="icon" data-icon="book-open"></span> เนื้อเรื่องประจำด่าน</div>
+          <div class="story-grid">
+            <div id="story-img-container" class="story-img-container">
+              <!-- Dynamically rendered image or icon fallback -->
+            </div>
+            <div>
+              <h3 id="story-title" class="story-title"></h3>
+              <div id="story-text" class="story-text"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stage Map & Game Details Placeholder (เว้นที่ไว้ใส่แผนที่แมพและรายละเอียดเกม) -->
+        <div id="stage-map-details-card" class="stage-map-details-card">
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span style="font-size:1.5rem;"><span class="icon" data-icon="map"></span></span>
+            <h4
+              style="margin:0; font-family:var(--font-heading); font-size:1.05rem; font-weight:800; color:var(--text-primary);">
+              แผนที่แมพ และ รายละเอียดในเกม
+            </h4>
+          </div>
+          <p style="margin:0; font-size:0.9rem; color:var(--text-secondary); line-height:1.6;">
+            (พื้นที่สำหรับแสดงแผนที่แมพประจำด่านและรายละเอียดสถานการณ์จำลองในเกม)
+          </p>
+        </div>
+
+        <div class="play-split">
+        <!-- Game Area Card -->
+        <div class="game-area-card" id="game-area-card">
+          <iframe id="game-iframe" class="game-iframe"
+            title="เกมจำลองสถานการณ์โรคซึมเศร้า"></iframe>
+          <div
+            style="background:var(--surface-2);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);flex-wrap:wrap;gap:10px;">
+            <button id="btn-fullscreen" class="btn btn-secondary btn-sm"
+              style="display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
+              <span class="icon" data-icon="maximize"></span> เล่นแบบเต็มจอ (Fullscreen)
+            </button>
+            <div class="game-controls-badge"
+              style="display:inline-flex;align-items:center;gap:8px;font-size:0.85rem;color:var(--text-secondary);background:var(--surface);padding:6px 14px;border-radius:var(--radius-md);border:1px solid var(--border);flex-wrap:wrap;">
+              <span style="font-weight:700;color:var(--text-primary);"><span class="icon" data-icon="gamepad"></span> ปุ่มบังคับในเกม:</span>
+              <span style="display:inline-flex;gap:3px;align-items:center;">
+                <kbd
+                  style="background:var(--bg);border:1.5px solid var(--border-strong);border-radius:4px;padding:2px 7px;font-weight:800;font-size:0.8rem;box-shadow:0 1px 3px rgba(0,0,0,0.1);color:var(--accent);">W</kbd>
+                <kbd
+                  style="background:var(--bg);border:1.5px solid var(--border-strong);border-radius:4px;padding:2px 7px;font-weight:800;font-size:0.8rem;box-shadow:0 1px 3px rgba(0,0,0,0.1);color:var(--accent);">A</kbd>
+                <kbd
+                  style="background:var(--bg);border:1.5px solid var(--border-strong);border-radius:4px;padding:2px 7px;font-weight:800;font-size:0.8rem;box-shadow:0 1px 3px rgba(0,0,0,0.1);color:var(--accent);">S</kbd>
+                <kbd
+                  style="background:var(--bg);border:1.5px solid var(--border-strong);border-radius:4px;padding:2px 7px;font-weight:800;font-size:0.8rem;box-shadow:0 1px 3px rgba(0,0,0,0.1);color:var(--accent);">D</kbd>
+              </span>
+              <span style="color:var(--text-muted);font-weight:500;">เคลื่อนที่</span>
+              <span style="color:var(--border-strong);margin:0 2px;">|</span>
+              <kbd
+                style="background:var(--bg);border:1.5px solid var(--accent);border-radius:4px;padding:2px 7px;font-weight:800;font-size:0.8rem;box-shadow:0 1px 3px var(--accent-glow);color:var(--mint);">E</kbd>
+              <span style="color:var(--text-muted);font-weight:500;">โต้ตอบ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Verify & Passcode Combined Card -->
+        <div class="verify-card" id="verify-card">
+          <button type="button" class="vc-handle" id="vc-handle" aria-expanded="false" aria-controls="verify-card">
+            <span class="icon" data-icon="lock-key"></span> กรอกรหัสผ่านด่าน / คำใบ้ <span class="vc-chev icon" data-icon="arrow-right"></span>
+          </button>
+          <div class="verify-header-bar">
+            <div class="verify-code-badge-wrap">
+              <span style="color:var(--text-secondary);font-size:0.9rem;"><span class="icon" data-icon="pin"></span> รหัสด่านนี้คือ:</span>
+              <strong id="game-code-badge"
+                style="color:var(--accent);letter-spacing:2px;font-size:1.1rem;">GEN001</strong>
+              <button class="btn-autofill" id="btn-autofill">ใช้รหัสนี้โดยอัตโนมัติ</button>
+            </div>
+            <button class="btn-hint" id="btn-hint"><span class="icon" data-icon="lightbulb"></span> คำใบ้ (Hint)</button>
+          </div>
+
+          <div class="hint-box" id="hint-box"></div>
+
+          <div class="verify-input-group">
+            <div class="verify-label"><span class="icon" data-icon="lock-key"></span> ยืนยันการผ่านด่าน</div>
+            <div class="verify-row">
+              <input id="verify-input" type="text" class="verify-input" placeholder="กรอกรหัสผ่านด่าน" maxlength="8"
+                autocomplete="off">
+              <button id="btn-verify" class="btn-verify">ยืนยันรหัส</button>
+            </div>
+            <div id="verify-status" class="verify-status"></div>
+          </div>
+        </div>
+
+        </div><!-- /play-split -->
+
+        <!-- Knowledge Summary Section (Shown after verification) -->
+        <div id="knowledge-summary-card" class="knowledge-card animate-in"
+          style="display:none; background:var(--bg); border:1.5px solid var(--accent); border-radius:var(--radius-xl); padding:24px; box-shadow:var(--shadow-md);">
+          <div
+            style="display:flex;align-items:center;gap:10px;margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:12px;">
+            <span style="font-size:32px;"><span class="icon" data-icon="graduation-cap"></span></span>
+            <div>
+              <h3
+                style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800;color:var(--accent);margin:0;">
+                สาระความรู้ประจำด่าน
+              </h3>
+              <p style="font-size:0.85rem;color:var(--text-muted);margin:2px 0 0 0;">
+                สิ่งที่ได้เรียนรู้และการดูแลสุขภาพจิตเบื้องต้น</p>
+            </div>
+          </div>
+
+          <div
+            style="display:flex;flex-direction:column;gap:14px;font-size:0.92rem;line-height:1.65;color:var(--text-primary);">
+            <div
+              style="background:var(--surface);padding:14px 16px;border-radius:var(--radius-md);border-left:4px solid var(--mint);">
+              <div style="font-weight:700;color:var(--mint);margin-bottom:4px;display:flex;align-items:center;gap:6px;">
+                <span><span class="icon" data-icon="target"></span></span> <span>สิ่งที่ได้รับจากด่านนี้</span>
+              </div>
+              <div id="ks-gained"></div>
+            </div>
+
+            <div
+              style="background:var(--surface);padding:14px 16px;border-radius:var(--radius-md);border-left:4px solid var(--accent);">
+              <div
+                style="font-weight:700;color:var(--accent);margin-bottom:4px;display:flex;align-items:center;gap:6px;">
+                <span><span class="icon" data-icon="lightbulb"></span></span> <span>ความรู้เกี่ยวกับเรื่องนี้</span>
+              </div>
+              <div id="ks-topic"></div>
+            </div>
+
+            <div
+              style="background:var(--surface);padding:14px 16px;border-radius:var(--radius-md);border-left:4px solid #f59e0b;">
+              <div style="font-weight:700;color:#d97706;margin-bottom:4px;display:flex;align-items:center;gap:6px;">
+                <span><span class="icon" data-icon="stethoscope"></span></span> <span>วิธีรักษา / การดูแลเบื้องต้น</span>
+              </div>
+              <div id="ks-treatment"></div>
+            </div>
+
+            <div
+              style="background:var(--accent-light);padding:14px 16px;border-radius:var(--radius-md);border-left:4px solid var(--purple);">
+              <div
+                style="font-weight:700;color:var(--purple);margin-bottom:4px;display:flex;align-items:center;gap:6px;">
+                <span><span class="icon" data-icon="file-text"></span></span> <span>สรุปความรู้</span>
+              </div>
+              <div id="ks-summary"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Next Action -->
+        <div class="next-action" id="next-action">
+          <button id="btn-next" class="btn-next">ด่านถัดไป <span class="icon" data-icon="arrow-right"></span></button>
+        </div>
+
+      </div><!-- /play-container -->
+    </main>
+  </div>
+  <chatbot-widget></chatbot-widget>
+
+  <script type="module">
+    // ── All stage data written directly here ──────────────────────
+    const STAGE_DATA = {
+      'GEN001': {
+        title: 'ปัจจัยทางพันธุกรรม',
+        desc: 'หากพ่อหรือแม่ป่วยด้วยโรคซึมเศร้า ความเสี่ยงของลูกเพิ่มขึ้น 2-3 เท่า แต่พันธุกรรมไม่ใช่ตัวกำหนดเดียว สิ่งแวดล้อมและประสบการณ์ชีวิตก็มีบทบาทสำคัญ',
+        code: 'GEN001',
+        gained: 'เข้าใจอิทธิพลทางพันธุกรรมและความเสี่ยงที่ถ่ายทอดจากสมาชิกในครอบครัว',
+        topic: 'พันธุกรรมเพิ่มความเสี่ยง 2-3 เท่า หากมีประวัติครอบครัวป่วยเป็นโรคซึมเศร้า แต่ไม่ได้เป็นตัวกำหนดทั้งหมด',
+        treatment: 'ปรับเปลี่ยนสภาพแวดล้อม สร้างสัมพันธภาพที่ดี ปรึกษาจิตแพทย์ และดูแลสภาวะอารมณ์ตั้งแต่เนิ่นๆ',
+        summary: 'พันธุกรรมเป็นปัจจัยเพิ่มความเสี่ยง แต่สิ่งแวดล้อมและการดูแลจิตใจช่วยป้องกันและรักษาโรคซึมเศร้าได้',
+        characters: [
+          { name: 'อเล็กซ์', role: 'ผู้เรียนรู้', icon: 'user' },
+          { name: 'แซม', role: 'เพื่อนสนิท', icon: 'user-female' }
+        ],
+        dialogue: [
+          { char: 'อเล็กซ์', text: 'ฉันรู้สึกหดหู่และไม่มีพลังทำอะไรเลยในช่วงนี้...' },
+          { char: 'แซม', text: 'ไม่เป็นไรนะ เราคุยกันได้เสมอ เธอสังเกตอาการนี้มานานหรือยัง?' },
+          { char: 'อเล็กซ์', text: 'นานร่วมสามสัปดาห์แล้ว และพ่อกับปู่ก็เคยเป็นโรคนี้ด้วย...' },
+          { char: 'แซม', text: 'พันธุกรรมเพิ่มความเสี่ยงได้ 2-3 เท่า แต่รักษาได้แน่นอน!' }
+        ],
+        hint: 'รหัสผ่านด่านนี้คือ GEN001 (ย่อมาจาก Genetics — ปัจจัยทางพันธุกรรม)'
+      },
+      'BRN002': {
+        title: 'โครงสร้างและการทำงานของสมอง',
+        desc: 'ผู้ป่วยซึมเศร้ามีการลดลงของเลือดที่ไปเลี้ยงสมอง และการทำงานของ Prefrontal Cortex ที่ควบคุมอารมณ์ลดลงอย่างชัดเจน',
+        code: 'BRN002',
+        gained: 'เข้าใจความผิดปกติทางกายภาพและการทำงานของสมองในภาวะซึมเศร้า',
+        topic: 'Prefrontal Cortex ส่วนควบคุมอารมณ์ทำงานลดลง การไหลเวียนเลือดและสารในสมองเปลี่ยนแปลงไป',
+        treatment: 'การทำจิตบำบัดความคิดและพฤติกรรม (CBT) ออกกำลังกายอย่างสม่ำเสมอ และฝึกสติผ่อนคลาย',
+        summary: 'โรคซึมเศร้าเกิดจากความผิดปกติทางกายภาพในสมอง ไม่ใช่เรื่องคิดไปเอง สามารถฟื้นฟูให้ดีขึ้นได้',
+        characters: [
+          { name: 'อเล็กซ์', role: 'ผู้เรียนรู้', icon: 'user' },
+          { name: 'Dr. ลี', role: 'จิตแพทย์', icon: 'doctor' }
+        ],
+        dialogue: [
+          { char: 'อเล็กซ์', text: 'ทำไมผมถึงประคองอารมณ์ไม่ได้เลยครับคุณหมอ?' },
+          { char: 'Dr. ลี', text: 'Prefrontal Cortex ส่วนควบคุมอารมณ์ทำงานลดลงในภาวะซึมเศร้าครับ' },
+          { char: 'อเล็กซ์', text: 'แสดงว่าเป็นโรค ไม่ใช่ว่าผมอ่อนแอใช่ไหมครับ?' },
+          { char: 'Dr. ลี', text: 'ถูกต้องครับ เป็นความแปรปรวนทางกายภาพในสมอง รักษาได้' }
+        ],
+        hint: 'รหัสผ่านด่านนี้คือ BRN002 (ย่อมาจาก Brain — การทำงานของสมอง)'
+      },
+      'SER003': {
+        title: 'ระบบสารสื่อประสาทในสมอง',
+        desc: 'ความผิดปกติของ Serotonin และ Norepinephrine ส่งผลต่ออารมณ์ การนอน และพลังงาน ยาต้านซึมเศร้าช่วยปรับสมดุลสารเหล่านี้',
+        code: 'SER003',
+        gained: 'รู้จักระบบสารสื่อประสาท Serotonin และ Norepinephrine ที่ควบคุมอารมณ์',
+        topic: 'การลดลงของ Serotonin ทำให้เกิดความเศร้า วิตกกังวล อ่อนเพลีย และนอนไม่หลับ',
+        treatment: 'รับประทานยาต้านซึมเศร้า (เช่น SSRIs) ตามคำแนะนำของจิตแพทย์ติดต่อกัน 2-4 สัปดาห์ขึ้นไป',
+        summary: 'ยาช่วยปรับสมดุลสารเคมีในสมอง ควรทานสม่ำเสมอตามแพทย์สั่งและไม่ควรหยุดยาเอง',
+        characters: [
+          { name: 'อเล็กซ์', role: 'ผู้เรียนรู้', icon: 'user' },
+          { name: 'Dr. ลี', role: 'จิตแพทย์', icon: 'doctor' }
+        ],
+        dialogue: [
+          { char: 'อเล็กซ์', text: 'ยาต้านซึมเศร้าทำงานอย่างไรครับ?' },
+          { char: 'Dr. ลี', text: 'ยา SSRI ช่วยเพิ่ม Serotonin ในสมอง ซึ่งควบคุมอารมณ์และการนอน' },
+          { char: 'อเล็กซ์', text: 'จะเริ่มเห็นผลภายในกี่สัปดาห์ครับ?' },
+          { char: 'Dr. ลี', text: 'ประมาณ 2-4 สัปดาห์ ต้องรับประทานสม่ำเสมอครับ' }
+        ],
+        hint: 'รหัสผ่านด่านนี้คือ SER003 (ย่อมาจาก Serotonin — สารสื่อประสาท)'
+      },
+      'HPA004': {
+        title: 'ความผิดปกติของระบบประสาทฮอร์โมน',
+        desc: 'HPA axis ทำงานเพิ่มขึ้นในภาวะซึมเศร้า ส่งผลให้ Cortisol สูงเกินไปและรบกวนระบบฮอร์โมนอื่นๆ',
+        code: 'HPA004',
+        gained: 'เข้าใจการทำงานของ HPA Axis และผลกระทบจากฮอร์โมนความเครียด (Cortisol)',
+        topic: 'ความเครียดเรื้อรังกระตุ้น HPA Axis ให้หลั่ง Cortisol มากเกินไป ส่งผลเสียต่ออารมณ์และสมอง',
+        treatment: 'เทคนิคผ่อนคลายความเครียด การนอนหลับ 7-8 ชม. การออกกำลังกาย และทำสมาธิ',
+        summary: 'การบริหารจัดการความเครียดในชีวิตประจำวันช่วยลดฮอร์โมน Cortisol ไม่ให้ทำร้ายสุขภาพจิต',
+        characters: [
+          { name: 'อเล็กซ์', role: 'ผู้เรียนรู้', icon: 'user' },
+          { name: 'Dr. ลี', role: 'จิตแพทย์', icon: 'doctor' }
+        ],
+        dialogue: [
+          { char: 'อเล็กซ์', text: 'ทำไมเวลาเครียดมากๆ ถึงรู้สึกแย่ขึ้นเรื่อยๆ ครับ?' },
+          { char: 'Dr. ลี', text: 'HPA axis หลั่ง Cortisol มากเกินไปเมื่อเครียดเรื้อรัง ส่งผลเสียต่ออารมณ์' },
+          { char: 'อเล็กซ์', text: 'แล้วจะลด Cortisol ได้อย่างไรบ้างครับ?' },
+          { char: 'Dr. ลี', text: 'ออกกำลังกาย นอนหลับพักผ่อน และเทคนิคผ่อนคลายช่วยได้มากครับ' }
+        ],
+        hint: 'รหัสผ่านด่านนี้คือ HPA004 (ย่อมาจาก HPA Axis — ระบบฮอร์โมนความเครียด)'
+      }
+    };
+
+    // Default fallback สำหรับด่านที่ไม่มีข้อมูล
+    function getStageData(code) {
+      return STAGE_DATA[code] || {
+        title: 'ด่านการเรียนรู้',
+        desc: 'เรียนรู้สถานการณ์และรับรหัสผ่านเพื่อผ่านด่านนี้',
+        code: code || '——',
+        gained: 'เข้าใจบทเรียนและแนวทางการรับมือในด่านนี้',
+        topic: 'ข้อมูลและกลไกความรู้เกี่ยวกับโรคซึมเศร้าในมิติต่างๆ',
+        treatment: 'สังเกตอาการตนเอง ปรับพฤติกรรม และปรึกษาผู้เชี่ยวชาญเมื่อต้องการความช่วยเหลือ',
+        summary: 'ความเข้าใจและการเปิดใจรับการรักษาคือจุดเริ่มต้นสำคัญในการก้าวผ่านโรคซึมเศร้า',
+        characters: [
+          { name: 'อเล็กซ์', role: 'ผู้เรียนรู้', icon: 'user' },
+          { name: 'แซม', role: 'เพื่อนร่วมทาง', icon: 'user-female' }
+        ],
+        dialogue: [
+          { char: 'อเล็กซ์', text: 'เรามาเรียนรู้เรื่องนี้ด้วยกันเถอะ!' },
+          { char: 'แซม', text: 'ใช่เลย! เมื่อเล่นเสร็จอย่าลืมกรอกรหัสผ่านด่านนะ' }
+        ],
+        hint: 'รหัสผ่านด่านจะได้รับจากการเล่นโปรแกรมจำลองสถานการณ์ให้จบ'
+      };
+    }
+
+    // ── State ─────────────────────────────────────────────────────
+    let chapterId = 1, stageId = 1, stageCode = '', user = null;
+    let chapterStages = [];
+
+    // ── Chapter stages map (ตรงกับ database และ content.js) ─────────
+    const CHAPTER_STAGES = {
+      1: [
+        { id: 1, code: 'GEN001' }, { id: 2, code: 'BRN002' }, { id: 3, code: 'SER003' },
+        { id: 4, code: 'HPA004' }, { id: 5, code: 'SLP005' }, { id: 6, code: 'PSY006' },
+        { id: 7, code: 'COG007' }, { id: 8, code: 'BHV008' }, { id: 9, code: 'SOC009' }
+      ],
+      2: [
+        { id: 1, code: 'EXP101' }, { id: 2, code: 'PER102' }, { id: 3, code: 'CON103' }
+      ],
+      3: [
+        { id: 1, code: 'MOD201' }, { id: 2, code: 'THK202' }, { id: 3, code: 'MTR203' },
+        { id: 4, code: 'SOM204' }, { id: 5, code: 'REL205' }
+      ],
+      4: [
+        { id: 1, code: 'ANH301' }, { id: 2, code: 'REJ302' }, { id: 3, code: 'UNF303' },
+        { id: 4, code: 'EMO304' }, { id: 5, code: 'COP305' }, { id: 6, code: 'EMP306' },
+        { id: 7, code: 'SNS307' }, { id: 8, code: 'NET308' }
+      ]
+    };
+
+    async function init() {
+      user = await window.guard.setupProtectedRoute();
+      if (!user) return;
+
+      const p = new URLSearchParams(window.location.search);
+      chapterId = parseInt(p.get('ch') || '1', 10);
+      stageId = parseInt(p.get('st') || '1', 10);
+
+      // Redirect to individual HTML stage file under stages/
+      window.location.replace(`../stages/chapter${chapterId}/ch${chapterId}_st${stageId}.html`);
+    }
+
+    function renderStageStory(chId, stId) {
+      const getStoryFn = (window.content && window.content.getStageStory) || (window.stageStories && window.stageStories.getStageStory);
+      if (!getStoryFn) return;
+
+      const storyData = getStoryFn(chId, stId);
+
+      const storyBadge = document.getElementById('story-badge');
+      if (storyBadge) storyBadge.innerHTML = svgIcon(storyData.icon || 'book-open') + ' ' + (storyData.badge || `เนื้อเรื่องประจำด่าน ${stId}`);
+
+      const storyTitle = document.getElementById('story-title');
+      if (storyTitle) storyTitle.textContent = storyData.title || `บทเรียนที่ ${stId}`;
+
+      const storyImgContainer = document.getElementById('story-img-container');
+      if (storyImgContainer) {
+        if (storyData.image) {
+          storyImgContainer.innerHTML = `<img src="${storyData.image}" alt="${storyData.title}" class="story-img" onerror="this.onerror=null; this.parentElement.innerHTML='<div class=\\'story-placeholder-icon\\'>${svgIcon(storyData.icon || 'book-open')}</div>';">`;
+        } else {
+          storyImgContainer.innerHTML = `<div class="story-placeholder-icon">${svgIcon(storyData.icon || 'book-open')}</div>`;
+        }
+      }
+
+      const storyText = document.getElementById('story-text');
+      if (storyText) {
+        storyText.innerHTML = storyData.paragraphs.map(p => `<p>${p}</p>`).join('');
+      }
+    }
+
+    function renderPage(data) {
+      renderStageStory(chapterId, stageId);
+
+      // game iframe & code badge
+      const codeBadge = document.getElementById('game-code-badge');
+      if (codeBadge) codeBadge.textContent = data.code;
+
+      const iframe = document.getElementById('game-iframe');
+      if (iframe && data.gameUrl) iframe.src = data.gameUrl;
+
+      const btnAutofill = document.getElementById('btn-autofill');
+      if (btnAutofill) {
+        btnAutofill.onclick = () => {
+          document.getElementById('verify-input').value = data.code;
+          document.getElementById('btn-verify').focus();
+        };
+      }
+
+      // knowledge summary content
+      const ksGained = document.getElementById('ks-gained');
+      if (ksGained) ksGained.textContent = data.gained || 'เข้าใจบทเรียนและแนวทางการรับมือในด่านนี้';
+
+      const ksTopic = document.getElementById('ks-topic');
+      if (ksTopic) ksTopic.textContent = data.topic || 'ข้อมูลและกลไกความรู้เกี่ยวกับโรคซึมเศร้าในมิติต่างๆ';
+
+      const ksTreatment = document.getElementById('ks-treatment');
+      if (ksTreatment) ksTreatment.textContent = data.treatment || 'สังเกตอาการตนเอง ปรับพฤติกรรม และปรึกษาผู้เชี่ยวชาญเมื่อต้องการความช่วยเหลือ';
+
+      const ksSummary = document.getElementById('ks-summary');
+      if (ksSummary) ksSummary.textContent = data.summary || 'ความเข้าใจและการเปิดใจรับการรักษาคือจุดเริ่มต้นสำคัญในการก้าวผ่านโรคซึมเศร้า';
+
+      // characters
+      const charList = document.getElementById('char-list');
+      if (charList) {
+        charList.innerHTML = '';
+        data.characters.forEach(c => {
+          const el = document.createElement('div');
+          el.className = 'char-item';
+          const av = document.createElement('div'); av.className = 'char-avatar'; av.innerHTML = svgIcon(c.icon || 'user');
+          const nm = document.createElement('div'); nm.className = 'char-name'; nm.textContent = c.name;
+          const ro = document.createElement('div'); ro.className = 'char-role'; ro.textContent = c.role;
+          el.append(av, nm, ro);
+          charList.appendChild(el);
+        });
+      }
+
+      // dialogue
+      const dlgScroll = document.getElementById('dialogue-scroll');
+      if (dlgScroll) {
+        dlgScroll.innerHTML = '';
+        data.dialogue.forEach(d => {
+          const bub = document.createElement('div'); bub.className = 'dlg-bubble';
+          const chr = document.createElement('div'); chr.className = 'dlg-char'; chr.textContent = d.char;
+          const txt = document.createElement('div'); txt.textContent = d.text;
+          bub.append(chr, txt);
+          dlgScroll.appendChild(bub);
+        });
+      }
+
+      // hint
+      document.getElementById('hint-box').textContent = data.hint;
+    }
+
+    function setupActionButtons() {
+      // Fullscreen button
+      const btnFullscreen = document.getElementById('btn-fullscreen');
+      if (btnFullscreen) {
+        btnFullscreen.addEventListener('click', () => {
+          const iframe = document.getElementById('game-iframe');
+          if (iframe) {
+            if (iframe.requestFullscreen) {
+              iframe.requestFullscreen();
+            } else if (iframe.webkitRequestFullscreen) {
+              iframe.webkitRequestFullscreen();
+            } else if (iframe.msRequestFullscreen) {
+              iframe.msRequestFullscreen();
+            }
+          }
+        });
+      }
+    }
+
+    async function checkCompletion() {
+      try {
+        const progress = window.data?.getUserProgress ? await window.data.getUserProgress(user.id) : [];
+        const done = progress.some(p => p.chapter_id === chapterId && p.stage_id === stageId && p.completed);
+        if (done) markVerified();
+      } catch (e) { /* ignore */ }
+    }
+
+    function markVerified() {
+      const inp = document.getElementById('verify-input');
+      const btn = document.getElementById('btn-verify');
+      inp.value = stageCode; inp.disabled = true;
+      btn.innerHTML = `${svgIcon('check')} ผ่านด่านแล้ว`; btn.disabled = true;
+      showStatus('ผ่านด่านนี้เรียบร้อยแล้ว', '#059669', 'check-circle');
+
+      // Show Knowledge Summary Card
+      const ksCard = document.getElementById('knowledge-summary-card');
+      if (ksCard) ksCard.style.display = 'block';
+
+      showNextBtn();
+    }
+
+    function showStatus(msg, color, iconName) {
+      const el = document.getElementById('verify-status');
+      el.style.display = 'block';
+      el.style.color = color;
+      el.innerHTML = (iconName ? svgIcon(iconName) + ' ' : '') + msg;
+    }
+
+    function showNextBtn() {
+      const box = document.getElementById('next-action');
+      const btn = document.getElementById('btn-next');
+      box.style.display = 'block';
+      const idx = chapterStages.findIndex(s => s.id === stageId);
+      if (idx >= 0 && idx + 1 < chapterStages.length) {
+        const next = chapterStages[idx + 1];
+        btn.innerHTML = `ด่านถัดไป ${svgIcon('arrow-right')}`;
+        btn.onclick = () => { location.href = 'play.html?ch=' + chapterId + '&st=' + next.id; };
+      } else {
+        btn.innerHTML = `${svgIcon('trophy')} ทำแบบทดสอบหลังเรียน`;
+        btn.style.background = 'linear-gradient(135deg,#10B981,#059669)';
+        btn.onclick = () => { location.href = 'posttest.html?chapter=' + chapterId; };
+      }
+    }
+
+    // Verify button
+    document.getElementById('btn-verify').addEventListener('click', async () => {
+      const code = document.getElementById('verify-input').value.trim().toUpperCase();
+      if (!code) { showStatus('กรุณากรอกรหัสก่อน', '#d97706', 'alert-triangle'); return; }
+      if (window.ui) window.ui.showLoading('กำลังตรวจสอบ...');
+      try {
+        let success = false;
+        try {
+          const result = await window.data.validateStageCode(user?.id || null, chapterId, stageId, code);
+          success = result && result.success === true;
+        } catch (rpcErr) {
+          console.warn('RPC fallback to local check:', rpcErr);
+        }
+
+        // Local fallback check if code matches stageCode
+        if (!success && (code === stageCode.toUpperCase())) {
+          success = true;
+          try {
+            const { supabase } = await import('../lib/supabase.js');
+            await supabase.from('user_progress').upsert({
+              user_id: user.id,
+              chapter_id: chapterId,
+              stage_id: stageId,
+              completed: true,
+              code_used: code,
+              completed_at: new Date().toISOString()
+            }, { onConflict: 'user_id,chapter_id,stage_id' });
+          } catch (insertErr) { console.warn('Insert error:', insertErr); }
+        }
+
+        if (success) {
+          if (window.ui) window.ui.showToast('ผ่านด่านสำเร็จ!', 'success');
+          markVerified();
+        } else {
+          showStatus('รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง', '#dc2626', 'x-circle');
+        }
+      } catch (err) {
+        showStatus('เกิดข้อผิดพลาดในการตรวจสอบ', '#dc2626', 'x-circle');
+      } finally {
+        if (window.ui) window.ui.hideLoading();
+      }
+    });
+
+    // Enter key shortcut
+    document.getElementById('verify-input').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('btn-verify').click();
+    });
+
+    // Hint toggle
+    document.getElementById('btn-hint').addEventListener('click', () => {
+      const hb = document.getElementById('hint-box');
+      hb.style.display = hb.style.display === 'block' ? 'none' : 'block';
+    });
+
+    init();
+
+    // Bottom Sheet (มือถือ): เปิด/ปิด และยกขึ้นเหนือคีย์บอร์ดด้วย visualViewport
+    (() => {
+      const card = document.getElementById('verify-card');
+      const handle = document.getElementById('vc-handle');
+      const input = document.getElementById('verify-input');
+      if (!card || !handle) return;
+      const setOpen = open => { card.classList.toggle('open', open); handle.setAttribute('aria-expanded', String(open)); };
+      handle.addEventListener('click', () => setOpen(!card.classList.contains('open')));
+      input.addEventListener('focus', () => { if (window.matchMedia('(max-width: 768px)').matches) setOpen(true); });
+      const vv = window.visualViewport;
+      if (vv) {
+        const sync = () => card.style.setProperty('--kb', Math.max(0, window.innerHeight - vv.height - vv.offsetTop) + 'px');
+        vv.addEventListener('resize', sync); vv.addEventListener('scroll', sync); sync();
+      }
+      // ผ่านด่านแล้ว → พับ sheet เก็บ เพื่อไม่ให้บังปุ่ม "ด่านถัดไป"
+      document.getElementById('btn-verify').addEventListener('click', () => {
+        setTimeout(() => { if (input.disabled) setOpen(false); }, 1800);
+      });
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th" class="is-mobile">
+<head>
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ชุมชนพลังบวก | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+    <meta name="theme-color" content="#F2F6F9">
+  <link rel="stylesheet" href="./mobile.css">
+  <script src="./mobile.js" defer></script>
+<script src="../lib/icons.js"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+</head>
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="ชุมชนพลังบวก"></app-header>
+    <main class="app-main">
+
+      <div class="page-narrow">
+        <div class="safe-banner">
+          <span class="icon" data-icon="life-buoy"></span>
+          <span>รู้สึกหนักใจเกินไป? คุณไม่ต้องอยู่คนเดียว โทรสายด่วนสุขภาพจิต <b>1323</b> ฟรี 24 ชม.</span>
+          <button type="button" id="btn-hotline">ดูช่องทางช่วยเหลือ</button>
+        </div>
+
+        <form class="composer glass-card" id="composer">
+          <textarea class="form-input" id="post-text" maxlength="1000" rows="3" placeholder="แบ่งปันกำลังใจ เรื่องราว หรือสิ่งดีๆ ในวันนี้…" required></textarea>
+          <div class="composer-row">
+            <label class="switch"><input type="checkbox" id="post-anon"> โพสต์แบบไม่ระบุตัวตน</label>
+            <span class="char-count grow" id="char-count">0 / 1000</span>
+            <button class="btn btn-primary" type="submit" id="post-btn"><span class="icon" data-icon="send"></span> โพสต์</button>
+          </div>
+        </form>
+
+        <div id="feed"></div>
+        <button class="btn btn-ghost" id="more-btn" style="display:none; margin:8px auto;">โหลดเพิ่มเติม</button>
+        <p class="chat-empty" id="feed-empty" hidden>ยังไม่มีโพสต์ มาเป็นคนแรกที่แบ่งปันพลังบวกกันเถอะ</p>
+      </div>
+    </main>
+  </div>
+  <chatbot-widget></chatbot-widget>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light')</script>
+  <script type="module">
+
+    import { supabase } from '../lib/supabase.js'
+    import { setupProtectedRoute } from '../lib/guard.js'
+    import '../lib/safety.js'
+
+    const PAGE = 20
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+    const $ = s => document.querySelector(s)
+    const feed = $('#feed')
+    const mine = new Set()
+    const reacted = new Map()          // postId -> Set(kind)
+    let oldest = null
+
+    function ago(iso) {
+      const s = Math.max(0, (Date.now() - new Date(iso)) / 1000)
+      if (s < 60) return 'เมื่อสักครู่'
+      if (s < 3600) return Math.floor(s / 60) + ' นาทีที่แล้ว'
+      if (s < 86400) return Math.floor(s / 3600) + ' ชั่วโมงที่แล้ว'
+      return new Date(iso).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' })
+    }
+
+    function avatar(p) {
+      if (p.is_anonymous) return `<div class="user-avatar anon-av">${svgIcon('user')}</div>`
+      const init = esc((p.author_name || '?').charAt(0).toUpperCase())
+      return `<div class="user-avatar">${p.author_avatar ? `<img src="${esc(p.author_avatar)}" alt="" style="width:100%;height:100%;object-fit:cover">` : init}</div>`
+    }
+
+    function card(p) {
+      const set = reacted.get(p.id) || new Set()
+      const el = document.createElement('article')
+      el.className = 'post glass-card'
+      el.dataset.id = p.id
+      el.innerHTML = `
+        <div class="post-head">${avatar(p)}
+          <div><div class="post-name">${p.is_anonymous ? 'ผู้ไม่ประสงค์ออกนาม' : esc(p.author_name || 'ผู้ใช้')}</div>
+          <div class="post-time">${ago(p.created_at)}</div></div></div>
+        <div class="post-body">${esc(p.content)}</div>
+        <div class="post-foot">
+          <button class="react-btn heart ${set.has('heart') ? 'on' : ''}" data-kind="heart" aria-label="กดใจ">${svgIcon('heart')} <span>${p.heart_count}</span></button>
+          <button class="react-btn flower ${set.has('flower') ? 'on' : ''}" data-kind="flower" aria-label="ส่งดอกไม้เยียวยา">${svgIcon('sprout')} <span>${p.flower_count}</span></button>
+          <span class="sp"></span>
+          ${mine.has(p.id) ? '<button class="link-btn" data-act="del">ลบ</button>' : '<button class="link-btn" data-act="report">รายงาน</button>'}
+        </div>`
+      return el
+    }
+
+    async function loadMine() {
+      const [{ data: ids }, { data: rx }] = await Promise.all([
+        supabase.rpc('my_post_ids'),
+        supabase.from('post_reactions').select('post_id, kind'),
+      ])
+      ;(ids || []).forEach(id => mine.add(Number(id)))
+      ;(rx || []).forEach(r => {
+        if (!reacted.has(r.post_id)) reacted.set(r.post_id, new Set())
+        reacted.get(r.post_id).add(r.kind)
+      })
+    }
+
+    async function loadPage() {
+      let q = supabase.from('posts').select('*').eq('is_hidden', false).order('created_at', { ascending: false }).limit(PAGE)
+      if (oldest) q = q.lt('created_at', oldest)
+      const { data, error } = await q
+      if (error) return ui.showToast('โหลดฟีดไม่สำเร็จ: ' + error.message, 'error')
+      data.forEach(p => feed.appendChild(card(p)))
+      if (data.length) oldest = data[data.length - 1].created_at
+      $('#more-btn').style.display = data.length === PAGE ? 'block' : 'none'
+      $('#feed-empty').hidden = feed.children.length > 0
+    }
+
+    $('#more-btn').addEventListener('click', loadPage)
+    $('#btn-hotline').addEventListener('click', () => showHotline())
+    $('#post-text').addEventListener('input', e => { $('#char-count').textContent = e.target.value.length + ' / 1000' })
+
+    $('#composer').addEventListener('submit', async e => {
+      e.preventDefault()
+      const btn = $('#post-btn'), text = $('#post-text').value
+      btn.disabled = true
+      try {
+        const { data, error } = await supabase.rpc('create_post', { p_content: text, p_anon: $('#post-anon').checked })
+        if (error) throw error
+        if (!data.success) {
+          const msg = { rate_limited: 'โพสต์ถี่เกินไป รอสักครู่นะ', invalid_length: 'ข้อความต้องมี 1–1000 ตัวอักษร', forbidden: 'บัญชีนี้โพสต์ไม่ได้' }[data.error] || 'โพสต์ไม่สำเร็จ'
+          return ui.showToast(msg, 'error')
+        }
+        $('#post-text').value = ''; $('#char-count').textContent = '0 / 1000'
+        if (data.status === 'held') {
+          // ข้อความมีคำเสี่ยง: ไม่เผยแพร่ทันที แต่ตอบรับด้วยความห่วงใย ไม่ตัดสิน
+          showHotline({ message: 'เราได้รับข้อความของคุณแล้ว และกำลังเป็นห่วงคุณนะ โพสต์นี้ถูกพักไว้ให้ทีมงานดูแลก่อนเผยแพร่ ระหว่างนี้ถ้ารู้สึกไม่ปลอดภัย โปรดติดต่อสายด่วนด้านล่างได้ทุกเมื่อ' })
+        } else {
+          mine.add(Number(data.id))
+          ui.showToast('โพสต์แล้ว ขอบคุณที่แบ่งปันพลังบวก')
+        }
+      } catch (err) {
+        ui.showToast('โพสต์ไม่สำเร็จ: ' + (err.message || err), 'error')
+      } finally { btn.disabled = false }
+    })
+
+    feed.addEventListener('click', async e => {
+      const art = e.target.closest('.post'); if (!art) return
+      const id = Number(art.dataset.id)
+      const react = e.target.closest('.react-btn')
+      if (react) {
+        const { data, error } = await supabase.rpc('toggle_reaction', { p_post: id, p_kind: react.dataset.kind })
+        if (error || !data?.success) return ui.showToast('ทำรายการไม่สำเร็จ', 'error')
+        if (!reacted.has(id)) reacted.set(id, new Set())
+        data.active ? reacted.get(id).add(react.dataset.kind) : reacted.get(id).delete(react.dataset.kind)
+        react.classList.toggle('on', data.active)   // ตัวเลขอัปเดตผ่าน realtime
+        return
+      }
+      const act = e.target.closest('[data-act]')?.dataset.act
+      if (act === 'del' && confirm('ลบโพสต์นี้?')) {
+        const { data } = await supabase.rpc('delete_my_post', { p_id: id })
+        if (data) art.remove()
+      }
+      if (act === 'report') {
+        const reason = prompt('เหตุผลที่รายงาน (เช่น เนื้อหาไม่เหมาะสม, ก้าวร้าว, สแปม)')
+        if (reason === null) return
+        const { data, error } = await supabase.rpc('report_content', { p_type: 'post', p_id: id, p_reason: reason })
+        ui.showToast(!error && data?.success ? 'ส่งรายงานให้ผู้ดูแลแล้ว ขอบคุณที่ช่วยดูแลชุมชน' : 'รายงานไม่สำเร็จ', !error && data?.success ? 'success' : 'error')
+      }
+    })
+
+    function startRealtime() {
+      supabase.channel('feed')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'posts' }, ({ new: p }) => {
+          if (p.is_hidden || feed.querySelector(`[data-id="${p.id}"]`)) return
+          feed.prepend(card(p)); $('#feed-empty').hidden = true
+        })
+        .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'posts' }, ({ new: p }) => {
+          const el = feed.querySelector(`[data-id="${p.id}"]`)
+          if (p.is_hidden) return el?.remove()
+          if (!el) return feed.prepend(card(p))
+          el.querySelector('.heart span').textContent = p.heart_count
+          el.querySelector('.flower span').textContent = p.flower_count
+        })
+        .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'posts' }, ({ old }) => {
+          feed.querySelector(`[data-id="${old.id}"]`)?.remove()
+        })
+        .subscribe()
+    }
+
+    ;(async () => {
+      const user = await setupProtectedRoute(); if (!user) return
+      await loadMine(); await loadPage(); startRealtime()
+    })()
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,358 @@
+/* ══════════════════════════════════════════════════════════════
+   m/mobile.css — เลย์เอาต์สำหรับโทรศัพท์ (ใช้ร่วมกับ ../style.css)
+   ทุก selector ขึ้นต้นด้วย html.is-mobile เพื่อชนะสไตล์ inline ของแต่ละหน้า
+   หลักการ: นิ้วโป้งเอื้อมถึง · เนื้อหาเต็มความกว้าง · ไม่มีแนวนอนเลื่อน
+            · เคารพ safe-area (รอยบาก/แถบล่าง) · ไม่ให้คีย์บอร์ดบัง
+   ══════════════════════════════════════════════════════════════ */
+html.is-mobile {
+  -webkit-text-size-adjust: 100%;
+  --navbar-h: 52px;
+  --nav-bottom: calc(78px + env(safe-area-inset-bottom));
+  --radius-xl: 20px; --radius-lg: 16px;
+}
+html.is-mobile body {
+  overflow-x: hidden; overscroll-behavior-y: none; -webkit-tap-highlight-color: transparent;
+  font-size: 15px; background-attachment: scroll;
+}
+html.is-mobile * { -webkit-touch-callout: none; }
+html.is-mobile input, html.is-mobile textarea, html.is-mobile select { font-size: 16px !important; } /* กัน iOS ซูม */
+html.is-mobile img, html.is-mobile svg, html.is-mobile iframe { max-width: 100%; }
+
+/* ── แถบบน: ย่อให้บางและโล่ง ─────────────────────────────── */
+html.is-mobile .glass-navbar {
+  top: calc(6px + env(safe-area-inset-top)); left: 8px; right: 8px; width: auto; transform: none;
+  height: 50px; padding: 0 8px 0 12px; gap: 6px; border-radius: 999px;
+}
+html.is-mobile .gn-brand { flex: 1; min-width: 0; gap: 8px; }
+html.is-mobile .gn-brand img { width: 30px; height: 30px; }
+html.is-mobile .gn-brand span { display: block; font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.is-mobile .gn-right { gap: 5px; }
+html.is-mobile .gn-chip { padding: 4px 9px; font-size: .8rem; }
+html.is-mobile .gn-hotline { padding: 0; width: 34px; height: 34px; justify-content: center; }
+html.is-mobile .gn-hotline span { display: none; }
+html.is-mobile .gn-links, html.is-mobile .gn-umenu-wrap, html.is-mobile .gn-user, html.is-mobile .gn-admin,
+html.is-mobile .gn-right > .gn-icon-btn { display: none !important; }
+
+/* ── พื้นที่เนื้อหา ───────────────────────────────────────── */
+html.is-mobile .app-content {
+  padding-top: calc(50px + 18px + env(safe-area-inset-top));
+  padding-bottom: calc(var(--nav-bottom) + 16px);
+}
+html.is-mobile .app-header { padding: 2px 16px 0; }
+html.is-mobile .header-title { font-size: 1.35rem; line-height: 1.25; }
+html.is-mobile .app-main { padding: 12px 14px 8px; }
+html.is-mobile .page-narrow { max-width: 100%; }
+html.is-mobile h2 { font-size: 1.25rem; }
+html.is-mobile .page-title { font-size: 1.5rem !important; }
+html.is-mobile .page-subtitle { font-size: .95rem !important; }
+
+/* ── Bottom Nav: ปุ่มใหญ่ กดง่ายด้วยนิ้วโป้ง ─────────────── */
+html.is-mobile .bottom-nav {
+  left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom));
+  padding: 5px; border-radius: 24px;
+}
+html.is-mobile .bn-item { min-height: 52px; font-size: 10.5px; border-radius: 18px; }
+html.is-mobile .bn-item:active { transform: scale(.94); }
+html.is-mobile .more-sheet { padding-bottom: calc(20px + env(safe-area-inset-bottom)); max-height: 85dvh; overflow-y: auto; }
+html.is-mobile .more-row { min-height: 52px; font-size: 1rem; }
+
+/* ── การ์ด / ปุ่ม / ฟอร์ม ─────────────────────────────────── */
+html.is-mobile .card, html.is-mobile .chart-section { padding: 16px; }
+html.is-mobile .btn { min-height: 46px; padding: 11px 20px; }
+html.is-mobile .btn-sm { min-height: 40px; }
+html.is-mobile .btn:active, html.is-mobile .chapter-card:active, html.is-mobile .react-btn:active { transform: scale(.97); }
+html.is-mobile .btn-lg, html.is-mobile .composer .btn, html.is-mobile #pf-save { width: 100%; }
+html.is-mobile .form-input { min-height: 46px; }
+html.is-mobile .chapter-card:hover, html.is-mobile .stat-card-premium:hover { transform: none; }
+
+/* ── Dashboard ─────────────────────────────────────────────── */
+html.is-mobile .bento { gap: 16px; }
+html.is-mobile .bento-side { order: -1; }                        /* สตรีคขึ้นก่อนบทเรียน */
+html.is-mobile .welcome-banner { padding: 20px 18px; border-radius: 22px; margin-bottom: 14px; }
+html.is-mobile .welcome-name { font-size: 1.5rem; }
+html.is-mobile .welcome-sub { font-size: .9rem; }
+html.is-mobile .stats-grid { grid-template-columns: repeat(3, 1fr) !important; gap: 8px; margin-bottom: 16px !important; }
+html.is-mobile .stat-card-premium { padding: 12px 8px; text-align: center; }
+html.is-mobile .stat-card-premium .card-icon { width: 34px; height: 34px; margin: 0 auto 8px; font-size: 17px; }
+html.is-mobile .stat-card-premium .card-val { font-size: 1.45rem; }
+html.is-mobile .stat-card-premium .card-lbl { font-size: .68rem; line-height: 1.3; }
+html.is-mobile .chapter-grid { grid-template-columns: 1fr !important; gap: 12px; }
+html.is-mobile .chapter-card { padding: 18px; }
+html.is-mobile .chart-row { grid-template-columns: 92px 1fr 38px; gap: 8px; }
+html.is-mobile #dashboard-finalexam-banner, html.is-mobile #dashboard-replay-banner { padding: 18px !important; }
+html.is-mobile #dashboard-finalexam-banner .btn, html.is-mobile #dashboard-replay-banner a { width: 100%; justify-content: center; }
+
+/* ── Streak ────────────────────────────────────────────────── */
+html.is-mobile .streak-card { padding: 16px; }
+html.is-mobile .sk-top { gap: 12px; margin-bottom: 12px; }
+html.is-mobile .sk-flame { width: 48px; height: 48px; font-size: 24px; border-radius: 16px; }
+html.is-mobile .sk-count-num { font-size: 1.8rem; }
+html.is-mobile .sk-wallet { width: 100%; margin-left: 0; }
+html.is-mobile .sk-pill { flex: 0 0 48px; height: 72px; }
+html.is-mobile .sk-buy { width: 100%; }
+
+/* ── ชุมชน ─────────────────────────────────────────────────── */
+html.is-mobile .safe-banner { flex-wrap: wrap; font-size: .82rem; padding: 12px 14px; }
+html.is-mobile .safe-banner button { margin-left: 0; width: 100%; padding: 10px; }
+html.is-mobile .composer { padding: 12px; }
+html.is-mobile .composer textarea { min-height: 96px; }
+html.is-mobile .composer-row { gap: 8px; }
+html.is-mobile .post { padding: 14px; margin-bottom: 12px; }
+html.is-mobile .post-body { font-size: 1rem; line-height: 1.7; }
+html.is-mobile .react-btn { min-height: 42px; padding: 8px 16px; }
+html.is-mobile .link-btn { min-height: 42px; padding: 8px 12px; }
+
+/* ── แชท: เต็มจอ ไม่ซ้อนสองคอลัมน์ ────────────────────────── */
+html.is-mobile .chat-shell { height: calc(100dvh - 50px - var(--nav-bottom) - 96px); min-height: 380px; gap: 0; }
+html.is-mobile .chat-side, html.is-mobile .chat-main { border-radius: 20px; }
+html.is-mobile .chat-form { padding: 10px; }
+html.is-mobile .cm { max-width: 86%; font-size: 1rem; }
+html.is-mobile .cm.them .cm-rep { display: grid; place-items: center; opacity: .55; top: -6px; right: -6px; }  /* ไม่มี hover บนมือถือ */
+html.is-mobile .fr-item { min-height: 56px; }
+
+/* ── โปรไฟล์ / เหรียญตรา ──────────────────────────────────── */
+html.is-mobile .profile-card { padding: 18px; }
+html.is-mobile .pf-top { flex-direction: column; text-align: center; }
+html.is-mobile .pf-stats { grid-template-columns: repeat(2, 1fr); }
+html.is-mobile .badges { grid-template-columns: repeat(2, 1fr); }
+
+/* ── บทเรียน / คู่มือ ──────────────────────────────────────── */
+html.is-mobile .seg { margin: 0 -2px 14px; }
+html.is-mobile .vs, html.is-mobile .pair { grid-template-columns: 1fr; }
+html.is-mobile .myth { height: 210px; }
+html.is-mobile .factors { grid-template-columns: 1fr; }
+
+/* ── สวนพักผ่อน ────────────────────────────────────────────── */
+html.is-mobile .gd-stage { --tile: min(52px, 11.4vw); }
+html.is-mobile .gd-bar { padding: 10px 14px; }
+html.is-mobile .gd-hint { margin-left: 0; width: 100%; font-size: .8rem; }
+html.is-mobile .gd-shop { grid-template-columns: repeat(3, 1fr); padding: 10px; gap: 8px; }
+html.is-mobile .gd-vol { margin-left: 0; width: 100%; }
+html.is-mobile .gd-vol input { flex: 1; }
+
+/* ── แบบประเมิน / แบบทดสอบ ────────────────────────────────── */
+html.is-mobile .quiz-wrap .card { padding: 22px 16px !important; }
+html.is-mobile .assessment-opt { min-height: 54px; }
+html.is-mobile #view-menu .card-hover { padding: 18px !important; flex-wrap: wrap; gap: 12px; }
+html.is-mobile #view-menu .card-hover > div:first-child { margin-right: 0 !important; padding: 12px !important; }
+html.is-mobile #view-menu .card-hover .btn { width: 100%; }
+html.is-mobile .mood-chart { padding: 12px; }
+
+/* ── เกียรติบัตร ───────────────────────────────────────────── */
+html.is-mobile .cert { aspect-ratio: auto; min-height: 440px; }
+html.is-mobile .cert-foot { gap: 22px; flex-wrap: wrap; justify-content: center; }
+
+/* ── หน้าเล่นด่าน ──────────────────────────────────────────── */
+html.is-mobile .play-container { gap: 16px; padding: 0; }
+html.is-mobile .game-iframe { min-height: 56vh; }
+html.is-mobile .game-controls-badge { display: none !important; }   /* ปุ่ม WASD ไม่เกี่ยวกับจอสัมผัส */
+html.is-mobile .verify-card { bottom: calc(var(--nav-bottom)); }
+html.is-mobile .verify-card.open { bottom: var(--kb, 0px); }
+
+/* ── แชทบอท MindBot: เป็นแผงเต็มความกว้างเหนือ Bottom Nav ─── */
+html.is-mobile .chatbot-fab { bottom: calc(var(--nav-bottom) + 14px) !important; width: 52px; height: 52px; }
+html.is-mobile .chatbot-panel {
+  left: 8px !important; right: 8px !important; width: auto !important;
+  bottom: calc(var(--nav-bottom) + 8px) !important; top: calc(50px + 18px + env(safe-area-inset-top)) !important; height: auto !important;
+  transform-origin: bottom center;
+}
+html.is-mobile .chat-input { font-size: 16px; }
+
+/* ── โมดอลทั้งหมดเป็น Bottom Sheet ────────────────────────── */
+html.is-mobile .gl-backdrop { align-items: end; padding: 0; }
+html.is-mobile .gl-modal { width: 100%; max-height: 88dvh; border-radius: 26px 26px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+html.is-mobile .gl-list { padding-bottom: 4px; }
+
+/* ── Toast: ใต้แถบบน เต็มความกว้าง ────────────────────────── */
+html.is-mobile .toast-container { top: calc(62px + env(safe-area-inset-top)); left: 10px; right: 10px; align-items: stretch; }
+html.is-mobile .toast { max-width: none; }
+
+/* ── หน้า Login / Signup ───────────────────────────────────── */
+html.is-mobile .auth-page { min-height: 100dvh; }
+html.is-mobile .auth-panel-right { padding: 28px 20px calc(28px + env(safe-area-inset-bottom)); }
+
+/* ตารางกว้าง → เลื่อนแนวนอนภายในกล่องของมันเอง ไม่ดันทั้งหน้า */
+html.is-mobile table { display: block; overflow-x: auto; max-width: 100%; }
+
+@media (prefers-reduced-motion: reduce) { html.is-mobile * { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+/* ══════════════════════════════════════════════════════════════
+   หน้าแผนที่ด่าน (map.html)
+   เดสก์ท็อปเป็นเส้นงูแถวละ 5 โหนด — บนมือถือเปลี่ยนเป็น "ไทม์ไลน์แนวตั้ง"
+   โหนดละ 1 แถว วงกลมซ้าย ชื่อ+คำอธิบายขวา มีเส้นประเชื่อมต่อลงมา
+   (ใช้ DOM เดิม ไม่ต้องแก้ JS)
+   ══════════════════════════════════════════════════════════════ */
+html.is-mobile .map-header-bar { flex-direction: column; align-items: stretch; gap: 12px; margin-bottom: 14px; }
+html.is-mobile .map-title-group h1 { font-size: 1.35rem; }
+html.is-mobile .map-title-group p { font-size: .85rem; }
+html.is-mobile .chapter-tabs { flex-wrap: nowrap; overflow-x: auto; gap: 8px; margin: 0 -14px; padding: 2px 14px 6px; scrollbar-width: none; scroll-snap-type: x proximity; }
+html.is-mobile .chapter-tabs::-webkit-scrollbar { display: none; }
+html.is-mobile .ch-tab { flex: 0 0 auto; min-height: 42px; scroll-snap-align: start; }
+html.is-mobile .progress-row { padding: 12px 14px; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
+html.is-mobile .progress-row .pr-label { white-space: normal; flex: 1 1 100%; font-size: .9rem; }
+html.is-mobile .pr-track { flex: 1; }
+html.is-mobile .legend-row { gap: 14px; margin-bottom: 16px; }
+html.is-mobile .leg-item { font-size: .8rem; }
+
+html.is-mobile .stage-map { gap: 0; padding-bottom: 8px; }
+html.is-mobile .snake-row { flex-direction: column !important; padding: 0; align-items: stretch; }
+html.is-mobile .snake-row.reverse { flex-direction: column-reverse !important; }   /* DOM ของแถวคี่ถูกกลับด้านไว้แล้ว → กลับอีกครั้งให้เรียง 1→n */
+html.is-mobile .h-dash, html.is-mobile .row-connector { display: none; }
+
+html.is-mobile .stage-node-wrap { flex: none; width: 100%; margin-bottom: 14px; align-items: stretch; }
+html.is-mobile .stage-node-wrap::before {                 /* เส้นประเชื่อมจากโหนดก่อนหน้า */
+  content: ''; position: absolute; left: 41px; top: -14px; width: 3px; height: 14px; border-radius: 2px;
+  background: repeating-linear-gradient(to bottom, rgba(91,155,181,.55) 0 4px, transparent 4px 8px);
+}
+html.is-mobile .stage-map > .snake-row:first-child .stage-node-wrap:first-child::before { display: none; }
+
+html.is-mobile .stage-node {
+  flex-direction: row; align-items: center; gap: 14px; width: 100%; min-height: 76px;
+  padding: 10px 14px 10px 12px; border-radius: 20px;
+  background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: var(--glass-blur); backdrop-filter: var(--glass-blur);
+  transition: transform .15s, box-shadow .15s;
+}
+html.is-mobile .stage-node:not(.locked):active { transform: scale(.98); }
+html.is-mobile .stage-node:has(.state-active) { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-glow), var(--shadow-card); }
+html.is-mobile .stage-node.locked { opacity: .62; }
+html.is-mobile .stage-node:not(.locked):hover .sn-circle { transform: none; }
+
+html.is-mobile .sn-circle { width: 56px; height: 56px; font-size: 24px; flex-shrink: 0; }
+html.is-mobile .sn-ring { inset: -6px; }
+html.is-mobile .sn-check { width: 18px; height: 18px; }
+
+html.is-mobile .sn-label { max-width: none; text-align: left; font-size: .98rem; line-height: 1.3; color: var(--text-primary); order: 1; }
+/* คำอธิบาย (เดิมเป็น tooltip ตอน hover) → แสดงเป็นบรรทัดรองใต้ชื่อ */
+html.is-mobile .stage-node { flex-wrap: wrap; }
+html.is-mobile .stage-node .sn-circle { order: 0; }
+html.is-mobile .sn-tooltip {
+  position: static; order: 2; flex: 1 1 100%; width: auto; transform: none !important; opacity: 1; pointer-events: none;
+  background: none; border: 0; box-shadow: none; padding: 0 0 0 70px; margin-top: -6px;
+  font-size: .8rem; color: var(--text-muted); line-height: 1.5;
+}
+html.is-mobile .sn-tooltip::after, html.is-mobile .sn-tooltip-title { display: none; }
+html.is-mobile .stage-node .sn-label { flex: 1; min-width: 0; }
+
+/* โมดอลรายละเอียดด่าน → Bottom Sheet */
+html.is-mobile .modal-overlay { align-items: flex-end; }
+html.is-mobile .modal-card {
+  width: 100%; border-radius: 26px 26px 0 0; padding: 22px 18px calc(20px + env(safe-area-inset-bottom));
+  transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1);
+}
+html.is-mobile .modal-overlay.open .modal-card { transform: translateY(0); }
+html.is-mobile .modal-card::before { content: ''; display: block; width: 42px; height: 5px; border-radius: 3px; background: var(--border-strong); margin: -8px auto 14px; }
+html.is-mobile .modal-actions { flex-direction: column-reverse; }
+html.is-mobile .btn-modal { min-height: 50px; width: 100%; }
+
+/* ══════════════════════════════════════════════════════════════
+   ทุกหน้าที่เหลือ — แก้สไตล์ inline ที่กว้าง/หนาเกินสำหรับจอโทรศัพท์
+   (selector แบบ [style*=…] + !important เพราะ inline style ชนะ CSS ปกติ)
+   ══════════════════════════════════════════════════════════════ */
+
+/* กรอบหน้าและการ์ดที่ตั้ง max-width / padding ใหญ่ไว้ตรงๆ */
+html.is-mobile .app-main[style*="max-width"] { max-width: 100% !important; padding-top: 12px !important; }
+html.is-mobile .card[style*="padding: 4"], html.is-mobile .card[style*="padding: 5"], html.is-mobile .card[style*="padding:4"], html.is-mobile .card[style*="padding:3"],
+html.is-mobile .card[style*="padding: 3"], html.is-mobile .card[style*="padding:2"], html.is-mobile .card[style*="padding: 2"],
+html.is-mobile #intro-view, html.is-mobile #result-view, html.is-mobile [id$="-view"].card { padding: 24px 18px !important; }
+html.is-mobile .card[style*="font-size: 64px"], html.is-mobile #intro-view > div:first-child { font-size: 48px !important; }
+html.is-mobile .app-main h2[style*="font-size"] { font-size: 1.5rem !important; }
+html.is-mobile .app-main p[style*="font-size: var(--text-lg)"] { font-size: 1rem !important; }
+
+/* ปุ่มที่กำหนด min-width ไว้ → เต็มความกว้าง ไม่ล้นจอ */
+html.is-mobile .btn[style*="min-width"], html.is-mobile a.btn[style*="min-width"] { min-width: 0 !important; width: 100%; }
+html.is-mobile a.btn[style*="margin-left"] { margin-left: 0 !important; margin-top: 10px; }
+html.is-mobile #final-actions, html.is-mobile .result-actions { flex-direction: column; gap: 10px; }
+
+/* แบบทดสอบ Pre/Post และแบบประเมิน */
+html.is-mobile .quiz-wrap .card { padding: 20px 16px !important; }
+html.is-mobile .quiz-question { font-size: 1.15rem !important; line-height: 1.5; margin-bottom: 18px; }
+html.is-mobile .quiz-options { gap: 10px !important; }
+html.is-mobile .quiz-option, html.is-mobile .assessment-opt { padding: 14px 14px; min-height: 56px; font-size: .97rem; line-height: 1.45; }
+html.is-mobile .quiz-header { margin-bottom: 16px; }
+html.is-mobile .quiz-wrap .card > div[style*="margin-top: 40px"] { margin-top: 22px !important; gap: 10px; }
+html.is-mobile .quiz-wrap .card > div[style*="margin-top: 40px"] .btn { flex: 1; }
+html.is-mobile .quiz-explanation { font-size: .9rem; }
+
+/* หน้าความคืบหน้า */
+html.is-mobile .app-main [style*="minmax(360px"] { grid-template-columns: 1fr !important; gap: 16px !important; }
+html.is-mobile .chapter-scores-grid { grid-template-columns: 1fr 1fr !important; gap: 10px !important; }
+html.is-mobile .card[style*="padding:28px"] { padding: 18px 16px !important; }
+html.is-mobile .replay-banner { padding: 22px 18px; border-radius: 22px; }
+html.is-mobile .replay-banner .btn-replay, html.is-mobile .btn-replay { width: 100%; }
+html.is-mobile .session-table th, html.is-mobile .session-table td { padding: 9px 10px; font-size: .8rem; white-space: nowrap; }
+html.is-mobile .section-header h3 { font-size: 1.05rem; }
+html.is-mobile [style*="flex:1; min-width:180px"], html.is-mobile [style*="flex:1; min-width:120px"] { min-width: 0 !important; flex: 1 1 100% !important; }
+
+/* หน้าคู่มือ */
+html.is-mobile .guide-hero { padding: 22px 18px; border-radius: 22px; margin-bottom: 18px; }
+html.is-mobile .guide-hero h2 { font-size: 1.45rem; }
+html.is-mobile .guide-hero p { font-size: .92rem; }
+html.is-mobile .guide-grid { grid-template-columns: 1fr; gap: 14px; margin-bottom: 18px; }
+html.is-mobile .guide-card { padding: 18px; }
+html.is-mobile .guide-card:hover { transform: none; }
+html.is-mobile .action-row { flex-direction: column; gap: 10px; }
+html.is-mobile .btn-start-play { display: block; width: 100%; text-align: center; padding: 15px 20px; }
+
+/* ด่านเก่า (stage.html) */
+html.is-mobile .card [style*="max-width: 400px"] { max-width: 100% !important; }
+html.is-mobile #code-input-row, html.is-mobile .card div[style*="gap: 12px; max-width"] { flex-direction: column; }
+html.is-mobile .card div[style*="gap: 12px; max-width"] .btn { width: 100%; }
+
+/* Dashboard: หน้าบังคับทำ Pre-test */
+html.is-mobile #pretest-gate [style*="padding:44px"] { padding: 26px 18px !important; }
+html.is-mobile #pretest-gate [style*="font-size:52px"] { font-size: 40px !important; }
+html.is-mobile #pretest-gate .btn { width: 100%; min-width: 0 !important; }
+html.is-mobile .welcome-banner::before, html.is-mobile .welcome-banner::after { display: none; }
+
+/* Login / Signup: ส่วนหัวสีน้ำเงินให้เตี้ยลง เห็นฟอร์มทันทีโดยไม่ต้องเลื่อน */
+html.is-mobile .auth-page { flex-direction: column; }
+html.is-mobile .auth-panel-left { flex: none; min-height: 0; padding: calc(22px + env(safe-area-inset-top)) 22px 22px; gap: 4px; }
+html.is-mobile .auth-left-title { font-size: 1.35rem; margin: 6px 0 2px; }
+html.is-mobile .auth-left-subtitle { font-size: .85rem; margin: 0; }
+html.is-mobile .auth-left-features, html.is-mobile .auth-blob { display: none; }
+html.is-mobile .auth-panel-right { flex: 1; padding: 24px 18px calc(28px + env(safe-area-inset-bottom)); align-items: stretch; }
+html.is-mobile .auth-form-wrap { max-width: 100%; width: 100%; }
+html.is-mobile .auth-form-title { font-size: 1.4rem; }
+html.is-mobile .auth-form-subtitle { margin-bottom: 20px; }
+html.is-mobile .auth-page .btn { width: 100%; }
+html.is-mobile #result-view [style*="font-size: 80px"] { font-size: 56px !important; }
+html.is-mobile #result-view [style*="font-size: 72px"] { font-size: 52px !important; }
+html.is-mobile #result-view p[style*="margin-bottom: 40px"] { margin-bottom: 24px !important; }
+
+/* ══════════════════════════════════════════════════════════════
+   หน้าความคืบหน้า (progress.html) — สรุปบนสุด + การ์ดยาวพับเก็บ (accordion)
+   ══════════════════════════════════════════════════════════════ */
+html.is-mobile .page-header { margin-bottom: 14px; }
+html.is-mobile .page-header .page-title { font-size: 1.35rem !important; }
+html.is-mobile .page-header .page-subtitle { font-size: .85rem !important; }
+
+/* สถิติ 4 ช่อง → 2×2 (กฎ 3 คอลัมน์ด้านบนใช้กับ dashboard ที่มี 3 ช่อง) */
+html.is-mobile .stats-grid:has(> .stat-card-premium:nth-child(4)) { grid-template-columns: repeat(2, 1fr) !important; }
+html.is-mobile .stats-grid:has(> .stat-card-premium:nth-child(4)) .card-lbl { font-size: .72rem; }
+
+/* แบนเนอร์ที่ซ้อนกันให้กะทัดรัด */
+html.is-mobile .replay-banner h3 { font-size: 1.05rem; }
+html.is-mobile .replay-banner p { font-size: .85rem; margin-bottom: 12px; }
+html.is-mobile .replay-banner { margin-bottom: 14px; }
+
+html.is-mobile .acc-bar { display: flex; justify-content: flex-end; margin: 4px 2px 10px; }
+html.is-mobile .acc-all { font-size: .82rem; font-weight: 700; color: var(--accent); padding: 8px 14px; min-height: 40px; border-radius: 999px; background: var(--accent-light); }
+
+html.is-mobile .card.acc { padding: 0 !important; margin-bottom: 12px !important; overflow: hidden; }
+html.is-mobile .card.acc > .acc-head {
+  display: flex; align-items: center; gap: 10px; margin: 0 !important; padding: 16px 16px; min-height: 60px;
+  cursor: pointer; user-select: none; -webkit-user-select: none;
+}
+html.is-mobile .card.acc > .acc-head h3 { flex: 1; min-width: 0; font-size: 1rem; line-height: 1.3; }
+html.is-mobile .card.acc > .acc-head .section-badge { flex-shrink: 0; }
+html.is-mobile .acc-chev { flex-shrink: 0; font-size: 1.6rem; line-height: 1; color: var(--text-muted); transform: rotate(90deg); transition: transform .25s; }
+html.is-mobile .acc-open > .acc-head .acc-chev { transform: rotate(-90deg); color: var(--accent); }
+html.is-mobile .acc-open > .acc-head { border-bottom: 1px solid var(--border); }
+html.is-mobile .acc-body { display: none; padding: 14px 16px 16px; }
+html.is-mobile .acc-open > .acc-body { display: block; animation: fadeIn .25s ease; }
+
+/* เนื้อหาในการ์ดที่พับ: จัดให้อ่านง่ายบนจอแคบ */
+html.is-mobile .acc-body .chapter-scores-grid { grid-template-columns: 1fr 1fr !important; }
+html.is-mobile .acc-body [style*="padding:18px 20px"] { padding: 14px !important; gap: 12px !important; }
+html.is-mobile .acc-body > div[style*="overflow-x"] { margin: 0 -16px; padding: 0 16px; }

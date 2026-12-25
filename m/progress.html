@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="th" class="is-mobile">
+
+<head>
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ความคืบหน้า | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+    <meta name="theme-color" content="#F2F6F9">
+  <link rel="stylesheet" href="./mobile.css">
+  <script src="./mobile.js" defer></script>
+<script src="../lib/icons.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/content.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../lib/devconsole.js"></script>
+
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+
+  <style>
+    .stat-card-premium {
+      background: var(--bg); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px 24px;
+      box-shadow: var(--shadow-card); transition: transform 0.25s, box-shadow 0.25s;
+      position: relative; overflow: hidden;
+    }
+    .stat-card-premium::after {
+      content: ''; position: absolute; bottom: -20px; right: -20px;
+      width: 90px; height: 90px;
+      background: radial-gradient(circle, var(--card-color, rgba(107,154,196,0.08)) 0%, transparent 70%);
+      border-radius: 50%; pointer-events: none;
+    }
+    .stat-card-premium:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+    .stat-card-premium .card-icon {
+      width: 46px; height: 46px; border-radius: var(--radius-md);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 16px;
+    }
+    .stat-card-premium .card-val {
+      font-size: 2rem; font-weight: 800; line-height: 1;
+      background: var(--grad-main); -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 4px;
+    }
+    .stat-card-premium .card-val.mint-val { background: linear-gradient(135deg,#10B981,#059669); -webkit-background-clip:text; background-clip:text; }
+    .stat-card-premium .card-val.orange-val { background: linear-gradient(135deg,#F59E0B,#D97706); -webkit-background-clip:text; background-clip:text; }
+    .stat-card-premium .card-lbl { font-size: var(--text-sm); color: var(--text-muted); font-weight: 500; }
+
+    .chapter-scores-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 16px; margin-bottom: 8px; }
+    .ch-score-card {
+      background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 20px; position: relative; overflow: hidden; transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .ch-score-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .ch-score-card .ch-icon { font-size: 34px; margin-bottom: 10px; display: block; }
+    .ch-score-card .ch-title { font-size: 15px; font-weight: 700; color: var(--text-primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px; }
+    .ch-score-card .score-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 16px; }
+    .ch-score-card .score-row .label { color: var(--text-muted); }
+    .ch-score-card .score-row .value { font-weight: 700; font-size: 1.15em; }
+    .ch-score-card .mini-bar-bg { height: 6px; background: var(--surface); border-radius: 99px; margin-bottom: 4px; overflow: hidden; }
+    .ch-score-card .mini-bar-fill { height: 100%; border-radius: 99px; transition: width 0.8s; }
+    .ch-score-card .not-taken { color: var(--text-muted); font-size: 15px; font-style: italic; text-align: center; padding: 12px 0; }
+    .ch-score-card .badge-not-done { display: inline-block; background: var(--surface); color: var(--text-muted); border-radius: 99px; padding: 4px 12px; font-size: 13px; margin-top: 6px; }
+
+    .session-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .session-table th { background: var(--surface); color: var(--text-muted); font-weight: 600; padding: 10px 12px; text-align: left; border-bottom: 2px solid var(--border); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .session-table td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .session-table tr:last-child td { border-bottom: none; }
+    .session-table tr:hover td { background: var(--surface); }
+    .session-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--accent-light); color: var(--accent); border-radius: 99px; padding: 4px 10px; font-size: 12px; font-weight: 700; }
+    .score-pill { display: inline-block; padding: 3px 9px; border-radius: 99px; font-size: 12px; font-weight: 700; }
+    .score-pill.high { background: rgba(16,185,129,0.12); color: #059669; }
+    .score-pill.mid { background: rgba(245,158,11,0.12); color: #D97706; }
+    .score-pill.low { background: rgba(239,68,68,0.1); color: var(--danger); }
+    .score-pill.none { background: var(--surface); color: var(--text-muted); }
+    .diff-badge { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+    .diff-badge.up { background: rgba(16,185,129,0.1); color: #059669; }
+    .diff-badge.down { background: rgba(239,68,68,0.1); color: var(--danger); }
+    .diff-badge.same { background: var(--surface); color: var(--text-muted); }
+
+
+    .sc-toggle { display:inline-flex; background:var(--surface); border-radius:99px; padding:3px; gap:2px; }
+    .sc-btn { border:none; background:transparent; color:var(--text-muted); font:inherit; font-size:12px; font-weight:700; padding:6px 14px; border-radius:99px; cursor:pointer; }
+    .sc-btn.active { background:var(--accent); color:#fff; }
+    .session-cards { display:none; flex-direction:column; gap:12px; }
+    .sc-card { border:1px solid var(--border); border-radius:14px; padding:14px; background:var(--surface); }
+    .sc-card .sc-row { display:flex; justify-content:space-between; align-items:center; padding:7px 0; border-bottom:1px dashed var(--border); font-size:14px; }
+    .sc-card .sc-row:last-child { border-bottom:none; }
+    .sc-card .sc-row span:first-child { color:var(--text-muted); }
+    .sc-chart { overflow-x:auto; }
+    .sc-legend { display:flex; flex-wrap:wrap; gap:12px; margin-bottom:10px; font-size:12px; color:var(--text-muted); }
+    .sc-legend i { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:5px; vertical-align:middle; }
+    .sc-bars { display:flex; align-items:flex-end; gap:18px; height:180px; padding:0 4px; border-bottom:2px solid var(--border); min-width:max-content; }
+    .sc-group { display:flex; flex-direction:column; align-items:center; }
+    .sc-group .bars { display:flex; align-items:flex-end; gap:3px; height:180px; }
+    .sc-bar { width:16px; border-radius:4px 4px 0 0; position:relative; min-height:2px; }
+    .sc-bar b { position:absolute; top:-15px; left:50%; transform:translateX(-50%); font-size:10px; color:var(--text-muted); font-weight:600; }
+    .sc-labels { display:flex; gap:18px; padding:6px 4px 0; min-width:max-content; }
+    .sc-labels span { text-align:center; font-size:11px; color:var(--text-muted); }
+    html.is-mobile .sc-table-wrap { display:none !important; }
+    @media (max-width:768px) { .sc-table-wrap { display:none !important; } }
+    html.is-mobile .session-cards.on { display:flex; }
+    @media (max-width:768px) { .session-cards.on { display:flex; } }
+
+    .replay-banner {
+      background: linear-gradient(135deg,#6B9AC4 0%,#4A7BA6 60%,#8DB8D6 100%);
+      border-radius: var(--radius-xl); padding: 32px 36px; color: white;
+      display: none; position: relative; overflow: hidden; margin-bottom: 28px;
+    }
+    .replay-banner.visible { display: block; }
+    .replay-banner::before { content: ''; position: absolute; top: -60px; right: -40px; width: 220px; height: 220px; background: radial-gradient(circle,rgba(255,255,255,0.15) 0%,transparent 70%); border-radius: 50%; }
+    .replay-banner h3 { font-family: var(--font-heading); font-size: 1.4rem; font-weight: 800; margin-bottom: 8px; position: relative; }
+    .replay-banner p { font-size: var(--text-sm); opacity: 0.85; margin-bottom: 20px; position: relative; }
+    .btn-replay { background: white; color: var(--accent); border: none; border-radius: var(--radius-md); padding: 12px 28px; font-size: var(--text-base); font-weight: 700; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s; position: relative; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-replay:hover { transform: scale(1.04); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+
+    .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .section-header h3 { font-family: var(--font-heading); font-size: var(--text-lg); font-weight: 700; color: var(--text-primary); }
+    .section-badge { background: var(--surface); color: var(--text-muted); font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+  </style>
+</head>
+
+<body class="app-layout">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="app-content">
+    <app-header title-key="nav.progress" title="ความคืบหน้าของฉัน"></app-header>
+
+    <main class="app-main" style="max-width: 1060px;">
+      <div class="page-header animate-in">
+        <h2 class="page-title">แดชบอร์ดความคืบหน้า</h2>
+        <p class="page-subtitle">ติดตามการเรียนรู้ คะแนน และพัฒนาการของคุณในแต่ละรอบ</p>
+      </div>
+
+      <div class="replay-banner animate-in" id="finalexam-banner" style="background: linear-gradient(135deg,#335A7E 0%,#3D6A93 55%,#4A7BA6 100%);">
+        <h3 id="finalexam-title"><span class="icon" data-icon="graduation-cap"></span> ทำแบบทดสอบสรุปรวมท้ายหลักสูตร</h3>
+        <p id="finalexam-desc">คุณผ่านทุกบทและ post-test รายบทครบแล้ว ทำแบบทดสอบสรุปรวมเพื่อวัดความรู้ทั้งหมดที่เรียนมา</p>
+        <a class="btn-replay" id="btn-finalexam" href="posttest.html" style="text-decoration:none; display:inline-flex;"><span
+            class="icon" data-icon="file-text"></span> ทำแบบทดสอบสรุปรวม</a>
+      </div>
+
+      <div class="replay-banner animate-in" id="replay-banner">
+        <h3><span class="icon" data-icon="party-popper"></span> ยินดีด้วย! คุณผ่านครบทุกบทเรียนแล้ว</h3>
+        <p>สามารถเล่นซ้ำเพื่อทบทวนความรู้และพัฒนาคะแนน โดยสถิติเดิมยังคงถูกเก็บไว้เพื่อเปรียบเทียบ</p>
+        <button class="btn-replay" id="btn-replay" onclick="handleReplay()"><span class="icon"
+            data-icon="refresh-cw"></span> เริ่มเล่นรอบใหม่</button>
+      </div>
+
+      <div class="stats-grid animate-in" style="margin-bottom:28px; animation-delay:0.05s;">
+        <div class="stat-card-premium" style="--card-color:rgba(107,154,196,0.08);">
+          <div class="card-icon" style="background:var(--accent-light);"><span class="icon" data-icon="star"></span></div>
+          <div class="card-val" id="stat-stages">—</div>
+          <div class="card-lbl">ด่านที่ผ่านแล้ว</div>
+        </div>
+        <div class="stat-card-premium" style="--card-color:rgba(91,155,181,0.08);">
+          <div class="card-icon" style="background:var(--purple-light);"><span class="icon" data-icon="book-open"></span></div>
+          <div class="card-val" id="stat-progress">—</div>
+          <div class="card-lbl">เปอร์เซ็นต์จบหลักสูตร</div>
+        </div>
+        <div class="stat-card-premium" style="--card-color:rgba(16,185,129,0.08);">
+          <div class="card-icon" style="background:var(--mint-light);"><span class="icon" data-icon="brain"></span></div>
+          <div class="card-val mint-val" id="stat-level">—</div>
+          <div class="card-lbl" style="color:var(--mint);">ระดับนักเรียน</div>
+        </div>
+        <div class="stat-card-premium" style="--card-color:rgba(245,158,11,0.08);">
+          <div class="card-icon" style="background:rgba(245,158,11,0.12);"><span class="icon" data-icon="repeat"></span></div>
+          <div class="card-val orange-val" id="stat-session">1</div>
+          <div class="card-lbl">รอบที่เล่น</div>
+        </div>
+      </div>
+
+      <div class="card animate-in" style="padding:28px; margin-bottom:24px; animation-delay:0.1s;">
+        <div class="section-header">
+          <span style="font-size:22px;"><span class="icon" data-icon="bar-chart"></span></span>
+          <h3>คะแนนแบบทดสอบรายบทเรียน</h3>
+          <span class="section-badge" id="scores-session-badge">รอบที่ 1</span>
+        </div>
+        <div style="background:var(--surface); border-radius:var(--radius-md); padding:18px 20px; margin-bottom:20px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+          <div style="flex:0 0 auto;"><div style="font-size:32px;"><span class="icon" data-icon="file-text"></span></div></div>
+          <div style="flex:1; min-width:180px;">
+            <div style="font-weight:700; font-size:var(--text-base); margin-bottom:4px;">แบบทดสอบก่อนเรียน (Pre-test)</div>
+            <div style="color:var(--text-muted); font-size:12px;">ทดสอบรวม 20 ข้อ — ก่อนเริ่มเรียน</div>
+          </div>
+          <div style="flex:0 0 auto; text-align:right;">
+            <div id="pretest-score-main" style="font-size:1.8rem; font-weight:800; color:var(--accent);">—</div>
+            <div id="pretest-date" style="color:var(--text-muted); font-size:11px;"></div>
+          </div>
+          <div style="flex:1; min-width:120px;">
+            <div style="height:8px; background:var(--border); border-radius:99px; overflow:hidden;">
+              <div id="pretest-bar-main" style="width:0%; background:var(--accent); height:100%; border-radius:99px; transition:width 0.8s;"></div>
+            </div>
+          </div>
+        </div>
+        <div style="font-weight:700; font-size:16px; color:var(--text-muted); margin-bottom:14px; text-transform:uppercase; letter-spacing:0.5px;">แบบทดสอบหลังเรียน (Post-test) รายบท</div>
+        <div class="chapter-scores-grid" id="chapter-score-cards"></div>
+      </div>
+
+      <div class="card animate-in" style="padding:28px; margin-bottom:24px; animation-delay:0.12s;">
+        <div class="section-header">
+          <span style="font-size:22px;"><span class="icon" data-icon="graduation-cap"></span></span>
+          <h3>แบบทดสอบสรุปรวมท้ายหลักสูตร</h3>
+        </div>
+        <div id="final-exam-row" style="background:var(--surface); border-radius:var(--radius-md); padding:18px 20px; display:flex; align-items:center; gap:20px; flex-wrap:wrap;">
+          <div style="flex:0 0 auto;"><div style="font-size:32px;"><span class="icon" data-icon="file-text"></span></div></div>
+          <div style="flex:1; min-width:180px;">
+            <div style="font-weight:700; font-size:var(--text-base); margin-bottom:4px;">รวมความรู้ทุกบทเรียน (20 ข้อ)</div>
+            <div id="final-exam-status" style="color:var(--text-muted); font-size:12px;">ต้องผ่านทุกบทและ post-test รายบทให้ครบก่อน</div>
+          </div>
+          <div style="flex:0 0 auto; text-align:right;">
+            <div id="final-exam-score" style="font-size:1.8rem; font-weight:800; color:#DC2626;">—</div>
+            <div id="final-exam-date" style="color:var(--text-muted); font-size:11px;"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card animate-in" id="session-compare-card" style="padding:28px; margin-bottom:24px; animation-delay:0.15s; display:none;">
+        <div class="section-header">
+          <span style="font-size:22px;"><span class="icon" data-icon="trending-up"></span></span>
+          <h3>เปรียบเทียบสถิติระหว่างรอบ</h3>
+          <div class="sc-toggle" style="margin-left:auto;">
+            <button type="button" class="sc-btn active" data-v="list">รายการ</button>
+            <button type="button" class="sc-btn" data-v="chart">กราฟแท่ง</button>
+          </div>
+        </div>
+        <div id="sc-chart" class="sc-chart" style="display:none;"></div>
+        <div id="sc-cards" class="session-cards"></div>
+        <div class="sc-table-wrap" style="overflow-x:auto;">
+          <table class="session-table">
+            <thead>
+              <tr>
+                <th>รอบ</th>
+                <th>Pre-test</th>
+                <th>Post บท 1</th>
+                <th>Post บท 2</th>
+                <th>Post บท 3</th>
+                <th>Post บท 4</th>
+                <th>สรุปรวม</th>
+                <th>เฉลี่ย Post</th>
+                <th>พัฒนาการ</th>
+              </tr>
+            </thead>
+            <tbody id="session-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(360px,1fr)); gap:24px; margin-bottom:24px;" class="animate-in">
+        <div class="card" style="padding:28px;">
+          <div class="section-header">
+            <span style="font-size:22px;"><span class="icon" data-icon="stethoscope"></span></span>
+            <h3>ประเมินสุขภาพจิตล่าสุด</h3>
+          </div>
+          <div id="latest-assessments" style="min-height:120px; display:flex; flex-direction:column; justify-content:center;">
+            <p style="color:var(--text-muted); text-align:center; padding:16px 0;">ยังไม่มีการประเมิน</p>
+          </div>
+          <div style="text-align:center; margin-top:20px;">
+            <a href="assessment.html" class="btn btn-secondary btn-full">ทำแบบประเมินใหม่</a>
+          </div>
+        </div>
+        <div class="card" style="padding:28px;">
+          <div class="section-header">
+            <span style="font-size:22px;"><span class="icon" data-icon="map"></span></span>
+            <h3>ความคืบหน้ารายบทเรียน</h3>
+          </div>
+          <div class="chart-bars" id="chart-bars"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <chatbot-widget></chatbot-widget>
+
+  <script type="module">
+    const CHAPTER_INFO = [
+      { id: 1, title: 'สาเหตุ', icon: 'dna', color: '#4A7BA6' },
+      { id: 2, title: 'ทักษะสังคม', icon: 'handshake', color: '#5B9BB5' },
+      { id: 3, title: 'อาการ', icon: 'stethoscope', color: '#335A7E' },
+      { id: 4, title: 'รับมือ', icon: 'heart', color: '#E8A838' }
+    ];
+
+    function scoreClass(pct) {
+      if (pct === null || pct === undefined) return 'none';
+      if (pct >= 80) return 'high';
+      if (pct >= 50) return 'mid';
+      return 'low';
+    }
+    function scorePill(r) {
+      if (!r) return '<span class="score-pill none">—</span>';
+      return `<span class="score-pill ${scoreClass(r.pct)}">${r.score}/${r.total} (${r.pct}%)</span>`;
+    }
+
+    function renderChapterScoreCards(chapterResults, currentSession) {
+      const container = document.getElementById('chapter-score-cards');
+      container.innerHTML = '';
+      document.getElementById('scores-session-badge').textContent = 'รอบที่ ' + currentSession;
+      CHAPTER_INFO.forEach(ch => {
+        const post = chapterResults.post[ch.id];
+        const card = document.createElement('div');
+        card.className = 'ch-score-card';
+        card.style.borderTop = '3px solid ' + ch.color;
+        if (post) {
+          const fc = post.pct >= 80 ? '#059669' : post.pct >= 50 ? '#D97706' : '#EF4444';
+          card.innerHTML = `
+            <span class="ch-icon">${svgIcon(ch.icon)}</span>
+            <div class="ch-title">บทที่ ${ch.id} · ${ch.title}</div>
+            <div class="score-row"><span class="label">คะแนน</span><span class="value" style="color:${fc};font-size:1.3rem;">${post.score}/${post.total}</span></div>
+            <div class="mini-bar-bg"><div class="mini-bar-fill" style="width:0%;background:${ch.color};" data-target="${post.pct}"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:6px;">
+              <span style="font-size:13px;color:var(--text-muted);">${new Date(post.taken_at).toLocaleDateString('th-TH')}</span>
+              <span style="font-size:16px;font-weight:700;color:${fc};">${post.pct}%</span>
+            </div>`;
+        } else {
+          card.innerHTML = `<span class="ch-icon">${svgIcon(ch.icon)}</span><div class="ch-title">บทที่ ${ch.id} · ${ch.title}</div><div class="not-taken">ยังไม่ได้ทำ<br><span class="badge-not-done">Post-test</span></div>`;
+        }
+        container.appendChild(card);
+      });
+      requestAnimationFrame(() => setTimeout(() => {
+        container.querySelectorAll('.mini-bar-fill[data-target]').forEach(el => { el.style.width = el.dataset.target + '%'; });
+      }, 200));
+    }
+
+    function renderSessionTable(sessions) {
+      const nums = Object.keys(sessions).map(Number).sort((a,b)=>a-b);
+      if (nums.length < 2) { document.getElementById('session-compare-card').style.display = 'none'; return; }
+      document.getElementById('session-compare-card').style.display = 'block';
+      const tbody = document.getElementById('session-table-body');
+      tbody.innerHTML = '';
+      nums.forEach((s, idx) => {
+        const sess = sessions[s];
+        const pre = sess.pre;
+        const postVals = [1,2,3,4].map(ch => sess.post[ch]?.pct).filter(v => v !== undefined);
+        const postAvg = postVals.length > 0 ? Math.round(postVals.reduce((a,b)=>a+b,0)/postVals.length) : null;
+        let diffBadge = '';
+        if (idx > 0) {
+          const prev = sessions[nums[idx-1]];
+          const prevVals = [1,2,3,4].map(ch=>prev.post[ch]?.pct).filter(v=>v!==undefined);
+          const prevAvg = prevVals.length>0 ? Math.round(prevVals.reduce((a,b)=>a+b,0)/prevVals.length) : null;
+          if (postAvg!==null && prevAvg!==null) {
+            const d=postAvg-prevAvg; const cls=d>0?'up':d<0?'down':'same'; const ar=d>0?svgIcon('trending-up'):d<0?svgIcon('trending-down'):svgIcon('arrow-right');
+            diffBadge=`<span class="diff-badge ${cls}">${ar} ${d>0?'+':''}${d}%</span>`;
+          }
+        }
+        const isCur = s===nums[nums.length-1];
+        const tr = document.createElement('tr');
+        if (isCur) tr.style.background='rgba(107,154,196,0.04)';
+        tr.innerHTML = `
+          <td><span class="session-badge" ${isCur?'style="background:var(--accent);color:white;"':''}>
+            ${isCur?svgIcon('star'):svgIcon('calendar')} รอบที่ ${s}
+          </span></td>
+          <td>${scorePill(pre)}</td>
+          <td>${scorePill(sess.post[1])}</td>
+          <td>${scorePill(sess.post[2])}</td>
+          <td>${scorePill(sess.post[3])}</td>
+          <td>${scorePill(sess.post[4])}</td>
+          <td>${scorePill(sess.final)}</td>
+          <td>${postAvg!==null?`<span class="score-pill ${scoreClass(postAvg)}">${postAvg}%</span>`:'<span class="score-pill none">—</span>'}</td>
+          <td>${diffBadge||(idx===0?'<span style="color:var(--text-muted);font-size:12px;">รอบแรก</span>':'—')}</td>`;
+        tbody.appendChild(tr);
+      });
+
+      // ---- cards + bar chart ----
+      const colors=['#6B9AC4','#10B981','#F59E0B','#EF4444','#5B9BB5','#06B6D4'];
+      const cats=[['Pre',x=>x.pre?.pct],['บท1',x=>x.post[1]?.pct],['บท2',x=>x.post[2]?.pct],['บท3',x=>x.post[3]?.pct],['บท4',x=>x.post[4]?.pct],['สรุป',x=>x.final?.pct],['เฉลี่ย',x=>{const v=[1,2,3,4].map(c=>x.post[c]?.pct).filter(q=>q!==undefined);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):undefined;}]];
+      const cardsEl=document.getElementById('sc-cards');
+      cardsEl.innerHTML=nums.map((s,idx)=>{
+        const sess=sessions[s];
+        const row=(l,h)=>`<div class="sc-row"><span>${l}</span><span>${h}</span></div>`;
+        const trs=document.querySelectorAll('#session-table-body tr')[idx];
+        const cells=trs?[...trs.children]:[];
+        return `<div class="sc-card"><div style="margin-bottom:6px;">${cells[0]?cells[0].innerHTML:''}</div>`+
+          ['Pre-test','Post บท 1','Post บท 2','Post บท 3','Post บท 4','สรุปรวม','เฉลี่ย Post','พัฒนาการ'].map((l,i)=>row(l,cells[i+1]?cells[i+1].innerHTML:'—')).join('')+'</div>';
+      }).join('');
+      const chartEl=document.getElementById('sc-chart');
+      chartEl.innerHTML=`<div class="sc-legend">${nums.map((s,i)=>`<span><i style="background:${colors[i%colors.length]}"></i>รอบที่ ${s}</span>`).join('')}</div>`+
+        `<div class="sc-bars">${cats.map(([n,f])=>`<div class="sc-group"><div class="bars">${nums.map((s,i)=>{const v=f(sessions[s]);return v===undefined?`<div class="sc-bar" style="height:2px;background:var(--border);"></div>`:`<div class="sc-bar" title="รอบ ${s}: ${v}%" style="height:${Math.max(v,1)*1.5}px;background:${colors[i%colors.length]};"><b>${v}</b></div>`;}).join('')}</div></div>`).join('')}</div>`+
+        `<div class="sc-labels">${cats.map(([n])=>`<span style="width:${nums.length*19-3}px">${n}</span>`).join('')}</div>`;
+      applySessionView();
+    }
+
+    let scView='list';
+    function applySessionView(){
+      document.getElementById('sc-chart').style.display=scView==='chart'?'block':'none';
+      document.getElementById('sc-cards').classList.toggle('on',scView==='list');
+      document.querySelector('.sc-table-wrap').style.display=scView==='list'?'':'none';
+      document.querySelectorAll('.sc-btn').forEach(b=>b.classList.toggle('active',b.dataset.v===scView));
+    }
+    document.addEventListener('click',e=>{const b=e.target.closest('.sc-btn');if(b){scView=b.dataset.v;applySessionView();}});
+
+    window.handleReplay = async function() {
+      const btn = document.getElementById('btn-replay');
+      if (!confirm('ยืนยันการเริ่มเล่นรอบใหม่?\n\nความคืบหน้าด่านทั้งหมดจะถูกรีเซต แต่คะแนนสอบเก่าจะยังคงเก็บไว้เพื่อเปรียบเทียบ')) return;
+      btn.disabled = true; btn.innerHTML = svgIcon('clock') + ' กำลังรีเซต...';
+      try {
+        const user = await window.guard.requireAuth();
+        if (!user) return;
+        const result = await window.data.resetProgress(user.id);
+        if (result?.success) {
+          window.ui?.showToast('เริ่มรอบที่ ' + result.newSession + ' แล้ว! กำลังไปยัง Pre-test...', 'success');
+          setTimeout(() => { window.location.href = 'pretest.html'; }, 1800);
+        } else { throw new Error(result?.error || 'รีเซตไม่สำเร็จ'); }
+      } catch (err) {
+        window.ui?.showToast('เกิดข้อผิดพลาด: ' + err.message, 'error');
+        btn.disabled=false; btn.innerHTML = svgIcon('refresh-cw') + ' เริ่มเล่นรอบใหม่';
+      }
+    };
+
+    async function init() {
+      try {
+        const user = await window.guard.setupProtectedRoute();
+        if (!user) return;
+        const [progressList, chapterResults, sessions, assessments, currentSession] = await Promise.all([
+          window.data?.getUserProgress ? window.data.getUserProgress(user.id) : [],
+          window.data?.getChapterTestResults ? window.data.getChapterTestResults(user.id) : { pre:null, post:{} },
+          window.data?.getTestResultsBySession ? window.data.getTestResultsBySession(user.id) : {},
+          window.data?.getAssessmentHistory ? window.data.getAssessmentHistory(user.id) : [],
+          window.profile?.getCurrentSession ? window.profile.getCurrentSession(user.id) : 1
+        ]);
+        const chapters = window.content.getAllChapters();
+        const totalStages = chapters.reduce((s,ch)=>s+ch.stages.length,0);
+        const completedStages = progressList.filter(p=>p.completed).length;
+        const pct = totalStages>0 ? Math.round((completedStages/totalStages)*100) : 0;
+
+        document.getElementById('stat-stages').textContent = completedStages+'/'+totalStages;
+        document.getElementById('stat-progress').textContent = pct+'%';
+        document.getElementById('stat-session').textContent = currentSession;
+
+        let lvl='ผู้เริ่มต้น';
+        if (pct>=80) lvl='ผู้เชี่ยวชาญ'; else if (pct>=40) lvl='ผู้เรียนรู้'; else if (pct>=10) lvl='นักสำรวจ';
+        document.getElementById('stat-level').textContent = lvl;
+
+        if (pct >= 100) document.getElementById('replay-banner').classList.add('visible');
+
+        // Final exam banner + score row
+        try {
+          const finalExamAccess = window.data?.checkFinalExamAccess
+            ? await window.data.checkFinalExamAccess(user.id) : { allowed: false };
+          const feBanner = document.getElementById('finalexam-banner');
+          if (finalExamAccess.allowed && !chapterResults.final) {
+            feBanner.classList.add('visible');
+          }
+          if (chapterResults.final) {
+            const f = chapterResults.final;
+            const fc = f.pct >= 80 ? '#059669' : f.pct >= 50 ? '#D97706' : '#EF4444';
+            document.getElementById('final-exam-score').textContent = f.score + '/' + f.total + ' (' + f.pct + '%)';
+            document.getElementById('final-exam-score').style.color = fc;
+            document.getElementById('final-exam-date').textContent = new Date(f.taken_at).toLocaleDateString('th-TH');
+            document.getElementById('final-exam-status').textContent = 'ทำล่าสุดเมื่อ';
+          } else if (finalExamAccess.allowed) {
+            document.getElementById('final-exam-status').innerHTML = '<a href="posttest.html">ยังไม่ได้ทำ — คลิกเพื่อเริ่มทำ</a>';
+          }
+        } catch (e) { console.warn('final exam check failed:', e); }
+
+        if (chapterResults.pre) {
+          const p=chapterResults.pre;
+          document.getElementById('pretest-score-main').textContent = p.score+'/'+p.total+' ('+p.pct+'%)';
+          document.getElementById('pretest-date').textContent = new Date(p.taken_at).toLocaleDateString('th-TH');
+          document.getElementById('pretest-bar-main').style.width = p.pct+'%';
+        } else {
+          document.getElementById('pretest-score-main').textContent = '—';
+          document.getElementById('pretest-date').textContent = 'ยังไม่ได้ทำ';
+        }
+
+        renderChapterScoreCards(chapterResults, currentSession);
+        renderSessionTable(sessions);
+
+        if (assessments.length > 0) {
+          const latestByType={};
+          assessments.sort((a,b)=>new Date(b.taken_at)-new Date(a.taken_at));
+          assessments.forEach(a=>{if(!latestByType[a.test_type])latestByType[a.test_type]=a;});
+          document.getElementById('latest-assessments').innerHTML=Object.values(latestByType).map(a=>{
+            const lvl=a.result_level||'ไม่ระบุ';
+            const ok=lvl.toLowerCase().includes('normal')||lvl==='ปกติ';
+            const bad=lvl.toLowerCase().includes('severe')||lvl.toLowerCase().includes('at_risk');
+            return `<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--border);">
+              <div><span style="font-weight:700;">${a.test_type.toUpperCase()}</span>
+              <div style="color:var(--text-muted);font-size:12px;margin-top:2px;">${new Date(a.taken_at).toLocaleDateString('th-TH')}</div></div>
+              <span style="background:${ok?'rgba(16,185,129,0.1)':bad?'rgba(239,68,68,0.1)':'rgba(245,158,11,0.1)'};
+                color:${ok?'#059669':bad?'var(--danger)':'#D97706'};
+                border-radius:99px;padding:5px 14px;font-size:13px;font-weight:700;">${lvl}</span></div>`;
+          }).join('');
+        }
+
+        const chartBars=document.getElementById('chart-bars');
+        chartBars.innerHTML='';
+        chapters.forEach(ch=>{
+          const done=progressList.filter(p=>p.chapter_id===ch.id&&p.completed).length;
+          const p2=ch.stages.length>0?Math.round((done/ch.stages.length)*100):0;
+          const row=document.createElement('div');
+          row.className='chart-row';
+          row.innerHTML=`<div class="chart-label" title="${ch.title}">${svgIcon(ch.icon)} ${ch.title}</div>
+            <div class="chart-bar-bg"><div class="chart-bar-fill" style="width:0%;background:${ch.color};" data-target="${p2}"></div></div>
+            <div class="chart-pct">${p2}%</div>`;
+          chartBars.appendChild(row);
+        });
+        requestAnimationFrame(()=>setTimeout(()=>{
+          document.querySelectorAll('#chart-bars .chart-bar-fill').forEach(b=>{b.style.width=b.dataset.target+'%';});
+        },150));
+      } catch(err){ console.error('Progress page error:',err); }
+    }
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="th" class="is-mobile">
+
+<head>
+  <script src="../lib/device-redirect.js"></script>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+  </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>เกมประเมินตัวเอง · ทางเดินแห่งใจ | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+    <meta name="theme-color" content="#F2F6F9">
+  <link rel="stylesheet" href="./mobile.css">
+  <script src="./mobile.js" defer></script>
+<script src="../lib/icons.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+  <style>
+    .sc-wrap { max-width: 1100px; margin: 0 auto; }
+    /* ── เวทีเกม 3D ── */
+    .jr-stage { position: relative; height: min(76vh, 760px); min-height: 440px; border-radius: 22px; overflow: hidden; background: #bcd0e2; box-shadow: 0 10px 30px rgba(30,58,90,.15); outline: none; user-select: none; -webkit-user-select: none; }
+    .jr-stage:focus-visible { box-shadow: 0 0 0 3px #f4b942, 0 10px 30px rgba(30,58,90,.15); }
+    .jr-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    .jr-hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; gap: 10px; pointer-events: none; z-index: 2; }
+    .jr-chip { background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-radius: 14px; padding: 8px 14px; font-size: .88rem; color: #2b4a68; box-shadow: 0 4px 14px rgba(30,58,90,.12); }
+    .jr-chip b { display: block; font-size: .98rem; }
+    .jr-bar { height: 6px; border-radius: 99px; background: #e2e8f0; margin-top: 6px; overflow: hidden; min-width: 150px; }
+    .jr-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f4b942, #e8a838); border-radius: 99px; transition: width .5s; }
+    .jr-keys { font-size: .78rem; color: #475569; text-align: right; }
+    .jr-keys kbd { background: #eef4f8; border-radius: 5px; padding: 1px 6px; font-family: inherit; font-weight: 700; }
+    .jr-hint { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); background: rgba(43,74,104,.9); color: #fff; padding: 10px 18px; border-radius: 99px; font-size: .95rem; font-weight: 600; z-index: 2; pointer-events: none; white-space: nowrap; transition: opacity .3s; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+    .jr-hint.ready { background: linear-gradient(135deg, #F4B942, #E8A838); color: #3B2A05; }
+    .jr-act { position: absolute; right: 18px; bottom: 70px; width: 76px; height: 76px; border-radius: 50%; border: 0; background: linear-gradient(135deg, #F4B942, #E8A838); color: #3B2A05; font: inherit; font-weight: 800; font-size: 1rem; box-shadow: 0 8px 20px rgba(232,168,56,.45); z-index: 3; display: none; cursor: pointer; }
+    .jr-act.show { display: block; animation: jrPop .25s; }
+    @keyframes jrPop { from { transform: scale(.6); } }
+    .jr-joy { position: absolute; width: 110px; height: 110px; margin: -55px 0 0 -55px; border-radius: 50%; background: rgba(255,255,255,.22); border: 2px solid rgba(255,255,255,.6); display: none; z-index: 2; pointer-events: none; }
+    .jr-joy.on { display: block; }
+    .jr-joy i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255,255,255,.9); box-shadow: 0 2px 8px rgba(0,0,0,.2); }
+    .jr-modal { position: absolute; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(15,23,42,.35); backdrop-filter: blur(3px); }
+    .jr-modal[hidden] { display: none; }
+    .jr-modal .sc-card { width: min(680px, 100%); max-height: 100%; overflow-y: auto; animation: jrIn .3s cubic-bezier(.2,.9,.3,1.1); }
+    @keyframes jrIn { from { opacity: 0; transform: translateY(16px) scale(.98); } }
+    .jr-toast { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); z-index: 4; background: rgba(255,255,255,.95); color: #2b4a68; border-left: 5px solid #f4b942; border-radius: 14px; padding: 10px 16px; max-width: min(560px, calc(100% - 24px)); font-size: .92rem; line-height: 1.6; box-shadow: 0 8px 22px rgba(30,58,90,.18); pointer-events: none; animation: jrIn .3s; }
+    @media (max-width: 768px) {
+      .jr-stage { height: calc(100dvh - 170px); min-height: 420px; border-radius: 16px; }
+      .jr-keys { display: none; }
+      .jr-hint { font-size: .85rem; bottom: 14px; }
+    }
+    @media (pointer: coarse) { .jr-keys { display: none; } }
+    .sc-card { background: var(--surface, #fff); border: 1px solid var(--border, #e2e8f0); border-radius: 22px; padding: 28px; box-shadow: 0 8px 28px rgba(30,58,90,.07); }
+    .sc-card h2 { font-family: var(--font-heading); font-size: 1.5rem; margin: 0 0 8px; }
+    .sc-lead { color: var(--text-secondary); line-height: 1.75; margin-bottom: 14px; }
+    .sc-guide { display: flex; gap: 12px; align-items: flex-start; background: #eef4f8; border-radius: 16px; padding: 12px 14px; margin-bottom: 18px; color: #2b4a68; line-height: 1.7; }
+    .sc-guide .av { flex: none; width: 38px; height: 38px; border-radius: 50%; background: #7fa8c9; color: #fff; display: grid; place-items: center; font-weight: 800; }
+    .sc-q-meta { display: flex; justify-content: space-between; align-items: center; font-size: .85rem; color: var(--text-muted); margin-bottom: 6px; }
+    .sc-frame { font-size: .9rem; color: var(--text-secondary); margin-bottom: 8px; }
+    .sc-q { font-size: 1.35rem; font-weight: 700; line-height: 1.55; color: var(--text-primary); margin-bottom: 18px; }
+    .sc-opts { display: grid; gap: 10px; margin-bottom: 16px; }
+    .sc-opts.two { grid-template-columns: 1fr 1fr; }
+    .sc-opt { text-align: left; padding: 14px 16px; border-radius: 14px; border: 2px solid var(--border, #e2e8f0); background: var(--surface, #fff); font: inherit; font-size: 1rem; cursor: pointer; color: var(--text-primary); display: flex; gap: 10px; align-items: center; transition: border-color .15s, background .15s, transform .1s; min-height: 52px; }
+    .sc-opt:hover { border-color: #7fa8c9; background: #f5f9fc; }
+    .sc-opt:active { transform: scale(.99); }
+    .sc-opt.sel { border-color: #4a7ba6; background: #eaf2f9; font-weight: 700; }
+    .sc-opt .k { flex: none; width: 26px; height: 26px; border-radius: 8px; background: #eef4f8; color: #3d6a93; display: grid; place-items: center; font-size: .8rem; font-weight: 800; }
+    .sc-note label { display: block; font-weight: 600; font-size: .92rem; margin-bottom: 6px; color: #3d6a93; }
+    .sc-note textarea { width: 100%; box-sizing: border-box; min-height: 78px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--border, #e2e8f0); font: inherit; font-size: .98rem; line-height: 1.6; resize: vertical; background: var(--surface, #fff); color: var(--text-primary); }
+    .sc-note textarea:focus { outline: none; border-color: #6b9ac4; box-shadow: 0 0 0 3px rgba(107,154,196,.2); }
+    .sc-nav { display: flex; justify-content: space-between; gap: 10px; margin-top: 18px; }
+    .sc-sos { display: flex; gap: 12px; align-items: flex-start; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 16px; padding: 14px 16px; margin-bottom: 16px; line-height: 1.7; }
+    .sc-sos a { color: #b91c1c; font-weight: 800; }
+    .sc-sos .big { font-size: 1.4rem; font-weight: 800; }
+    .sc-check { display: flex; gap: 10px; align-items: flex-start; font-size: .92rem; line-height: 1.6; margin: 10px 0; color: var(--text-secondary); }
+    .sc-check input { margin-top: 5px; width: 18px; height: 18px; accent-color: #4a7ba6; }
+    .sc-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+    .sc-step { border-radius: 14px; padding: 12px; background: #f8fafc; border: 1px solid #e2e8f0; font-size: .88rem; line-height: 1.5; }
+    .sc-step b { display: block; color: #3d6a93; font-size: .95rem; }
+    .sc-res { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0; }
+    .sc-res-card { border-radius: 16px; padding: 16px; background: #fff; border: 1px solid #e2e8f0; border-top: 5px solid var(--c, #6b9ac4); }
+    .sc-res-card small { color: var(--text-muted); font-weight: 600; }
+    .sc-res-card .sc-score { font-size: 2.2rem; font-weight: 800; color: var(--c); line-height: 1.1; margin: 4px 0; font-family: var(--font-heading); }
+    .sc-res-card .sc-lv { font-weight: 700; color: var(--c); }
+    .sc-res-card p { font-size: .88rem; color: var(--text-secondary); margin: 6px 0 0; line-height: 1.6; }
+    .sc-ai { margin-top: 18px; border-radius: 18px; padding: 18px 20px; background: #f8fafc; border: 1px solid #e2e8f0; line-height: 1.75; }
+    .sc-ai h3 { font-size: 1.15rem; margin: 0 0 8px; color: #2b4a68; display: flex; align-items: center; gap: 8px; }
+    .sc-ai h4 { font-size: .98rem; margin: 14px 0 4px; color: #3d6a93; }
+    .sc-ai ul { margin: 0; padding-left: 20px; }
+    .sc-triad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; }
+    .sc-triad div { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 10px 12px; font-size: .9rem; }
+    .sc-triad b { display: block; color: #4a7ba6; }
+    .sc-disc { display: block; margin-top: 14px; color: var(--text-muted); font-size: .85rem; }
+    .sc-dots { display: inline-flex; gap: 5px; vertical-align: middle; }
+    .sc-dots i { width: 8px; height: 8px; border-radius: 50%; background: #6b9ac4; animation: scd 1s infinite ease-in-out; }
+    .sc-dots i:nth-child(2) { animation-delay: .15s; } .sc-dots i:nth-child(3) { animation-delay: .3s; }
+    @keyframes scd { 0%, 80%, 100% { transform: scale(.5); opacity: .4; } 40% { transform: scale(1); opacity: 1; } }
+    @media (max-width: 640px) {
+      .sc-card { padding: 20px 16px; }
+      .sc-q { font-size: 1.15rem; }
+      .sc-steps, .sc-triad { grid-template-columns: 1fr; }
+      .sc-opts.two { grid-template-columns: 1fr; }
+    }
+    @media (prefers-reduced-motion: reduce) { .sc-dots i, .jr-modal .sc-card, .jr-toast { animation: none; } }
+    [data-theme="dark"] .sc-res-card, [data-theme="dark"] .sc-triad div { background: var(--surface); }
+    [data-theme="dark"] .sc-ai, [data-theme="dark"] .sc-step { background: var(--surface-2); border-color: var(--border); }
+    [data-theme="dark"] .sc-guide { background: var(--surface-2); color: var(--text-primary); }
+  </style>
+</head>
+
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="เกมประเมินตัวเอง"></app-header>
+    <main class="app-main" id="main-content">
+      <div class="sc-wrap">
+        <div id="sos-slot"></div>
+        <div class="jr-stage" id="stage" tabindex="0" aria-label="เกมทางเดินแห่งใจ ใช้ปุ่ม W A S D หรือลูกศรเพื่อเดิน กด E เพื่อตอบคำถามที่โคมไฟ">
+          <div class="jr-hud">
+            <div class="jr-chip"><b id="hud-zone">ทางเดินแห่งใจ</b><span id="hud-prog">เตรียมตัวออกเดิน</span><div class="jr-bar"><i id="hud-bar" style="width:0%"></i></div></div>
+            <div class="jr-chip jr-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> เดิน · <kbd>E</kbd> ตอบ</div>
+          </div>
+          <div class="jr-hint" id="hint" hidden></div>
+          <button class="jr-act" id="btn-act" aria-label="ตอบคำถามที่โคมนี้">ตอบ</button>
+          <button class="btn btn-hope" id="btn-result" hidden style="position:absolute;right:14px;bottom:14px;z-index:3">ดูผลอีกครั้ง</button>
+          <div class="jr-modal" id="modal"><div class="sc-card" id="card" role="dialog" aria-modal="true"></div></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <chatbot-widget></chatbot-widget>
+
+  <script type="module">
+    import { saveSelfAssessment } from '../lib/data.js'
+    import { setupProtectedRoute } from '../lib/guard.js'
+    import { getCurrentUser } from '../lib/auth.js'
+    import { analyzeSelfCheck, isRiskText } from '../lib/ai.js'
+    import { createJourney } from '../game/journey.js'
+
+    // ── แบบคัดกรองมาตรฐาน กรมสุขภาพจิต (ข้อความคำถามคงตามต้นฉบับ) ──
+    const YN = [{ t: 'ไม่มี', s: 0 }, { t: 'มี', s: 1 }]
+    const FREQ = [{ t: 'ไม่มีเลย', s: 0 }, { t: 'เป็นบางวัน (1-7 วัน)', s: 1 }, { t: 'เป็นบ่อย (มากกว่า 7 วัน)', s: 2 }, { t: 'เป็นทุกวัน', s: 3 }]
+    const TESTS = {
+      '2Q': {
+        name: 'คัดกรอง 2 คำถาม (2Q)', stop: 'ประตูทางเข้า',
+        frame: 'ในช่วง 2 สัปดาห์ที่ผ่านมา รวมวันนี้ ท่านรู้สึก...',
+        guide: 'ยินดีต้อนรับสู่ทางเดินแห่งใจ ก่อนออกเดิน ขอถามสั้นๆ 2 ข้อ ตอบตามความจริงนะ จะพิมพ์ความในใจประกอบด้วยก็ได้',
+        items: ['หดหู่ เศร้า หรือท้อแท้สิ้นหวัง หรือไม่', 'เบื่อ ทำอะไรก็ไม่เพลิดเพลิน หรือไม่'],
+        opts: () => YN,
+        level: s => s > 0 ? { lv: 'มีความเสี่ยง / มีแนวโน้มที่จะเป็นโรคซึมเศร้า', c: '#D97706', adv: 'ควรประเมินต่อด้วย 9Q เพื่อดูระดับอาการ' } : { lv: 'ปกติ ไม่เป็นโรคซึมเศร้า', c: '#059669', adv: 'ยังไม่พบสัญญาณจากการคัดกรองเบื้องต้น' },
+      },
+      '9Q': {
+        name: 'ประเมิน 9 คำถาม (9Q)', stop: 'สะพานกลางหมอก',
+        frame: 'ในช่วง 2 สัปดาห์ที่ผ่านมา รวมวันนี้ ท่านมีอาการเหล่านี้บ่อยแค่ไหน',
+        guide: 'มาถึงสะพานกลางหมอกแล้ว ต่อจากนี้มี 9 ข้อ เลือกความถี่ที่ใกล้เคียงกับเธอที่สุด ไม่ต้องรีบนะ',
+        items: ['เบื่อ ไม่สนใจอยากทำอะไร', 'ไม่สบายใจ ซึมเศร้า ท้อแท้', 'หลับยาก หรือหลับๆ ตื่นๆ หรือหลับมากไป', 'เหนื่อยง่าย หรือไม่ค่อยมีแรง', 'เบื่ออาหาร หรือกินมากเกินไป', 'รู้สึกไม่ดีกับตัวเอง คิดว่าตัวเองล้มเหลว หรือทำให้ตนเองหรือครอบครัวผิดหวัง', 'สมาธิไม่ดีเวลาทำอะไร เช่น ดูโทรทัศน์ ฟังวิทยุ หรือทำงานที่ต้องใช้ความตั้งใจ', 'พูดช้า ทำอะไรช้าลงจนคนอื่นสังเกตเห็นได้ หรือกระสับกระส่ายไม่สามารถอยู่นิ่งได้เหมือนที่เคยเป็น', 'คิดทำร้ายตนเอง หรือคิดว่าถ้าตายไปคงจะดี'],
+        opts: () => FREQ,
+        level: s => s < 7 ? { lv: 'ไม่มีอาการ หรือมีอาการน้อยมาก', c: '#059669', adv: 'ดูแลการนอน การกิน และพักผ่อนต่อเนื่อง' }
+          : s <= 12 ? { lv: 'ระดับน้อย', c: '#6B9AC4', adv: 'ลองจัดการความเครียด หากิจกรรมที่ชอบ ถ้าไม่ดีขึ้นใน 2 สัปดาห์ควรปรึกษาผู้เชี่ยวชาญ' }
+          : s <= 18 ? { lv: 'ระดับปานกลาง', c: '#EA580C', adv: 'ควรพบแพทย์หรือนักจิตวิทยาเพื่อประเมินและรับการดูแล' }
+          : { lv: 'ระดับรุนแรง', c: '#DC2626', adv: 'ควรพบจิตแพทย์โดยเร็ว หรือโทร 1323 เพื่อรับคำปรึกษา' },
+      },
+      '8Q': {
+        name: 'ประเมินความเสี่ยงฆ่าตัวตาย (8Q)', stop: 'ประภาคาร',
+        frame: 'ในช่วง 1 เดือนที่ผ่านมา รวมวันนี้',
+        guide: 'ใกล้ถึงประภาคารแล้ว ข้อต่อไปนี้อาจถามตรงหน่อย แต่ถามเพราะเราห่วงเธอจริงๆ ตอบตามจริงได้เลย ที่นี่ไม่มีใครตัดสินเธอ',
+        // น้ำหนักคะแนนตามแบบประเมิน 8Q ของกรมสุขภาพจิต
+        items: ['คิดอยากตาย หรือคิดว่าตายไปจะดีกว่า', 'อยากทำร้ายตัวเอง หรือทำให้ตัวเองบาดเจ็บ', 'คิดเกี่ยวกับการฆ่าตัวตาย', 'มีแผนการที่จะฆ่าตัวตาย', 'ได้เตรียมการที่จะทำร้ายตนเอง หรือเตรียมการจะฆ่าตัวตายโดยตั้งใจว่าจะให้ตายจริงๆ', 'ได้ทำให้ตนเองบาดเจ็บ แต่ไม่ตั้งใจที่จะทำให้เสียชีวิต', 'ได้พยายามฆ่าตัวตายโดยคาดหวัง/ตั้งใจที่จะให้ตาย', 'ตลอดชีวิตที่ผ่านมา ท่านเคยพยายามฆ่าตัวตาย'],
+        weights: [1, 2, 6, 8, 9, 4, 10, 4],
+        opts: () => YN,
+        level: s => s === 0 ? { lv: 'ไม่มีแนวโน้มฆ่าตัวตายในปัจจุบัน', c: '#059669', adv: 'ขอบคุณที่ดูแลตัวเองนะ' }
+          : s <= 8 ? { lv: 'แนวโน้มฆ่าตัวตายระดับน้อย', c: '#D97706', adv: 'ควรคุยกับคนที่ไว้ใจ และปรึกษาผู้เชี่ยวชาญ โทร 1323 ได้ตลอด 24 ชม.' }
+          : s <= 16 ? { lv: 'แนวโน้มฆ่าตัวตายระดับปานกลาง', c: '#EA580C', adv: 'ควรพบแพทย์โดยเร็ว และอยู่ใกล้คนที่ไว้ใจ โทร 1323 ได้ทันที' }
+          : { lv: 'แนวโน้มฆ่าตัวตายระดับรุนแรง', c: '#DC2626', adv: 'กรุณาโทร 1323 หรือ 1669 หรือไปโรงพยาบาลใกล้บ้านทันที และอย่าอยู่คนเดียว' },
+      },
+    }
+    // ข้อย่อย 3.1 ของ 8Q (ถามเมื่อตอบ "มี" ในข้อ 3)
+    const Q8_SUB = { text: 'ท่านสามารถควบคุมความอยากฆ่าตัวตายที่คิดอยู่นั้นได้หรือไม่ หรือบอกได้ไหมว่าคงจะไม่ทำตามความคิดนั้นในขณะนี้', opts: [{ t: 'ได้', s: 0 }, { t: 'ไม่ได้', s: 8 }] }
+
+    const $ = id => document.getElementById(id)
+    const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+    let user = null
+    const S = { useAI: true, plan: ['2Q'], ti: 0, qi: 0, ans: {}, notes: {}, sub: null, results: [] }
+    // ans[test][qi] = score, notes[test][qi] = text, sub = คะแนนข้อ 3.1
+
+    // ── เชื่อมกับโลก 3D: 1 โคม = 1 คำถาม ──
+    const OFFSET = { '2Q': 0, '9Q': 2, '8Q': 11 }
+    const GATE_OF = { '9Q': 0, '8Q': 1 }
+    const world = createJourney($('stage'), {
+      onNear: near => { $('btn-act').classList.toggle('show', near && matchMedia('(pointer: coarse)').matches); updateHint(near) },
+      onInteract: () => openQuestion(),
+    })
+    $('btn-act').onclick = () => openQuestion()
+    $('btn-result').onclick = () => openModal()
+    let toastTimer
+    function toast(html, ms = 5200) {
+      $('stage').querySelector('.jr-toast')?.remove()
+      const d = document.createElement('div'); d.className = 'jr-toast'; d.innerHTML = html
+      $('stage').appendChild(d); clearTimeout(toastTimer); toastTimer = setTimeout(() => d.remove(), ms)
+    }
+    function curTest() { return S.plan[S.ti] }
+    function updateHUD() {
+      const tk = curTest(), T = TESTS[tk]
+      const done = S.plan.slice(0, S.ti).reduce((n, t) => n + TESTS[t].items.length, 0) + S.qi
+      const total = S.plan.reduce((n, t) => n + TESTS[t].items.length, 0) + (S.done ? 0 : (tk === '2Q' ? 9 : tk === '9Q' ? 8 : 0))
+      $('hud-zone').textContent = S.done ? 'ถึงปลายทางแล้ว' : `${T.stop} · ${tk}`
+      $('hud-prog').textContent = S.done ? 'ขอบคุณที่ฟังเสียงข้างในตัวเอง' : `โคมดวงที่ ${S.qi + 1} / ${T.items.length}`
+      $('hud-bar').style.width = (S.done ? 100 : Math.round(done / Math.max(total, 1) * 100)) + '%'
+    }
+    function updateHint(near) {
+      const h = $('hint')
+      if (S.done || !$('modal').hidden) { h.hidden = true; return }
+      h.hidden = false
+      h.classList.toggle('ready', !!near)
+      h.textContent = near ? (matchMedia('(pointer: coarse)').matches ? 'แตะปุ่ม "ตอบ" เพื่อฟังคำถามของโคมนี้' : 'กด E เพื่อฟังคำถามของโคมนี้')
+        : 'เดินตามลูกศรสีทองไปยังโคมไฟที่กะพริบ'
+    }
+    function openModal() { $('btn-result').hidden = true; $('modal').hidden = false; world.setPaused(true); $('hint').hidden = true; $('btn-act').classList.remove('show') }
+    function closeModal() { $('modal').hidden = true; world.setPaused(false); updateHint(false); world.focus() }
+    function sos(level) {
+      $('sos-slot').innerHTML = level ? `<div class="sc-sos" role="alert"><span class="icon" data-icon="life-buoy"></span><div>
+        <div class="big">โทร <a href="tel:1323">1323</a> สายด่วนสุขภาพจิต ฟรี 24 ชม.</div>
+        เธอไม่ต้องผ่านช่วงนี้คนเดียว ถ้ารู้สึกไม่ปลอดภัยตอนนี้ โทร <a href="tel:1669">1669</a> หรือไปโรงพยาบาลใกล้บ้าน และบอกคนที่เธอไว้ใจให้อยู่ด้วย</div></div>` : ''
+      window.hydrateIcons?.()
+    }
+
+    // ── หน้าเริ่ม ──
+    function intro() {
+      S.done = false
+      world.reset(); world.setTarget(-1)
+      $('card').onkeydown = null
+      $('card').innerHTML = `
+        <h2>ทางเดินแห่งใจ</h2>
+        <p class="sc-lead">เกมประเมินตัวเองจากแบบคัดกรองมาตรฐานของกรมสุขภาพจิต (2Q · 9Q · 8Q) <b>เดินไปหาโคมไฟทีละดวง</b> แต่ละดวงมี 1 คำถาม ตอบแล้วโคมจะสว่างและหมอกจะจางลง พิมพ์ <b>ความในใจ</b> ประกอบได้ทุกข้อ แล้ว AI จะช่วยอ่านสิ่งที่แฝงอยู่ตอนจบ</p>
+        <div class="sc-steps">
+          <div class="sc-step"><b>1. ประตูทางเข้า</b>2Q · โคม 2 ดวง</div>
+          <div class="sc-step"><b>2. สะพานกลางหมอก</b>9Q · โคม 9 ดวง (ประตูเปิดเมื่อจำเป็น)</div>
+          <div class="sc-step"><b>3. ประภาคาร</b>8Q · โคม 8 ดวง (ประตูเปิดเมื่อจำเป็น)</div>
+        </div>
+        <p class="sc-lead" style="margin-bottom:6px"><b>วิธีเล่น:</b> ${matchMedia('(pointer: coarse)').matches ? 'แตะค้างแล้วลากบนจอเพื่อเดิน เข้าใกล้โคมแล้วแตะปุ่ม "ตอบ"' : 'W A S D หรือปุ่มลูกศรเพื่อเดิน เข้าใกล้โคมแล้วกด E'}</p>
+        <label class="sc-check"><input type="checkbox" id="ai-ok" checked> ให้ AI วิเคราะห์ความในใจที่พิมพ์ (ข้อความจะถูกส่งไปประมวลผลที่บริการ AI ภายนอก โดยไม่ส่งชื่อหรืออีเมลของเธอ)</label>
+        <label class="sc-check"><input type="checkbox" id="go-9q"> อยากสำรวจลึกขึ้น: ไปต่อ 9Q แม้ผล 2Q จะปกติ</label>
+        <p class="sc-disc">ผลนี้เป็นการคัดกรองเบื้องต้นเพื่อรู้จักตัวเอง ไม่ใช่การวินิจฉัยโรค หากกังวลควรปรึกษาแพทย์หรือนักจิตวิทยา</p>
+        <div class="sc-nav"><a class="btn btn-secondary" href="./assessment.html">กลับ</a><button class="btn btn-primary btn-hope" id="btn-go">เริ่มออกเดิน</button></div>`
+      openModal()
+      $('btn-go').onclick = () => {
+        S.useAI = $('ai-ok').checked; S.force9 = $('go-9q').checked
+        S.plan = ['2Q']; S.ti = 0; S.qi = 0; S.ans = {}; S.notes = {}; S.sub = null; S.subScore = null; S.aiResult = null; S.results = []
+        sos(false)
+        world.setTarget(OFFSET['2Q'])
+        updateHUD(); closeModal()
+        toast(`<b>ฟ้า:</b> ${esc(TESTS['2Q'].guide)}`)
+      }
+      updateHUD()
+    }
+
+    // ── คำถาม (เปิดเมื่อถึงโคม) ──
+    function openQuestion() { if (!S.done && $('modal').hidden) { renderQ(); openModal() } }
+    function renderQ() {
+      const tk = curTest(), T = TESTS[tk]
+      S.ans[tk] ||= []; S.notes[tk] ||= []
+      const onSub = S.sub === 'ask'
+      const item = onSub ? Q8_SUB.text : T.items[S.qi]
+      const opts = onSub ? Q8_SUB.opts : T.opts(S.qi)
+      const cur = onSub ? S.subScore : S.ans[tk][S.qi]
+      $('card').innerHTML = `
+        <div class="sc-q-meta"><span>${esc(T.stop)} · ${esc(T.name)}</span><span>โคม ${onSub ? '3.1' : S.qi + 1} / ${T.items.length}</span></div>
+        <div class="sc-frame">${esc(tk === '8Q' && S.qi === 7 ? '' : T.frame)}</div>
+        <div class="sc-q" id="q-text" tabindex="-1">${esc(item)}</div>
+        <div class="sc-opts ${opts.length === 2 ? 'two' : ''}" role="radiogroup">
+          ${opts.map((o, i) => `<button class="sc-opt${cur === o.s ? ' sel' : ''}" role="radio" aria-checked="${cur === o.s}" data-s="${o.s}"><span class="k">${i + 1}</span>${esc(o.t)}</button>`).join('')}
+        </div>
+        ${onSub ? '' : `<div class="sc-note"><label for="note">ความในใจ (ไม่บังคับ) — เล่าเพิ่มได้ว่ารู้สึกยังไงกับข้อนี้</label>
+          <textarea id="note" maxlength="500" placeholder="เช่น ช่วงนี้รู้สึก... เพราะ...">${esc(S.notes[tk][S.qi] || '')}</textarea></div>`}
+        <div class="sc-nav"><button class="btn btn-secondary" id="btn-close">เดินเล่นก่อน</button><button class="btn btn-primary btn-hope" id="btn-next" ${cur == null ? 'disabled' : ''}>จุดโคมดวงนี้</button></div>`
+      const pick = b => {
+        $('card').querySelectorAll('.sc-opt').forEach(x => { x.classList.toggle('sel', x === b); x.setAttribute('aria-checked', x === b) })
+        const s = Number(b.dataset.s)
+        if (onSub) S.subScore = s; else S.ans[tk][S.qi] = s
+        $('btn-next').disabled = false
+        // สัญญาณเสี่ยงสูงใน 8Q หรือ 9Q ข้อ 9 → แสดงสายด่วนทันที
+        if ((tk === '8Q' && s > 0 && [0, 2, 3, 4, 6].includes(S.qi)) || (tk === '9Q' && S.qi === 8 && s > 0) || (onSub && s > 0)) sos(true)
+      }
+      $('card').querySelectorAll('.sc-opt').forEach(b => b.onclick = () => pick(b))
+      $('card').onkeydown = e => {
+        if (e.target.closest('textarea')) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !$('btn-next').disabled) next(); return }
+        const m = /^(?:Digit|Numpad)([1-4])$/.exec(e.code); if (m) { const b = $('card').querySelectorAll('.sc-opt')[m[1] - 1]; if (b) pick(b) }
+        if (e.key === 'Escape') closeModal()
+      }
+      $('note')?.addEventListener('input', e => { S.notes[tk][S.qi] = e.target.value; if (isRiskText(e.target.value)) sos(true) })
+      $('btn-next').onclick = next
+      $('btn-close').onclick = closeModal
+      $('q-text').focus({ preventScroll: true })
+    }
+
+    function next() {
+      const tk = curTest(), T = TESTS[tk]
+      if (S.sub === 'ask') { S.sub = 'done' }
+      else if (tk === '8Q' && S.qi === 2 && S.ans[tk][2] > 0 && S.sub !== 'done') { S.sub = 'ask'; return renderQ() }
+      world.light(OFFSET[tk] + S.qi)
+      if (S.qi < T.items.length - 1) {
+        S.qi++; world.setTarget(OFFSET[tk] + S.qi); updateHUD(); closeModal()
+        return
+      }
+      // จบแบบทดสอบนี้ → ตัดสินเส้นทางต่อตามแนวทางกรมสุขภาพจิต
+      const score = scoreOf(tk)
+      if (tk === '2Q' && (score > 0 || S.force9)) S.plan.push('9Q')
+      if (tk === '9Q' && (score >= 7 || S.ans['9Q'][8] > 0)) S.plan.push('8Q')
+      if (S.ti < S.plan.length - 1) {
+        S.ti++; S.qi = 0
+        const nt = curTest()
+        world.openGate(GATE_OF[nt]); world.setTarget(OFFSET[nt]); updateHUD(); closeModal()
+        toast(`<b>ประตูสู่${esc(TESTS[nt].stop)}เปิดแล้ว</b><br>${esc(TESTS[nt].guide)}`, 7000)
+        return
+      }
+      finish()
+    }
+    function scoreOf(tk) {
+      const a = S.ans[tk] || [], T = TESTS[tk]
+      let s = a.reduce((n, v, i) => n + (T.weights ? (v ? T.weights[i] : 0) : (v || 0)), 0)
+      if (tk === '8Q' && a[2] > 0) s += S.subScore || 0
+      return s
+    }
+
+    // ── ผลลัพธ์ ──
+    async function finish() {
+      S.done = true; world.setTarget(-1); world.dawn(true); updateHUD()
+      $('modal').hidden = true; world.setPaused(false)
+      toast('<b>ฟ้าสางแล้ว</b> โคมทุกดวงบนเส้นทางของเธอสว่างแล้ว กำลังสรุปผล...', 2200)
+      await new Promise(r => setTimeout(r, 2000))
+      $('card').onkeydown = null
+      openModal()
+      S.results = S.plan.map(tk => ({ test: tk, score: scoreOf(tk), ...TESTS[tk].level(scoreOf(tk)) }))
+      const r8 = S.results.find(r => r.test === '8Q'), r9 = S.results.find(r => r.test === '9Q')
+      const textRisk = Object.values(S.notes).flat().some(t => isRiskText(t))
+      sos((r8 && r8.score > 0) || (r9 && r9.score >= 19) || textRisk)
+      const notes = []
+      for (const tk of S.plan) (S.notes[tk] || []).forEach((t, i) => { if (t && t.trim()) notes.push({ test: tk, no: i + 1, item: TESTS[tk].items[i], choice: TESTS[tk].opts(i).find(o => o.s === S.ans[tk][i])?.t || '-', text: t.trim().slice(0, 500) }) })
+
+      $('card').innerHTML = `
+        <h2>ปลายทางของการเดินวันนี้</h2>
+        <p class="sc-lead">ขอบคุณที่ใช้เวลาฟังเสียงข้างในตัวเองนะ นี่คือผลตามเกณฑ์มาตรฐานของกรมสุขภาพจิต</p>
+        <div class="sc-res">${S.results.map(r => `<div class="sc-res-card" style="--c:${r.c}"><small>${esc(TESTS[r.test].name)}</small><div class="sc-score">${r.score}</div><div class="sc-lv">${esc(r.lv)}</div><p>${esc(r.adv)}</p></div>`).join('')}</div>
+        ${S.plan.length === 1 && S.results[0].score === 0 ? '<p class="sc-lead">ผล 2Q ปกติ จึงจบการเดินที่ประตูทางเข้า หากอยากสำรวจลึกขึ้น เริ่มใหม่แล้วติ๊ก "ทำ 9Q ต่อ" ได้</p>' : ''}
+        <div class="sc-ai" id="ai-box"></div>
+        <p class="sc-disc">ผลการคัดกรองไม่ใช่การวินิจฉัยโรค หากผลอยู่ในระดับปานกลางขึ้นไป หรือรู้สึกไม่ไหว ควรปรึกษาแพทย์ จิตแพทย์ หรือนักจิตวิทยา</p>
+        <div class="sc-nav"><a class="btn btn-secondary" href="./assessment.html">ดูประวัติการประเมิน</a><button class="btn btn-secondary" id="btn-view">เดินชมฟ้าสาง</button><button class="btn btn-primary btn-hope" id="btn-again">เดินอีกครั้ง</button></div>`
+      $('btn-again').onclick = intro
+      $('btn-view').onclick = () => { closeModal(); $('hint').hidden = true; toast('เดินชมวิวได้ตามสบาย เมื่อพร้อมกดปุ่ม "ดูผลอีกครั้ง" ด้านล่าง', 4000); $('btn-result').hidden = false }
+
+      await renderAI(notes)
+      // บันทึกผลแต่ละแบบประเมิน (แสดงในประวัติของหน้าแบบประเมิน)
+      if (user) for (const r of S.results) {
+        const tk = r.test
+        await saveSelfAssessment(user.id, tk, r.score, r.lv, {
+          source: 'selfcheck-game', answers: S.ans[tk], sub31: tk === '8Q' ? (S.subScore ?? null) : undefined,
+          notes: (S.notes[tk] || []).map(t => (t || '').slice(0, 500)), ai: tk === S.plan[S.plan.length - 1] ? S.aiResult || null : undefined,
+        })
+      }
+    }
+
+    async function renderAI(notes) {
+      const box = $('ai-box')
+      if (!S.useAI) { box.innerHTML = '<h3>บทวิเคราะห์จาก AI</h3><p>เธอเลือกไม่ใช้ AI วิเคราะห์ในรอบนี้</p>'; return }
+      if (!notes.length) { box.innerHTML = '<h3>บทวิเคราะห์จาก AI</h3><p>รอบนี้เธอไม่ได้พิมพ์ความในใจ ลองเดินอีกครั้งแล้วเล่าความรู้สึกประกอบ AI จะช่วยอ่านสิ่งที่แฝงอยู่ให้ได้ลึกขึ้น</p>'; return }
+      box.innerHTML = '<h3><span class="sc-dots"><i></i><i></i><i></i></span> AI กำลังอ่านความในใจของเธอ...</h3>'
+      let a
+      try { a = await analyzeSelfCheck({ results: S.results.map(r => ({ test: r.test, score: r.score, level: r.lv })), notes }) }
+      catch (e) {
+        box.innerHTML = `<h3>บทวิเคราะห์จาก AI</h3><p>ตอนนี้ AI วิเคราะห์ไม่ได้ (${esc(e.message)})</p><button class="btn btn-secondary" id="ai-retry">ลองใหม่</button>`
+        $('ai-retry').onclick = () => renderAI(notes); return
+      }
+      S.aiResult = a
+      if (a.risk) sos(true)
+      const li = arr => (Array.isArray(arr) ? arr : []).map(x => `<li>${esc(typeof x === 'string' ? x : `${x.name} — ${x.insight}`)}</li>`).join('')
+      const tri = a.triad || {}
+      box.innerHTML = `<h3><span class="icon" data-icon="sparkles"></span> บทวิเคราะห์ความในใจจาก AI</h3>
+        <p>${esc(a.summary)}</p>
+        ${a.hidden ? `<h4>สิ่งที่แฝงอยู่ใต้ถ้อยคำ</h4><p>${esc(a.hidden)}</p>` : ''}
+        ${Object.keys(tri).length ? `<h4>มุมมอง 3 ด้าน (Cognitive Triad)</h4><div class="sc-triad">${Object.entries(tri).map(([k, v]) => `<div><b>ต่อ${esc(k)}</b>${esc(v)}</div>`).join('')}</div>` : ''}
+        ${a.themes?.length ? `<h4>ประเด็นที่พบ</h4><ul>${li(a.themes)}</ul>` : ''}
+        ${a.strengths?.length ? `<h4>แหล่งพลังใจของเธอ</h4><ul>${li(a.strengths)}</ul>` : ''}
+        ${a.next_steps?.length ? `<h4>ก้าวเล็กๆ ที่ลองทำได้สัปดาห์นี้</h4><ul>${li(a.next_steps)}</ul>` : ''}
+        ${a.note_on_score ? `<h4>ความสอดคล้องกับคะแนน</h4><p>${esc(a.note_on_score)}</p>` : ''}
+        <span class="sc-disc">บทวิเคราะห์นี้สร้างโดย AI เพื่อช่วยสะท้อนความคิด ไม่ใช่ความเห็นทางการแพทย์ และไม่เปลี่ยนผลคะแนนมาตรฐานด้านบน</span>`
+      window.hydrateIcons?.()
+    }
+
+    ;(async () => {
+      try { await setupProtectedRoute(); user = await getCurrentUser() } catch (e) { console.warn(e) }
+      intro()
+    })()
+  </script>
+</body>
+
+</html>

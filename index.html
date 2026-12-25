@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Depression Simulation | สื่อการเรียนรู้โรคซึมเศร้า</title>
   <link rel="stylesheet" href="style.css">
+  <script src="lib/icons.js"></script>
 
   <!-- Supabase -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -34,7 +35,7 @@
       left: -10%;
       width: 60vw;
       height: 60vw;
-      background: radial-gradient(circle, rgba(167, 139, 250, 0.15) 0%, transparent 60%);
+      background: radial-gradient(circle, rgba(141, 184, 214, 0.15) 0%, transparent 60%);
       border-radius: 50%;
       pointer-events: none;
       z-index: 0;
@@ -47,7 +48,7 @@
       right: -10%;
       width: 70vw;
       height: 70vw;
-      background: radial-gradient(circle, rgba(91, 107, 248, 0.15) 0%, transparent 60%);
+      background: radial-gradient(circle, rgba(107, 154, 196, 0.15) 0%, transparent 60%);
       border-radius: 50%;
       pointer-events: none;
       z-index: 0;
@@ -73,8 +74,8 @@
       font-weight: 700;
       font-size: var(--text-sm);
       margin-bottom: 24px;
-      box-shadow: 0 4px 12px rgba(91, 107, 248, 0.15);
-      border: 1px solid rgba(91, 107, 248, 0.2);
+      box-shadow: 0 4px 12px rgba(107, 154, 196, 0.15);
+      border: 1px solid rgba(107, 154, 196, 0.2);
     }
 
     .hero-title {
@@ -244,7 +245,7 @@
   <nav class="landing-nav"
     style="background: var(--bg-glass); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid var(--border-glass);">
     <div class="landing-nav-logo">
-      <div class="landing-nav-logo-icon" style="background: none;"><img src="assets/LOGO(กอด)2.png" width="48px" alt=""
+      <div class="landing-nav-logo-icon" style="background: none;"><img src="assets/logo.webp" width="48px" alt=""
           style="border-radius: var(--radius-sm);"></div>
       <span
         style="font-family: var(--font-heading); font-weight: 800; font-size: 20px; letter-spacing: -0.5px;">Depression
@@ -261,14 +262,14 @@
   <header class="hero">
     <div class="hero-inner">
       <div class="animate-in" style="animation-delay: 0.1s;">
-        <div class="hero-badge" data-i18n="landing.new_platform">✨ แพลตฟอร์มการเรียนรู้ใหม่ล่าสุด</div>
+        <div class="hero-badge" data-i18n="landing.new_platform"><span class="icon" data-icon="sparkles"></span> แพลตฟอร์มการเรียนรู้ใหม่ล่าสุด</div>
         <h1 class="hero-title">
           <span data-i18n="landing.hero_title_1">เข้าใจโรคซึมเศร้า</span><br>
           <span data-i18n="landing.hero_title_2">ผ่าน</span><span class="accent"
             data-i18n="landing.hero_title_accent">ประสบการณ์จำลอง</span>
         </h1>
         <p class="hero-tagline" data-i18n="landing.hero_tagline">เรียนรู้ เข้าใจ
-          และค้นหาวิธีรับมือโรคซึมเศร้าอย่างถูกต้อง ผ่านบทเรียนแบบอินเทอร์แอคทีฟ สถานการณ์จำลอง และแบบประเมินทางจิตวิทยา
+          และค้นหาวิธีรับมือโรคซึมเศร้าอย่างถูกต้อง ผ่านบทเรียนแบบอินเทอร์แอคทีฟ(Interactive) สถานการณ์จำลอง และแบบประเมินทางจิตวิทยา
           ใช้งานได้ฟรีสำหรับทุกคน</p>
         <div class="hero-cta">
           <a href="pages/signup.html" class="btn btn-primary btn-lg" style="box-shadow: 0 8px 24px var(--accent-glow);"
@@ -277,16 +278,16 @@
         </div>
       </div>
       <div class="hero-visual animate-in" style="animation-delay: 0.3s;">
-        <img src="assets/home.jpg" alt="นักเรียนเรียนรู้ด้วยแท็บเล็ต" style="background: white; padding: 40px;">
+        <img src="assets/home.webp" alt="นักเรียนเรียนรู้ด้วยแท็บเล็ต" style="background: white; padding: 40px;">
         <div class="float-card c1">
-          <div style="font-size: 24px;">🎯</div>
+          <div style="font-size: 24px;"><span class="icon" data-icon="target"></span></div>
           <div>
             <div style="font-weight: 700; font-size: 14px;">จำลองสถานการณ์สมจริง</div>
             <div style="color: var(--text-muted); font-size: 12px;">เรียนรู้จากประสบการณ์จริง</div>
           </div>
         </div>
         <div class="float-card c2">
-          <div style="font-size: 24px;">📈</div>
+          <div style="font-size: 24px;"><span class="icon" data-icon="trending-up"></span></div>
           <div>
             <div style="font-weight: 700; font-size: 14px;">ติดตามความคืบหน้า</div>
             <div style="color: var(--text-muted); font-size: 12px;">เห็นพัฒนาการอย่างชัดเจน</div>
@@ -310,7 +311,7 @@
 
     <div class="feature-grid">
       <div class="feature-card">
-        <div class="feature-icon">📚</div>
+        <div class="feature-icon"><span class="icon" data-icon="book-open"></span></div>
         <h3 class="feature-title"
           style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
           data-i18n="landing.feat1_title">บทเรียนทีละขั้นตอน</h3>
@@ -319,7 +320,7 @@
         </p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">🎮</div>
+        <div class="feature-icon"><span class="icon" data-icon="gamepad"></span></div>
         <h3 class="feature-title"
           style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
           data-i18n="landing.feat2_title">เกมจำลองสถานการณ์</h3>
@@ -327,7 +328,7 @@
           สวมบทบาทเป็นผู้ป่วยและคนรอบข้าง เพื่อสร้างความเห็นอกเห็นใจ (Empathy) และรู้วิธีรับมือที่ถูกต้อง</p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">🤖</div>
+        <div class="feature-icon"><span class="icon" data-icon="bot"></span></div>
         <h3 class="feature-title"
           style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
           data-i18n="landing.feat3_title">MindBot ผู้ช่วย AI</h3>
@@ -335,7 +336,7 @@
           AI ประจำแพลตฟอร์มที่พร้อมตอบคำถาม ให้คำปรึกษาเบื้องต้น และรับฟังคุณตลอด 24 ชั่วโมง</p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">📝</div>
+        <div class="feature-icon"><span class="icon" data-icon="file-text"></span></div>
         <h3 class="feature-title"
           style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
           data-i18n="landing.feat4_title">แบบประเมินมาตรฐาน</h3>
@@ -343,7 +344,7 @@
           คัดกรองเบื้องต้นด้วยแบบประเมิน 2Q, 9Q และ 8Q ที่ได้รับการยอมรับในทางการแพทย์</p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">📈</div>
+        <div class="feature-icon"><span class="icon" data-icon="trending-up"></span></div>
         <h3 class="feature-title"
           style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
           data-i18n="landing.feat5_title">ระบบติดตามความคืบหน้า</h3>
@@ -351,7 +352,7 @@
           เปรียบเทียบคะแนน Pre-test และ Post-test เพื่อวัดความเข้าใจที่เพิ่มขึ้น และบันทึกประวัติการทำแบบประเมิน</p>
       </div>
       <div class="feature-card">
-        <div class="feature-icon">🔒</div>
+        <div class="feature-icon"><span class="icon" data-icon="lock"></span></div>
         <h3 class="feature-title"
           style="font-family: var(--font-heading); font-size: var(--text-xl); font-weight: 700; margin-bottom: 12px;"
           data-i18n="landing.feat6_title">ปลอดภัยและเป็นส่วนตัว</h3>

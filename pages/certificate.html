@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เกียรติบัตร | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+  <script src="../lib/icons.js"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/content.js"></script>
+  <style>@media print{.glass-navbar,.bottom-nav,.app-header,chatbot-widget,.no-print{display:none!important}.app-content{padding:0!important}body{background:#fff!important}.cert{box-shadow:none!important}}</style>
+</head>
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="เกียรติบัตร"></app-header>
+    <main class="app-main">
+      <div class="page-narrow" style="max-width:900px">
+        <div id="locked" class="callout" hidden></div>
+        <div id="cert-wrap" hidden>
+          <div class="cert" id="cert">
+            <div class="cert-in">
+              <div class="cert-kicker">เกียรติบัตรจำลอง · สื่อการเรียนรู้</div>
+              <h1>ประกาศนียบัตรการเรียนรู้</h1>
+              <p class="cert-mid">มอบให้แก่</p>
+              <div class="cert-name" id="cert-name"></div>
+              <p class="cert-body">ได้เรียนจบครบทุกบทเรียนในสื่อการเรียนรู้เรื่องโรคซึมเศร้า<br>"Depression Simulation" เพื่อสร้างความเข้าใจและเห็นอกเห็นใจผู้อื่น</p>
+              <div class="cert-foot"><div><b id="cert-date"></b><small>วันที่ได้รับ</small></div><div><b id="cert-id"></b><small>รหัสเกียรติบัตร</small></div></div>
+              <div class="cert-note">เอกสารนี้ไม่ใช่วุฒิการศึกษาหรือใบรับรองทางการแพทย์</div>
+            </div>
+          </div>
+          <div class="no-print" style="text-align:center;margin-top:16px"><button class="btn btn-primary" id="print"><span class="icon" data-icon="download"></span> พิมพ์ / บันทึกเป็น PDF</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light')</script>
+  <script type="module">
+    import { setupProtectedRoute } from '../lib/guard.js'
+    import { getUserProgress } from '../lib/data.js'
+    const $ = s => document.querySelector(s)
+    ;(async () => {
+      const user = await setupProtectedRoute(); if (!user) return
+      const chapters = window.content.getAllChapters()
+      const progress = await getUserProgress(user.id)
+      const total = chapters.reduce((n, c) => n + c.stages.length, 0)
+      const done = chapters.reduce((n, c) => n + c.stages.filter(s => progress.some(p => p.chapter_id === c.id && p.stage_id === s.id && p.completed)).length, 0)
+      if (done < total) {
+        $('#locked').hidden = false
+        $('#locked').textContent = `เกียรติบัตรจะปลดล็อกเมื่อผ่านครบทุกด่าน (ตอนนี้ ${done}/${total} ด่าน) สู้ๆ นะ ค่อยๆ ไปทีละก้าว`
+        return
+      }
+      const prof = await window.profile.getProfile(user.id)
+      const last = progress.filter(p => p.completed && p.completed_at).map(p => new Date(p.completed_at)).sort((a, b) => b - a)[0] || new Date()
+      $('#cert-name').textContent = prof.display_name || prof.username || 'ผู้เรียน'
+      $('#cert-date').textContent = last.toLocaleDateString('th-TH', { year: 'numeric', month: 'long', day: 'numeric' })
+      $('#cert-id').textContent = 'DS-' + user.id.slice(0, 8).toUpperCase()
+      $('#cert-wrap').hidden = false
+      $('#print').addEventListener('click', () => window.print())
+    })()
+  </script>
+</body>
+</html>

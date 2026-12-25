@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="th" class="is-mobile">
+
+<head>
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>แผนที่ด่าน | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+    <meta name="theme-color" content="#F2F6F9">
+  <link rel="stylesheet" href="./mobile.css">
+  <script src="./mobile.js" defer></script>
+<script src="../lib/icons.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../lib/devconsole.js"></script>
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
+    }
+
+    /* ── Page header bar ── */
+    .map-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .map-title-group h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin: 0 0 2px;
+    }
+
+    .map-title-group p {
+      font-size: var(--text-base);
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* Chapter tabs */
+    .chapter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .ch-tab {
+      padding: 8px 16px;
+      border-radius: 50px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      white-space: nowrap;
+    }
+
+    .ch-tab:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .ch-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+
+    .ch-tab.tab-locked {
+      cursor: not-allowed;
+      opacity: .5;
+    }
+
+    .ch-tab.tab-locked:hover {
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    /* Progress bar */
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+    }
+
+    .progress-row .pr-label {
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .pr-track {
+      flex: 1;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+
+    .pr-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #10b981);
+      border-radius: 99px;
+      width: 0%;
+      transition: width .9s cubic-bezier(.4, 0, .2, 1);
+    }
+
+    .pr-pct {
+      font-size: .95rem;
+      font-weight: 800;
+      color: var(--accent);
+      white-space: nowrap;
+      min-width: 42px;
+      text-align: right;
+    }
+
+    /* Legend */
+    .legend-row {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+
+    .leg-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .9rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .leg-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Snake grid ── */
+    .stage-map {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    /* Each row = one snake row */
+    .snake-row {
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding: 8px 0;
+    }
+
+    /* Reverse direction for odd rows */
+    .snake-row.reverse {
+      flex-direction: row-reverse;
+    }
+
+    /* Connector line between rows */
+    .row-connector {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 48px;
+      height: 48px;
+      position: relative;
+    }
+
+    .row-connector.from-right {
+      justify-content: flex-start;
+      padding-right: 0;
+      padding-left: 48px;
+    }
+
+    .row-connector .conn-line {
+      width: 3px;
+      height: 100%;
+      background: repeating-linear-gradient(to bottom,
+          rgba(107, 154, 196, .4) 0px,
+          rgba(107, 154, 196, .4) 6px,
+          transparent 6px,
+          transparent 12px);
+      border-radius: 2px;
+    }
+
+    /* Each stage node */
+    .stage-node-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      position: relative;
+      flex: 1;
+    }
+
+    /* The horizontal dotted line between nodes */
+    .h-dash {
+      flex: 1;
+      height: 3px;
+      background: repeating-linear-gradient(to right,
+          rgba(107, 154, 196, .35) 0px,
+          rgba(107, 154, 196, .35) 6px,
+          transparent 6px,
+          transparent 12px);
+      align-self: center;
+    }
+
+    /* Node card */
+    .stage-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      padding: 6px 4px 0;
+      position: relative;
+    }
+
+    .stage-node.locked {
+      cursor: not-allowed;
+    }
+
+    /* Circle */
+    .sn-circle {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      border: 3px solid transparent;
+      transition: transform .22s cubic-bezier(.34, 1.56, .64, 1), box-shadow .22s;
+      position: relative;
+    }
+
+    .stage-node:not(.locked):hover .sn-circle {
+      transform: scale(1.15);
+    }
+
+    .sn-circle.state-done {
+      background: linear-gradient(135deg, #047857, #10b981);
+      border-color: #34d399;
+      box-shadow: 0 0 16px rgba(16, 185, 129, .35);
+    }
+
+    .sn-circle.state-active {
+      background: linear-gradient(135deg, #3d6a93, #6b9ac4);
+      border-color: #7fa8c9;
+      box-shadow: 0 0 0 4px rgba(107, 154, 196, .18), 0 0 22px rgba(107, 154, 196, .55);
+      animation: pulseNode 2.4s ease-in-out infinite;
+    }
+
+    .sn-circle.state-locked {
+      background: var(--surface-2);
+      border-color: var(--border);
+      opacity: .6;
+    }
+
+    .sn-circle.state-start {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border-color: #475569;
+    }
+
+    .sn-circle.state-goal {
+      background: linear-gradient(135deg, #78350f, #d97706);
+      border-color: #fbbf24;
+      box-shadow: 0 0 18px rgba(251, 191, 36, .3);
+    }
+
+    @keyframes pulseNode {
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 4px rgba(107, 154, 196, .15), 0 0 20px rgba(107, 154, 196, .5);
+      }
+
+      50% {
+        box-shadow: 0 0 0 9px rgba(107, 154, 196, .06), 0 0 32px rgba(107, 154, 196, .8);
+      }
+    }
+
+    /* Spinning ring */
+    .sn-ring {
+      position: absolute;
+      inset: -8px;
+      border-radius: 50%;
+      border: 2px dashed rgba(129, 140, 248, .5);
+      animation: spinRing 12s linear infinite;
+      pointer-events: none;
+    }
+
+    @keyframes spinRing {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    /* Check badge */
+    .sn-check {
+      position: absolute;
+      bottom: -2px;
+      right: -2px;
+      width: 20px;
+      height: 20px;
+      background: #10b981;
+      border: 2px solid white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: white;
+    }
+
+    /* Label */
+    .sn-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-align: center;
+      max-width: 96px;
+      line-height: 1.35;
+    }
+
+    .stage-node:not(.locked):hover .sn-label {
+      color: var(--accent);
+    }
+
+    /* Hover tooltip */
+    .sn-tooltip {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      width: 180px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: .88rem;
+      color: var(--text-primary);
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .18s, transform .18s;
+      z-index: 50;
+    }
+
+    .sn-tooltip::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: var(--border);
+    }
+
+    .stage-node:hover .sn-tooltip {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .sn-tooltip-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .sn-tooltip-desc {
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* ── Modal ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .55);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 200;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .22s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal-card {
+      width: min(440px, 94vw);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      padding: 32px;
+      box-shadow: var(--shadow-xl);
+      transform: scale(.93) translateY(8px);
+      transition: transform .26s cubic-bezier(.34, 1.56, .64, 1);
+    }
+
+    .modal-overlay.open .modal-card {
+      transform: scale(1) translateY(0);
+    }
+
+    .modal-icon-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .modal-icon-bg {
+      width: 58px;
+      height: 58px;
+      border-radius: var(--radius-md);
+      background: var(--accent-light);
+      border: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      flex-shrink: 0;
+    }
+
+    .modal-titles .modal-ch-name {
+      font-size: .82rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      margin-bottom: 3px;
+    }
+
+    .modal-titles .modal-stage-name {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .modal-desc-text {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 22px;
+    }
+
+    .modal-status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .modal-status-badge {
+      padding: 5px 12px;
+      border-radius: 50px;
+      font-size: .82rem;
+      font-weight: 700;
+    }
+
+    .badge-done {
+      background: #d1fae5;
+      color: #059669;
+    }
+
+    .badge-active {
+      background: #e6f0f5;
+      color: #335a7e;
+    }
+
+    .badge-locked {
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-modal {
+      flex: 1;
+      padding: 11px 18px;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all .2s;
+      border: none;
+    }
+
+    .btn-modal-ghost {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-modal-ghost:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-modal-primary {
+      background: linear-gradient(135deg, var(--accent), #4a7ba6);
+      color: white;
+      box-shadow: 0 4px 14px var(--accent-glow);
+    }
+
+    .btn-modal-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 18px var(--accent-glow);
+    }
+  </style>
+</head>
+
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="แผนที่ด่านการเรียนรู้"></app-header>
+    <main class="app-main">
+
+      <!-- Header bar -->
+      <div class="map-header-bar">
+        <div class="map-title-group">
+          <h1><span class="icon" data-icon="map"></span> แผนที่บทเรียน</h1>
+          <p>เลือกด่านที่ต้องการเรียนรู้ กดที่โหนดเพื่อดูรายละเอียดและเริ่มเล่น</p>
+        </div>
+        <div class="chapter-tabs" id="chapter-tabs">
+          <button class="ch-tab active" data-ch="1"><span class="icon" data-icon="dna"></span> บทที่ 1</button>
+          <button class="ch-tab" data-ch="2"><span class="icon" data-icon="handshake"></span> บทที่ 2</button>
+          <button class="ch-tab" data-ch="3"><span class="icon" data-icon="stethoscope"></span> บทที่ 3</button>
+          <button class="ch-tab" data-ch="4"><span class="icon" data-icon="sprout"></span> บทที่ 4</button>
+        </div>
+      </div>
+
+      <!-- Progress -->
+      <div class="progress-row">
+        <div class="pr-label" id="ch-name-label">สาเหตุของโรคซึมเศร้า</div>
+        <div class="pr-track">
+          <div class="pr-fill" id="pr-fill"></div>
+        </div>
+        <div class="pr-pct" id="pr-pct">0%</div>
+      </div>
+
+      <!-- Legend -->
+      <div class="legend-row">
+        <div class="leg-item">
+          <div class="leg-dot" style="background:#10b981;"></div>ผ่านแล้ว
+        </div>
+        <div class="leg-item">
+          <div class="leg-dot" style="background:#6b9ac4;box-shadow:0 0 5px #6b9ac4;"></div>ด่านปัจจุบัน
+        </div>
+        <div class="leg-item">
+          <div class="leg-dot" style="background:var(--border-strong);"></div>ล็อก
+        </div>
+      </div>
+
+      <!-- Map -->
+      <div class="stage-map animate-in" id="stage-map"></div>
+
+      <!-- Modal -->
+      <div class="modal-overlay" id="modal-overlay">
+        <div class="modal-card">
+          <div class="modal-icon-row">
+            <div class="modal-icon-bg" id="m-icon"><span class="icon" data-icon="target"></span></div>
+            <div class="modal-titles">
+              <div class="modal-ch-name" id="m-ch-name"></div>
+              <div class="modal-stage-name" id="m-stage-name"></div>
+            </div>
+          </div>
+          <div class="modal-desc-text" id="m-desc"></div>
+          <div class="modal-status-row">
+            <span class="modal-status-badge" id="m-badge"></span>
+          </div>
+          <div class="modal-actions">
+            <button class="btn-modal btn-modal-ghost" id="btn-m-close">ปิด</button>
+            <button class="btn-modal btn-modal-primary" id="btn-m-play">เริ่มเล่น</button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+  <chatbot-widget></chatbot-widget>
+
+  <script type="module">
+    import { getUserProgress, checkChapterAccess } from '../lib/data.js';
+    import { setupProtectedRoute } from '../lib/guard.js';
+
+    // ── Data written directly in this file ────────────────────────
+    const CHAPTERS = {
+      1: {
+        name: 'สาเหตุของโรคซึมเศร้า',
+        stages: [
+          { id: 1, icon: 'flag', title: 'START: บทนำ', desc: 'ด่านเริ่มต้น เรียนรู้ภาพรวมของโรคซึมเศร้า', code: '', type: 'start' },
+          { id: 2, stageId: 1, icon: 'dna', title: 'ปัจจัยทางพันธุกรรม', desc: 'หากญาติสายตรงป่วย ความเสี่ยงเพิ่มขึ้น 2-3 เท่า', code: 'GEN001' },
+          { id: 3, stageId: 2, icon: 'brain', title: 'การทำงานของสมอง', desc: 'Prefrontal Cortex ทำงานลดลงในภาวะซึมเศร้า', code: 'BRN002' },
+          { id: 4, stageId: 3, icon: 'zap', title: 'สารสื่อประสาท', desc: 'ความผิดปกติของ Serotonin และ Norepinephrine', code: 'SER003' },
+          { id: 5, stageId: 4, icon: 'microscope', title: 'ระบบฮอร์โมน', desc: 'HPA axis และ Cortisol ที่สูงเกินไปส่งผลต่ออารมณ์', code: 'HPA004' },
+          { id: 6, stageId: 5, icon: 'moon', title: 'การนอนหลับ', desc: 'วงจรการนอนหลับและการตื่นที่ผิดปกติ', code: 'SLP005' },
+          { id: 7, stageId: 6, icon: 'message-square', title: 'ปัจจัยจิตใจ', desc: 'รูปแบบความคิดเชิงลบและประสบการณ์วัยเด็ก', code: 'PSY006' },
+          { id: 8, stageId: 7, icon: 'refresh-cw', title: 'ปัจจัยทางความคิด', desc: 'Cognitive triad และความคิดเชิงลบอัตโนมัติ', code: 'COG007' },
+          { id: 9, stageId: 8, icon: 'activity', title: 'ปัจจัยทางพฤติกรรม', desc: 'การเก็บตัวและ Learned helplessness', code: 'BHV008' },
+          { id: 10, stageId: 9, icon: 'users', title: 'ปัจจัยสังคม', desc: 'การขาดการสนับสนุนทางสังคมและความโดดเดี่ยว', code: 'SOC009' },
+          { id: 11, icon: 'trophy', title: 'GOAL: จบบทที่ 1', desc: 'ยินดีด้วย! คุณเข้าใจสาเหตุของโรคซึมเศร้าครบถ้วนแล้ว', code: '', type: 'goal' }
+        ]
+      },
+      2: {
+        name: 'ทักษะทางสังคม',
+        stages: [
+          { id: 1, icon: 'flag', title: 'START: บทนำ', desc: 'เรียนรู้วิธีสังเกตและระบุอาการของโรคซึมเศร้า', code: '', type: 'start' },
+          { id: 2, stageId: 1, icon: 'message-circle', title: 'ความสามารถทางการแสดงออก', desc: 'การสื่อสารและการขอความช่วยเหลือ', code: 'EXP101' },
+          { id: 3, stageId: 2, icon: 'lightbulb', title: 'ทักษะด้านการรับรู้', desc: 'การรับรู้อารมณ์และความรู้สึก', code: 'PER102' },
+          { id: 4, stageId: 3, icon: 'puzzle', title: 'ความสามารถทางความคิด', desc: 'ทักษะการคิดและการแก้ปัญหา', code: 'CON103' },
+          { id: 5, icon: 'trophy', title: 'GOAL: จบบทที่ 2', desc: 'ยินดีด้วย! คุณเข้าใจอาการและการวินิจฉัยโรคซึมเศร้าแล้ว', code: '', type: 'goal' }
+        ]
+      },
+      3: {
+        name: 'อาการและการแสดงออก',
+        stages: [
+          { id: 1, icon: 'flag', title: 'START: บทนำ', desc: 'ภาพรวมของแนวทางการรักษาโรคซึมเศร้าในปัจจุบัน', code: '', type: 'start' },
+          { id: 2, stageId: 1, icon: 'heart-crack', title: 'อาการทางอารมณ์', desc: 'ทำความเข้าใจอารมณ์ดิ่ง เศร้า หงุดหงิดง่าย', code: 'MOD201' },
+          { id: 3, stageId: 2, icon: 'puzzle', title: 'อาการทางความคิด', desc: 'สมาธิสั้น การตัดสินใจช้าลง', code: 'THK202' },
+          { id: 4, stageId: 3, icon: 'clock', title: 'อาการทางการเคลื่อนไหว', desc: 'ร่างกายรู้สึกหนักอึ้ง เคลื่อนไหวช้าลง', code: 'MTR203' },
+          { id: 5, stageId: 4, icon: 'thermometer', title: 'อาการทางกาย', desc: 'อาการทางกายที่เชื่อมโยงกับสภาวะจิตใจ', code: 'SOM204' },
+          { id: 6, stageId: 5, icon: 'users', title: 'อาการทางสัมพันธภาพ', desc: 'ผลกระทบต่อคนรอบข้างและการสร้างพื้นที่ปลอดภัย', code: 'REL205' },
+          { id: 7, icon: 'trophy', title: 'GOAL: จบบทที่ 3', desc: 'ยินดีด้วย! คุณเข้าใจการรักษาและบำบัดโรคซึมเศร้าแล้ว', code: '', type: 'goal' }
+        ]
+      },
+      4: {
+        name: 'การดูแลตนเองและฟื้นฟู',
+        stages: [
+          { id: 1, icon: 'flag', title: 'START: บทนำ', desc: 'เรียนรู้การดูแลตนเองเพื่อสุขภาพจิตที่ดีในชีวิตประจำวัน', code: '', type: 'start' },
+          { id: 2, stageId: 1, icon: 'sprout', title: 'การรับมือภาวะสิ้นยินดี', desc: 'การฟื้นฟูความสุขในชีวิตประจำวัน', code: 'ANH301' },
+          { id: 3, stageId: 2, icon: 'heart-crack', title: 'การจัดการการปฏิเสธ', desc: 'เรียนรู้การรับมือกับการถูกปฏิเสธ', code: 'REJ302' },
+          { id: 4, stageId: 3, icon: 'dove', title: 'การปลดปล่อยเรื่องในอดีต', desc: 'จัดการกับเรื่องราวที่ยังไม่ได้รับการสะสาง', code: 'UNF303' },
+          { id: 5, stageId: 4, icon: 'waves', title: 'การกำกับอารมณ์', desc: 'เทคนิคการควบคุมและปรับสมดุลอารมณ์', code: 'EMO304' },
+          { id: 6, stageId: 5, icon: 'shield', title: 'กลยุทธ์การเผชิญปัญหา', desc: 'การสร้าง Coping strategies ที่ดี', code: 'COP305' },
+          { id: 7, stageId: 6, icon: 'handshake', title: 'การสร้างความเห็นอกเห็นใจ', desc: 'Empathy และการยอมรับตนเอง', code: 'EMP306' },
+          { id: 8, stageId: 7, icon: 'compass', title: 'การค้นหาความหมายชีวิต', desc: 'Sense of purpose และเป้าหมายชีวิต', code: 'SNS307' },
+          { id: 9, stageId: 8, icon: 'globe', title: 'เครือข่ายสนับสนุน', desc: 'Social support network', code: 'NET308' },
+          { id: 10, icon: 'trophy', title: 'GOAL: จบบทที่ 4', desc: 'ยินดีด้วย! คุณสำเร็จทุกบทเรียนในโปรแกรมนี้แล้ว!', code: '', type: 'goal' }
+        ]
+      }
+    };
+
+    // ── State ─────────────────────────────────────────────────────
+    let curChapter = 1;
+    let completedIds = [];
+    let curUser = null;
+    let maxUnlockedChapter = 1;
+
+    async function init() {
+      curUser = await setupProtectedRoute();
+      if (!curUser) return;
+
+      // ── Access Gate: ต้องทำ pre-test ก่อน และต้องผ่านบทก่อนหน้า + post-test ครบก่อนถึงจะปลดล็อกบทถัดไป ──
+      const access = await checkChapterAccess(curUser.id, 4);
+      if (access.reason === 'pretest_required') {
+        window.location.replace('pretest.html');
+        return;
+      }
+      maxUnlockedChapter = access.allowed ? 4 : (access.lockedAt || 1);
+
+      const p = new URLSearchParams(window.location.search);
+      let requested = parseInt(p.get('id') || '1', 10);
+      if (requested > maxUnlockedChapter) {
+        if (window.ui) window.ui.showToast('บทนี้ยังไม่ปลดล็อก ต้องผ่านและทำ post-test บทก่อนหน้าให้ครบก่อน', 'warning');
+        requested = maxUnlockedChapter;
+      }
+      curChapter = requested;
+
+      renderTabLocks();
+
+      // Highlight correct tab
+      document.querySelectorAll('.ch-tab').forEach(t => {
+        t.classList.toggle('active', parseInt(t.dataset.ch) === curChapter);
+      });
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('id', curChapter);
+      window.history.replaceState({}, '', url);
+
+      await loadProgress();
+      renderMap(curChapter);
+      setupModal();
+      setupTabs();
+    }
+
+    function renderTabLocks() {
+      document.querySelectorAll('.ch-tab').forEach(t => {
+        const chNum = parseInt(t.dataset.ch, 10);
+        const locked = chNum > maxUnlockedChapter;
+        t.classList.toggle('tab-locked', locked);
+        t.disabled = locked;
+        t.title = locked ? 'ต้องผ่านและทำ post-test ของบทก่อนหน้าให้ครบก่อน' : '';
+      });
+    }
+
+    async function loadProgress() {
+      try {
+        const prog = await getUserProgress(curUser.id);
+        completedIds = prog
+          .filter(x => x.completed && x.chapter_id === curChapter)
+          .map(x => x.stage_id);
+      } catch (e) {
+        completedIds = [];
+      }
+    }
+
+    function setupTabs() {
+      document.querySelectorAll('.ch-tab').forEach(tab => {
+        tab.addEventListener('click', async () => {
+          const chNum = parseInt(tab.dataset.ch, 10);
+          if (chNum > maxUnlockedChapter) {
+            if (window.ui) window.ui.showToast('บทนี้ยังไม่ปลดล็อก ต้องผ่านและทำ post-test บทก่อนหน้าให้ครบก่อน', 'warning');
+            return;
+          }
+          curChapter = chNum;
+          document.querySelectorAll('.ch-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          await loadProgress();
+          renderMap(curChapter);
+          // Update URL without reload
+          const url = new URL(window.location.href);
+          url.searchParams.set('id', curChapter);
+          window.history.replaceState({}, '', url);
+        });
+      });
+    }
+
+    function renderMap(chId) {
+      const ch = CHAPTERS[chId];
+      if (!ch) return;
+
+      const stages = ch.stages;
+      const playable = stages.filter(s => !s.type);
+      const done = completedIds.length;
+      const pct = playable.length > 0 ? Math.round(done / playable.length * 100) : 0;
+
+      document.getElementById('ch-name-label').textContent = ch.name;
+      document.getElementById('pr-pct').textContent = pct + '%';
+      document.getElementById('pr-fill').style.width = pct + '%';
+
+      // Determine active stage = first uncompleted playable
+      const firstActive = playable.find(s => !completedIds.includes(s.stageId || s.id));
+
+      // Build rows of 5 nodes each (snake pattern)
+      const ROW_SIZE = 5;
+      const rows = [];
+      for (let i = 0; i < stages.length; i += ROW_SIZE) {
+        rows.push(stages.slice(i, i + ROW_SIZE));
+      }
+
+      const mapEl = document.getElementById('stage-map');
+      mapEl.innerHTML = '';
+
+      rows.forEach((row, rowIdx) => {
+        const isReversed = rowIdx % 2 !== 0;
+        const displayRow = isReversed ? [...row].reverse() : row;
+
+        const rowEl = document.createElement('div');
+        rowEl.className = 'snake-row' + (isReversed ? ' reverse' : '');
+
+        displayRow.forEach((stage, i) => {
+          const targetStageId = stage.stageId || stage.id;
+          // Determine state
+          const isDone = stage.type === 'start' || completedIds.includes(targetStageId);
+          const isActive = stage === firstActive;
+          const isGoal = stage.type === 'goal';
+
+          let stateClass = isDone ? 'state-done' : isActive ? 'state-active' : 'state-locked';
+          if (stage.type === 'start') stateClass = 'state-start';
+          if (isGoal) stateClass = isDone ? 'state-goal' : 'state-locked';
+
+          const isLocked = !isDone && !isActive && !isGoal;
+          const iconName = isDone && !stage.type ? 'check' : stage.icon;
+          // Node wrapper
+          const nodeWrap = document.createElement('div');
+          nodeWrap.className = 'stage-node-wrap';
+
+          const node = document.createElement('div');
+          node.className = 'stage-node' + (isLocked ? ' locked' : '');
+
+          // Circle
+          const circle = document.createElement('div');
+          circle.className = 'sn-circle ' + stateClass;
+          circle.innerHTML = svgIcon(iconName);
+
+          // Glow ring for active
+          if (isActive) {
+            const ring = document.createElement('div');
+            ring.className = 'sn-ring';
+            circle.appendChild(ring);
+          }
+
+          // Check badge for completed playable stages
+          if (isDone && !stage.type) {
+            const chk = document.createElement('div');
+            chk.className = 'sn-check';
+            chk.innerHTML = svgIcon('check');
+            circle.appendChild(chk);
+          }
+
+          // Label
+          const label = document.createElement('div');
+          label.className = 'sn-label';
+          label.textContent = stage.title;
+
+          // Tooltip
+          const tip = document.createElement('div');
+          tip.className = 'sn-tooltip';
+          tip.innerHTML = '<div class="sn-tooltip-title">' + svgIcon(stage.icon) + ' ' + stage.title + '</div>' +
+            '<div class="sn-tooltip-desc">' + stage.desc + '</div>';
+
+          node.append(circle, label, tip);
+          nodeWrap.appendChild(node);
+
+          rowEl.appendChild(nodeWrap);
+
+          // Add dash connector between nodes (not after last)
+          if (i < displayRow.length - 1) {
+            const dash = document.createElement('div');
+            dash.className = 'h-dash';
+            rowEl.appendChild(dash);
+          }
+
+          // Click handler
+          if (!isLocked) {
+            node.addEventListener('click', () => openModal(stage, chId, isDone, isActive));
+          }
+        });
+
+        mapEl.appendChild(rowEl);
+
+        // Vertical connector between rows
+        if (rowIdx < rows.length - 1) {
+          const conn = document.createElement('div');
+          conn.className = 'row-connector' + (isReversed ? ' from-right' : '');
+          const line = document.createElement('div');
+          line.className = 'conn-line';
+          conn.appendChild(line);
+          mapEl.appendChild(conn);
+        }
+      });
+    }
+
+    // ── Modal ──────────────────────────────────────────────────────
+    function openModal(stage, chId, isDone, isActive) {
+      const ch = CHAPTERS[chId];
+      const targetStageId = stage.stageId || stage.id;
+      document.getElementById('m-icon').innerHTML = svgIcon(stage.icon || 'target');
+      document.getElementById('m-ch-name').textContent = ch.name;
+      document.getElementById('m-stage-name').textContent = stage.title;
+      document.getElementById('m-desc').textContent = stage.desc;
+
+      const badge = document.getElementById('m-badge');
+      if (isDone) {
+        badge.className = 'modal-status-badge badge-done';
+        badge.textContent = 'ผ่านแล้ว';
+      } else if (isActive) {
+        badge.className = 'modal-status-badge badge-active';
+        badge.textContent = 'ด่านปัจจุบัน';
+      } else {
+        badge.className = 'modal-status-badge badge-locked';
+        badge.textContent = 'เล่นซ้ำได้';
+      }
+
+      const playBtn = document.getElementById('btn-m-play');
+      if (stage.type === 'start') {
+        playBtn.style.display = 'none';
+      } else if (stage.type === 'goal') {
+        playBtn.style.display = '';
+        playBtn.innerHTML = `${svgIcon('file-text')} ทำแบบทดสอบหลังเรียน`;
+        playBtn.onclick = () => { location.href = 'posttest.html?chapter=' + chId; };
+      } else {
+        playBtn.style.display = '';
+        playBtn.innerHTML = isDone ? `${svgIcon('repeat')} เล่นซ้ำ` : `${svgIcon('play')} เริ่มเล่น`;
+        playBtn.onclick = () => { location.href = '../stages/chapter' + chId + '/ch' + chId + '_st' + targetStageId + '.html'; };
+      }
+
+      document.getElementById('modal-overlay').classList.add('open');
+    }
+
+    function setupModal() {
+      document.getElementById('btn-m-close').addEventListener('click', () => {
+        document.getElementById('modal-overlay').classList.remove('open');
+      });
+      document.getElementById('modal-overlay').addEventListener('click', e => {
+        if (e.target === document.getElementById('modal-overlay')) {
+          document.getElementById('modal-overlay').classList.remove('open');
+        }
+      });
+    }
+
+    init();
+  </script>
+</body>
+
+</html>

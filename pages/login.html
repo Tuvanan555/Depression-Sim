@@ -2,495 +2,70 @@
 <html lang="th">
 
 <head>
-  <meta charset="UTF-8">
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>เข้าสู่ระบบ | Depression Simulation</title>
   <link rel="stylesheet" href="../style.css">
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap"
-    rel="stylesheet">
+  <script src="../lib/icons.js"></script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../lib/supabase.js"></script>
-
   <script type="module" src="../lib/ui.js"></script>
   <script type="module" src="../lib/profile.js"></script>
   <script type="module" src="../lib/auth.js"></script>
   <script type="module" src="../lib/guard.js"></script>
-
-  <style>
-    /* Premium Login Styles matching Image 3 */
-    body.auth-page {
-      display: flex;
-      flex-direction: row;
-      min-height: 100vh;
-      margin: 0;
-      font-family: 'Inter', 'Noto Sans Thai', sans-serif;
-      background: #f0f4f9;
-      overflow-x: hidden;
-    }
-
-    /* Left Panel: Vibrant Gradient & Silhouettes */
-    .login-left {
-      flex: 1.1;
-      position: relative;
-      background: radial-gradient(circle at 20% 30%, #a5f3fc 0%, #a78bfa 40%, #4f46e5 80%);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 48px;
-      color: white;
-      overflow: hidden;
-    }
-
-    .login-left::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(0, 0, 0, 0.15) 100%);
-      pointer-events: none;
-    }
-
-    .login-logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      position: relative;
-      z-index: 5;
-    }
-
-    .login-logo-icon {
-      width: 42px;
-      height: 42px;
-      background: rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.3);
-    }
-
-    .login-logo-text {
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.5px;
-      color: white;
-    }
-
-    .login-headline {
-      margin: auto 0;
-      position: relative;
-      z-index: 5;
-      max-width: 520px;
-    }
-
-    .login-headline h1 {
-      font-size: 2.8rem;
-      font-weight: 800;
-      line-height: 1.25;
-      letter-spacing: -1px;
-      margin-bottom: 24px;
-      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
-      color: white;
-    }
-
-    .login-illustration {
-      position: absolute;
-      bottom: -40px;
-      left: 10%;
-      right: 10%;
-      height: 38%;
-      background: url('../assets/LOGO(กอด)2.png') no-repeat bottom center;
-      background-size: contain;
-      opacity: 0.35;
-      pointer-events: none;
-      z-index: 2;
-      filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.2)) brightness(1.2);
-    }
-
-    /* Right Panel: Form Area with Glassmorphism */
-    .login-right {
-      flex: 0.9;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 48px;
-      background: #f8fafc;
-      position: relative;
-    }
-
-    .login-card {
-      width: 100%;
-      max-width: 440px;
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      border-radius: 24px;
-      padding: 44px;
-      box-shadow: 0 20px 50px rgba(100, 116, 139, 0.12);
-      transition: all 0.3s ease;
-    }
-
-    .login-card:hover {
-      box-shadow: 0 25px 60px rgba(100, 116, 139, 0.18);
-    }
-
-    .login-header {
-      margin-bottom: 32px;
-    }
-
-    .login-title {
-      font-size: 2rem;
-      font-weight: 800;
-      color: #1e293b;
-      margin: 0 0 8px 0;
-      letter-spacing: -0.5px;
-    }
-
-    .login-subtitle {
-      font-size: 0.95rem;
-      color: #64748b;
-      margin: 0;
-      font-weight: 500;
-    }
-
-    .form-group {
-      margin-bottom: 20px;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: #475569;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .input-wrapper {
-      position: relative;
-    }
-
-    .form-input {
-      width: 100%;
-      padding: 14px 16px;
-      font-size: 0.95rem;
-      border: 1.5px solid #cbd5e1;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.9);
-      color: #0f172a;
-      transition: all 0.2s ease;
-      font-family: inherit;
-      box-sizing: border-box;
-    }
-
-    .form-input:focus {
-      outline: none;
-      border-color: #5b6bf8;
-      background: white;
-      box-shadow: 0 0 0 4px rgba(91, 107, 248, 0.15);
-    }
-
-    .password-toggle-btn {
-      position: absolute;
-      right: 14px;
-      top: 50%;
-      transform: translateY(-50%);
-      background: none;
-      border: none;
-      cursor: pointer;
-      color: #64748b;
-      font-size: 1.1rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 4px;
-      border-radius: 50%;
-      transition: color 0.2s;
-    }
-
-    .password-toggle-btn:hover {
-      color: #334155;
-    }
-
-    .form-options {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.88rem;
-      color: #64748b;
-      margin-top: -4px;
-      margin-bottom: 24px;
-    }
-
-    .remember-me {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      cursor: pointer;
-      font-weight: 500;
-    }
-
-    .remember-me input {
-      width: 16px;
-      height: 16px;
-      accent-color: #5b6bf8;
-      cursor: pointer;
-    }
-
-    .forgot-link {
-      color: #5b6bf8;
-      text-decoration: none;
-      font-weight: 600;
-      transition: color 0.2s;
-    }
-
-    .forgot-link:hover {
-      color: #4338ca;
-    }
-
-    .btn-login-submit {
-      width: 100%;
-      padding: 14px;
-      font-size: 1rem;
-      font-weight: 700;
-      color: white;
-      background: linear-gradient(135deg, #5b6bf8 0%, #7b5cf0 100%);
-      border: none;
-      border-radius: 12px;
-      cursor: pointer;
-      box-shadow: 0 10px 20px rgba(91, 107, 248, 0.25);
-      transition: all 0.25s ease;
-      font-family: inherit;
-    }
-
-    .btn-login-submit:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 24px rgba(91, 107, 248, 0.35);
-      background: linear-gradient(135deg, #4f46e5 0%, #6d28d9 100%);
-    }
-
-    .btn-login-submit:active {
-      transform: translateY(0);
-    }
-
-    .or-divider {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin: 24px 0;
-      color: #94a3b8;
-      font-size: 0.82rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-
-    .or-divider::before,
-    .or-divider::after {
-      content: '';
-      flex: 1;
-      height: 1px;
-      background: #e2e8f0;
-    }
-
-    .btn-google-login {
-      width: 100%;
-      padding: 12px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: #334155;
-      background: white;
-      border: 1.5px solid #e2e8f0;
-      border-radius: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
-      transition: all 0.2s ease;
-      font-family: inherit;
-    }
-
-    .btn-google-login:hover {
-      background: #f8fafc;
-      border-color: #cbd5e1;
-      transform: translateY(-1px);
-    }
-
-    .signup-prompt {
-      text-align: center;
-      margin-top: 28px;
-      font-size: 0.9rem;
-      color: #64748b;
-      font-weight: 500;
-    }
-
-    .signup-link {
-      color: #5b6bf8;
-      text-decoration: none;
-      font-weight: 700;
-      margin-left: 4px;
-      transition: color 0.2s;
-    }
-
-    .signup-link:hover {
-      color: #4338ca;
-    }
-
-    /* Dark Mode Glass overrides */
-    [data-theme="dark"] body.auth-page {
-      background: #0f172a;
-    }
-
-    [data-theme="dark"] .login-right {
-      background: #0b0f19;
-    }
-
-    [data-theme="dark"] .login-card {
-      background: rgba(15, 23, 42, 0.6);
-      border-color: rgba(255, 255, 255, 0.08);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
-    }
-
-    [data-theme="dark"] .login-title {
-      color: #f8fafc;
-    }
-
-    [data-theme="dark"] .login-subtitle {
-      color: #94a3b8;
-    }
-
-    [data-theme="dark"] .form-label {
-      color: #94a3b8;
-    }
-
-    [data-theme="dark"] .form-input {
-      background: rgba(15, 23, 42, 0.8);
-      border-color: #334155;
-      color: #f8fafc;
-    }
-
-    [data-theme="dark"] .btn-google-login {
-      background: #1e293b;
-      border-color: #334155;
-      color: #f8fafc;
-    }
-
-    [data-theme="dark"] .btn-google-login:hover {
-      background: #334155;
-    }
-
-    /* Responsive Design */
-    @media (max-width: 900px) {
-      body.auth-page {
-        flex-direction: column;
-      }
-
-      .login-left {
-        flex: none;
-        min-height: 260px;
-        padding: 32px;
-      }
-
-      .login-headline h1 {
-        font-size: 2rem;
-        margin-bottom: 8px;
-      }
-
-      .login-illustration {
-        display: none;
-      }
-
-      .login-right {
-        flex: 1;
-        padding: 32px 20px;
-      }
-
-      .login-card {
-        padding: 32px 24px;
-        border-radius: 20px;
-      }
-    }
-  </style>
 </head>
 
 <body class="auth-page">
 
-  <!-- Left Panel: Vibrant Gradient, Headlines, and Hug Silhouette (Image 3) -->
-  <div class="login-left">
-    <div class="login-logo">
-      <div class="login-logo-icon">🧠</div>
-      <span class="login-logo-text">Depression Simulation</span>
+  <!-- Left Panel -->
+  <div class="auth-panel-left">
+    <div class="auth-blob auth-blob-1"></div>
+    <div class="auth-blob auth-blob-2"></div>
+    <div class="auth-blob auth-blob-3"></div>
+
+    <div class="auth-left-logo">
+      <div class="auth-left-logo-icon">
+        <img src="../assets/logo.webp" width="36" alt="">
+      </div>
+      <span class="auth-left-logo-text">Depression Sim</span>
     </div>
 
-    <div class="login-headline">
-      <h1>Depression Simulation.<br>Understand through experience.<br>Learn through empathy.</h1>
-    </div>
+    <h1 class="auth-left-title" data-i18n="auth.login_left_title">ยินดีต้อนรับกลับมา</h1>
+    <p class="auth-left-subtitle" data-i18n="auth.login_left_subtitle">
+      กลับมาเรียนรู้และติดตามความคืบหน้าต่อจากที่คุณค้างไว้
+    </p>
 
-    <!-- Background Silhouette overlay representing the hugging visual from Image 3 -->
-    <div class="login-illustration">
-
+    <div class="auth-left-features">
+      <div class="auth-left-feature">
+        <div class="auth-left-feature-dot"></div>
+        <span data-i18n="auth.feat1">บทเรียนโรคซึมเศร้าแบบ Interactive</span>
+      </div>
+      <div class="auth-left-feature">
+        <div class="auth-left-feature-dot"></div>
+        <span data-i18n="auth.feat2">ผู้ช่วย AI ตลอด 24 ชั่วโมง</span>
+      </div>
+      <div class="auth-left-feature">
+        <div class="auth-left-feature-dot"></div>
+        <span data-i18n="auth.feat3">แบบประเมินสุขภาพจิตมาตรฐาน</span>
+      </div>
+      <div class="auth-left-feature">
+        <div class="auth-left-feature-dot"></div>
+        <span data-i18n="auth.feat4">ใช้งานได้ฟรีสำหรับทุกคน</span>
+      </div>
     </div>
   </div>
 
-  <!-- Right Panel: Glassmorphic Card Login Form -->
-  <div class="login-right">
-    <div class="login-card">
-      <div class="login-header">
-        <h2 class="login-title">Welcome Back</h2>
-        <p class="login-subtitle">Log in to your premium account.</p>
-      </div>
+  <!-- Right Panel -->
+  <div class="auth-panel-right">
+    <div class="auth-form-wrap">
 
-      <!-- Email/Password Credentials Form -->
-      <form id="login-form">
-        <div class="form-group">
-          <label class="form-label" for="email">Email</label>
-          <input type="email" id="email" class="form-input" placeholder="your.email@example.com" required
-            autocomplete="email">
-        </div>
-        <div class="form-group">
-          <label class="form-label" for="password">Password</label>
-          <div class="input-wrapper">
-            <input type="password" id="password" class="form-input" placeholder="••••••••" required
-              autocomplete="current-password">
-            <button type="button" id="toggle-pw-btn" class="password-toggle-btn" title="แสดง/ซ่อนรหัสผ่าน">
-              <!-- Inline SVG Eye slash icon -->
-              <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path
-                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
-                </path>
-                <line x1="1" y1="1" x2="23" y2="23"></line>
-              </svg>
-            </button>
-          </div>
-        </div>
+      <h2 class="auth-form-title" data-i18n="auth.login_title">เข้าสู่ระบบ</h2>
+      <p class="auth-form-subtitle" data-i18n="auth.login_subtitle">ยินดีต้อนรับกลับ กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ</p>
 
-        <div class="form-options">
-          <label class="remember-me">
-            <input type="checkbox" id="remember-me-chk">
-            Remember me
-          </label>
-          <a href="#" id="forgot-link" class="forgot-link">Forgot Password?</a>
-        </div>
-
-        <button type="submit" class="btn-login-submit">Login</button>
-      </form>
-
-      <div class="or-divider">Or continue with</div>
-
-      <!-- Google OAuth -->
-      <button id="google-login" class="btn-google-login">
+      <!-- Google -->
+      <button id="google-login" class="btn-google">
         <svg width="18" height="18" viewBox="0 0 18 18" xmlns="http://www.w3.org/2000/svg">
           <path
             d="M17.64 9.2045c0-.6381-.0573-1.2518-.1636-1.8409H9v3.4814h4.8436c-.2086 1.125-.8427 2.0782-1.7959 2.7164v2.2581h2.9086c1.7018-1.5668 2.6836-3.874 2.6836-6.615z"
@@ -505,25 +80,64 @@
             d="M9 3.5795c1.3214 0 2.5077.4541 3.4405 1.346l2.5813-2.5814C13.4632.8918 11.426 0 9 0 5.4818 0 2.4382 2.0168.9573 4.9582L3.964 7.29C4.6718 5.1627 6.656 3.5795 9 3.5795z"
             fill="#EA4335" />
         </svg>
-        Google
+        <span data-i18n="auth.google_login">เข้าสู่ระบบด้วย Google</span>
       </button>
 
-      <p class="signup-prompt">
-        Don't have an account?
-        <a href="signup.html" class="signup-link">Register here</a>
+      <div class="divider" data-i18n="auth.or_email">หรือใช้อีเมล</div>
+
+      <form id="login-form" style="display:flex; flex-direction:column; gap:16px;">
+        <div class="form-group">
+          <label class="form-label" for="email" data-i18n="auth.email_label">อีเมล</label>
+          <input type="email" id="email" class="form-input" placeholder="student@example.com" required
+            autocomplete="email">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password" data-i18n="auth.password_label">รหัสผ่าน</label>
+          <div class="input-group">
+            <input type="password" id="password" class="form-input" placeholder="••••••••" required
+              autocomplete="current-password">
+            <button type="button" id="toggle-pw-btn" class="input-addon" title="แสดง/ซ่อนรหัสผ่าน">
+              <svg id="eye-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24">
+                </path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <div style="text-align:right;">
+            <a href="#" id="forgot-link"
+              style="color:var(--accent); font-weight:600; font-size:var(--text-xs); text-decoration:none;"
+              data-i18n="auth.forgot_password">ลืมรหัสผ่าน?</a>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top:8px;"
+          data-i18n="auth.login_title">
+          เข้าสู่ระบบ
+        </button>
+      </form>
+
+      <p style="text-align:center; margin-top:24px; font-size:var(--text-sm); color:var(--text-secondary);">
+        <span data-i18n="auth.no_account">ยังไม่มีบัญชีใช่ไหม?</span>
+        <a href="signup.html" style="color:var(--accent); font-weight:700; margin-left:4px;"
+          data-i18n="auth.signup_here">ลงทะเบียนที่นี่</a>
       </p>
+
     </div>
   </div>
 
   <script type="module">
+    import { loginWithEmail, loginWithGoogle, resetPassword } from '../lib/auth.js';
+    import { setupPublicRoute } from '../lib/guard.js';
+
     const savedTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
 
     async function init() {
       try {
-        if (window.guard && window.guard.setupPublicRoute) {
-          window.guard.setupPublicRoute('/pages/dashboard.html');
-        }
+        setupPublicRoute('dashboard.html');
 
         // Password Show/Hide Toggle
         const passwordInput = document.getElementById('password');
@@ -535,13 +149,11 @@
           passwordInput.setAttribute('type', type);
 
           if (type === 'text') {
-            // SVG eye icon (open)
             eyeIcon.innerHTML = `
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
               <circle cx="12" cy="12" r="3"></circle>
             `;
           } else {
-            // SVG eye icon (crossed/slashed)
             eyeIcon.innerHTML = `
               <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
               <line x1="1" y1="1" x2="23" y2="23"></line>
@@ -560,7 +172,7 @@
 
           if (window.ui) window.ui.showLoading('กำลังเข้าสู่ระบบ...');
           try {
-            await window.auth.signIn(email, password);
+            await loginWithEmail(email, password);
             if (window.ui) window.ui.showToast('เข้าสู่ระบบสำเร็จ!', 'success');
             window.location.href = 'dashboard.html';
           } catch (err) {
@@ -573,7 +185,7 @@
         googleBtn.addEventListener('click', async () => {
           if (window.ui) window.ui.showLoading('กำลังเชื่อมต่อ Google...');
           try {
-            await window.auth.signInWithGoogle();
+            await loginWithGoogle();
           } catch (err) {
             if (window.ui) window.ui.showToast('ไม่สามารถเชื่อมต่อ Google ได้', 'error');
             if (window.ui) window.ui.hideLoading();
@@ -586,7 +198,7 @@
           if (!email) { if (window.ui) window.ui.showToast('กรุณาใส่อีเมลก่อน', 'warning'); return; }
           if (window.ui) window.ui.showLoading('กำลังส่งอีเมลรีเซ็ต...');
           try {
-            await window.auth.resetPassword(email);
+            await resetPassword(email);
             if (window.ui) window.ui.showToast('ส่งลิงก์รีเซ็ตรหัสผ่านไปที่อีเมลแล้ว', 'success');
           } catch (err) {
             if (window.ui) window.ui.showToast(err.message, 'error');

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="th">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>บทที่ 4 ด่านที่ 8 การสร้างเครือข่ายช่วยเหลือ Help Network | Depression Simulation</title>
+  <link rel="stylesheet" href="../../style.css">
+  <script src="../../lib/icons.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+Thai:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script type="module" src="../../lib/supabase.js"></script>
+  <script type="module" src="../../lib/ui.js"></script>
+  <script type="module" src="../../lib/auth.js"></script>
+  <script type="module" src="../../lib/profile.js"></script>
+  <script type="module" src="../../lib/data.js"></script>
+  <script type="module" src="../../lib/guard.js"></script>
+  <script type="module" src="../../lib/devconsole.js"></script>
+  <script type="module" src="../../components/sidebar.js"></script>
+  <script type="module" src="../../components/header.js"></script>
+  <script type="module" src="../../components/chatbot-widget.js"></script>
+</head>
+
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="จำลองสถานการณ์"></app-header>
+    <main class="app-main">
+      <div class="play-container animate-in">
+
+        <!-- Navigation Bar -->
+        <div class="play-nav-bar">
+          <a href="../../pages/map.html?id=4" class="back-link"><span class="icon" data-icon="arrow-left"></span> กลับไปแผนที่บทที่ 4</a>
+          <a href="../../pages/guide.html" class="guide-link"><span class="icon" data-icon="book-open"></span> คำแนะนำการเล่นด่าน</a>
+        </div>
+
+        <!-- Stage Info Grid: Narrative + Stage Map -->
+        <div class="stage-info-grid">
+          <!-- Story Card -->
+          <div class="stage-story-card">
+            <div class="story-badge"><span class="icon" data-icon="life-buoy"></span> บทที่ 4 · ด่านที่ 8</div>
+            <div class="story-grid">
+              <div class="story-header-row">
+                <div class="story-icon-box"><span class="icon" data-icon="life-buoy"></span></div>
+                <h3 class="story-title">บทเรียนที่ 8: การสร้างเครือข่ายช่วยเหลือ Help Network</h3>
+              </div>
+              <div class="story-text">
+                <p>Help Network ประกอบด้วยนักบำบัด ครอบครัว เพื่อน กลุ่มสนับสนุน และสายด่วนฉุกเฉิน ทุกส่วนสำคัญ</p>
+                <p>สร้างแผนวิกฤต Crisis Plan และรู้จักแหล่งช่วยเหลือล่วงหน้า เพื่อเรียกใช้ได้ในยามฉุกเฉิน</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage Map Card -->
+          <div class="stage-map-card">
+            <div class="map-card-header">
+              <span class="map-card-title"><span class="icon" data-icon="map"></span> แผนที่ฉากและรายละเอียดด่าน: การสร้างเครือข่ายช่วยเหลือ (Help Network)</span>
+            </div>
+            <div class="map-card-body">
+              <div class="map-img-box">
+                <img src="../../assets/ch4_st8_map.webp" alt="แผนที่ฉากและรายละเอียดด่าน: การสร้างเครือข่ายช่วยเหลือ (Help Network)" class="map-img" onerror="this.onerror=null;this.parentElement.innerHTML='<div class=\'map-placeholder\'><span>พื้นที่รูปภาพแผนที่ด่าน</span></div>'">
+              </div>
+              <div class="map-desc-box">
+                <h4 class="map-desc-title"><span class="icon" data-icon="map-pin"></span> คำอธิบายและเป้าหมายในฉาก</h4>
+                <p class="map-desc-text">
+                  จัดทำแผนรับมือวิกฤต (Crisis Plan) รู้จักแหล่งช่วยเหลือและสายด่วนฉุกเฉิน 1323 เพื่อเรียกใช้ได้ยามจำเป็น
+                </p>
+                <div class="map-tags">
+                  <span class="map-tag"><span class="icon" data-icon="target"></span> เป้าหมาย: จัดทำ Crisis Plan & Help Network</span>
+              <span class="map-tag alt"><span class="icon" data-icon="life-buoy"></span> บทที่ 4 · ด่านที่ 8</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Hero Game Area -->
+        <div class="game-area-card">
+          <div class="game-header-bar">
+            <div class="game-header-title">
+              <span class="icon" data-icon="gamepad"></span>
+              <span>ฉากเล่นเกมจำลองสถานการณ์ (บทที่ 4 · ด่านที่ 8)</span>
+            </div>
+            <div class="game-controls-hint">
+              <span class="icon" data-icon="keyboard"></span> บังคับ: WASD เคลื่อนที่ | E โต้ตอบ
+            </div>
+            <div class="game-header-actions">
+              <button id="btn-fullscreen" class="btn-game-action"><span class="icon" data-icon="maximize"></span> ขยายเต็มจอ</button>
+            </div>
+          </div>
+          <iframe allowfullscreen id="game-iframe" class="game-iframe" src="../../game/index.html?ch=4&st=8" allow="fullscreen; clipboard-write" title="เกมจำลองสถานการณ์โรคซึมเศร้า"></iframe>
+        </div>
+
+        <!-- Verification Dock -->
+        <div class="verify-card">
+          <div class="verify-header-bar">
+            <div class="verify-title-group">
+              <div class="verify-icon-box"><span class="icon" data-icon="lock"></span></div>
+              <div>
+                <div class="verify-title-text">ยืนยันการผ่านด่าน</div>
+                <div class="verify-subtitle-text">กรอกรหัสผ่านด่านที่ได้รับหลังจากเล่นเกมเสร็จสิ้น</div>
+              </div>
+            </div>
+            <button class="btn-hint" id="btn-hint"><span class="icon" data-icon="lightbulb"></span> คำใบ้</button>
+          </div>
+          <div class="hint-box" id="hint-box">
+            <span class="icon" data-icon="lightbulb"></span> เล่นเกมจำลองสถานการณ์ให้ครบ แล้วโต้ตอบกับตัวละคร NPC ในฉาก — รหัสผ่านด่านจะปรากฏขึ้นหลังจบบทสนทนา
+          </div>
+          <div class="verify-input-group">
+            <div class="verify-label">กรอกรหัสผ่านด่านที่ได้รับจากในเกม:</div>
+            <div class="verify-row">
+              <input id="verify-input" type="text" class="verify-input" placeholder="เช่น ABC123" maxlength="8" autocomplete="off">
+              <button id="btn-verify" class="btn-verify"><span class="icon" data-icon="key"></span> ยืนยันรหัส</button>
+            </div>
+            <div id="verify-status" class="verify-status"></div>
+          </div>
+        </div>
+
+        
+
+        <!-- Knowledge Summary Card -->
+        <div id="knowledge-summary-card" class="knowledge-card">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;border-bottom:1px solid var(--border);padding-bottom:12px;">
+            <span style="font-size:32px;"><span class="icon" data-icon="graduation-cap"></span></span>
+            <div>
+              <h3 style="font-family:var(--font-heading);font-size:1.2rem;font-weight:800;color:var(--accent);margin:0;">สาระความรู้ประจำด่าน</h3>
+              <p style="font-size:0.85rem;color:var(--text-muted);margin:2px 0 0 0;">การสร้าง Support Network</p>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:.92rem;line-height:1.65">
+            <div class="ks-item" style="border-left:4px solid var(--mint)">
+            <div style="font-weight:700;color:var(--mint);margin-bottom:4px"><span class="icon" data-icon="target"></span> สิ่งที่ได้รับจากด่านนี้</div>
+            <div>ระบุคนในชีวิตที่ไว้วางใจและสามารถพึ่งพาได้</div>
+          </div>
+          <div class="ks-item" style="border-left:4px solid var(--accent)">
+            <div style="font-weight:700;color:var(--accent);margin-bottom:4px"><span class="icon" data-icon="lightbulb"></span> ความรู้สำคัญ</div>
+            <div>กลุ่ม Support Group ช่วยให้รู้ว่าไม่ได้อยู่คนเดียว<br>ผู้เชี่ยวชาญ (จิตแพทย์ นักจิตวิทยา) เป็นส่วนสำคัญ</div>
+          </div>
+          <div class="ks-item" style="border-left:4px solid #f59e0b">
+            <div style="font-weight:700;color:#d97706;margin-bottom:4px"><span class="icon" data-icon="stethoscope"></span> การดูแล / การรักษา</div>
+            <div>ทำ "แผนที่การสนับสนุน" ระบุชื่อคนที่จะโทรหาในสถานการณ์ต่างๆ เพื่อให้พร้อมในยามวิกฤต</div>
+          </div>
+          <div class="ks-item" style="border-left:4px solid var(--purple);background:var(--accent-light)">
+            <div style="font-weight:700;color:var(--purple);margin-bottom:4px"><span class="icon" data-icon="file-text"></span> สรุปความรู้</div>
+            <div>ชุมชนออนไลน์ที่ปลอดภัยเป็นแหล่งสนับสนุนเพิ่มเติม</div>
+          </div>
+          </div>
+        </div>
+
+        <!-- Next Action -->
+        <div class="next-action" id="next-action">
+          <button id="btn-next" class="btn-next"><span class="icon" data-icon="trophy"></span> ทำแบบทดสอบหลังเรียน บทที่
+          4</button>
+        </div>
+
+      </div>
+    </main>
+  </div>
+  <chatbot-widget></chatbot-widget>
+
+        <script>
+    // Stage config
+    var CHAPTER_ID = 4, STAGE_ID = 8;
+    var NEXT_URL = '../../pages/posttest.html?chapter=4';
+    var STAGE_CODE = 'NET308';
+
+    function showStatus(msg, color, iconName) {
+      var el = document.getElementById('verify-status');
+      if (!el) return;
+      el.style.display = 'block';
+      el.style.color = color;
+      if (iconName && typeof svgIcon === 'function') {
+        el.innerHTML = svgIcon(iconName) + ' ' + msg;
+      } else {
+        el.textContent = msg;
+      }
+    }
+
+    function markVerified() {
+      var inp = document.getElementById('verify-input');
+      if (inp) inp.disabled = true;
+      var b = document.getElementById('btn-verify');
+      if (b) { b.innerHTML = svgIcon('check-circle') + ' ผ่านด่านแล้ว'; b.disabled = true; }
+      showStatus('ผ่านด่านนี้เรียบร้อยแล้ว', '#059669', 'check-circle');
+      var ks = document.getElementById('knowledge-summary-card');
+      if (ks) ks.style.display = 'block';
+      var na = document.getElementById('next-action');
+      if (na) na.style.display = 'block';
+    }
+
+    function saveProgressToDB(userId) {
+      if (!userId) return;
+      try {
+        if (window.data && window.data.validateStageCode) {
+          window.data.validateStageCode(userId, CHAPTER_ID, STAGE_ID, STAGE_CODE).catch(function(e){ console.warn('[stage] validateStageCode err:', e); });
+        }
+        if (window.supabase && window.supabase.from) {
+          window.supabase.from('user_progress').upsert({
+            user_id: userId,
+            chapter_id: CHAPTER_ID,
+            stage_id: STAGE_ID,
+            completed: true,
+            code_used: STAGE_CODE,
+            completed_at: new Date().toISOString()
+          }, { onConflict: 'user_id,chapter_id,stage_id' }).then(function(r) {
+            console.log('[stage] Progress saved to DB:', r);
+          }).catch(function(e) {
+            console.warn('[stage] Supabase upsert error:', e);
+          });
+        }
+      } catch(e) { console.warn('[stage] saveProgressToDB exception:', e); }
+    }
+
+    // Attach listeners immediately when DOM is ready
+    document.addEventListener('DOMContentLoaded', function() {
+      // Access Gate: ต้องล็อกอิน + ทำ pre-test ก่อน + ผ่านบทก่อนหน้า (รวม post-test) ก่อนเข้าเรียนบทนี้
+      if (window.guard && window.guard.requireAuth) {
+        window.guard.requireAuth().then(function (gateUser) {
+          if (!gateUser) return;
+          if (window.data && window.data.checkChapterAccess) {
+            window.data.checkChapterAccess(gateUser.id, CHAPTER_ID).then(function (access) {
+              if (!access.allowed) {
+                window.location.href = access.reason === 'pretest_required'
+                  ? '../../pages/pretest.html'
+                  : '../../pages/map.html?id=' + (access.lockedAt || 1);
+              }
+            });
+          }
+        });
+      }
+      var btnHint = document.getElementById('btn-hint');
+      if (btnHint) btnHint.addEventListener('click', function() {
+        var hb = document.getElementById('hint-box');
+        if (hb) hb.style.display = hb.style.display === 'block' ? 'none' : 'block';
+      });
+
+      var btnFS = document.getElementById('btn-fullscreen');
+      if (btnFS) btnFS.addEventListener('click', function() {
+        var f = document.getElementById('game-iframe');
+        if (f) { (f.requestFullscreen || f.webkitRequestFullscreen || function(){}).call(f); }
+      });
+
+      var verifyInput = document.getElementById('verify-input');
+      if (verifyInput) verifyInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          var btn = document.getElementById('btn-verify');
+          if (btn) btn.click();
+        }
+      });
+
+      var btnNext = document.getElementById('btn-next');
+      if (btnNext) btnNext.addEventListener('click', function() {
+        window.location.href = NEXT_URL;
+      });
+
+      var btnVerify = document.getElementById('btn-verify');
+      if (btnVerify) btnVerify.addEventListener('click', function() {
+        var inputEl = document.getElementById('verify-input');
+        var code = inputEl ? inputEl.value.trim().toUpperCase() : '';
+        if (!code) { showStatus('กรุณากรอกรหัสก่อน', '#d97706', 'alert-triangle'); return; }
+
+        if (code !== STAGE_CODE) {
+          showStatus('รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง', '#dc2626', 'x-circle');
+          return;
+        }
+
+        // Code correct!
+        if (window.ui && window.ui.showToast) window.ui.showToast('ผ่านด่านสำเร็จ!', 'success');
+        markVerified();
+
+        // Save to DB via session
+        try {
+          if (window.supabase && window.supabase.auth) {
+            window.supabase.auth.getSession().then(function(res) {
+              var uid = res && res.data && res.data.session && res.data.session.user && res.data.session.user.id;
+              if (uid) saveProgressToDB(uid);
+            }).catch(function(err){ console.warn('[stage] session err:', err); });
+          }
+        } catch(e) {}
+      });
+
+      // Check if already completed
+      checkCompletion();
+    });
+
+    function checkCompletion() {
+      try {
+        if (window.supabase && window.supabase.auth) {
+          window.supabase.auth.getSession().then(function(res) {
+            var uid = res && res.data && res.data.session && res.data.session.user && res.data.session.user.id;
+            if (!uid) return;
+            if (window.supabase && window.supabase.from) {
+              window.supabase.from('user_progress').select('completed').eq('user_id', uid).eq('chapter_id', CHAPTER_ID).eq('stage_id', STAGE_ID).single().then(function(res) {
+                if (res && res.data && res.data.completed) markVerified();
+              }).catch(function(){});
+            }
+          }).catch(function(){});
+        }
+      } catch(e) {}
+    }
+  </script>
+  <script type="module">
+    import { mountStageMap } from '../../game/map.js';
+    mountStageMap(4, 8);
+    // รับกุญแจจากเกม → เติมลงช่องยืนยัน (ผู้เล่นกดยืนยันเอง)
+    window.addEventListener('message', function (e) {
+      if (e.origin !== location.origin || !e.data || e.data.type !== 'mindcity:key') return;
+      var inp = document.getElementById('verify-input');
+      if (inp && !inp.disabled) { inp.value = e.data.code; inp.focus(); inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
+  </script>
+</body>
+
+</html>
+
+
+

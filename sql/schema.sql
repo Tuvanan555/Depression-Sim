@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS users_profile (
   is_new_user     BOOLEAN DEFAULT TRUE,
   onboarding_done BOOLEAN DEFAULT FALSE,
   pretest_done    BOOLEAN DEFAULT FALSE,
+  play_session    SMALLINT DEFAULT 1,
   created_at      TIMESTAMPTZ DEFAULT NOW(),
   updated_at      TIMESTAMPTZ DEFAULT NOW()
 );
@@ -49,6 +50,7 @@ CREATE TABLE IF NOT EXISTS user_progress (
   stage_id     SMALLINT NOT NULL,
   completed    BOOLEAN DEFAULT FALSE,
   code_used    TEXT,
+  play_session SMALLINT DEFAULT 1,
   completed_at TIMESTAMPTZ,
   created_at   TIMESTAMPTZ DEFAULT NOW(),
   UNIQUE (user_id, chapter_id, stage_id)
@@ -66,12 +68,13 @@ CREATE INDEX IF NOT EXISTS idx_progress_chapter ON user_progress (user_id, chapt
 --  TABLE: test_results
 -- ══════════════════════════════════════════
 CREATE TABLE IF NOT EXISTS test_results (
-  id          UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id     UUID REFERENCES auth.users ON DELETE CASCADE NOT NULL,
-  chapter_id  SMALLINT,
-  test_type   TEXT NOT NULL CHECK (test_type IN ('pre', 'post')),
-  score       SMALLINT NOT NULL,
-  total       SMALLINT NOT NULL,
+  id           UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id      UUID REFERENCES auth.users ON DELETE CASCADE NOT NULL,
+  chapter_id   SMALLINT,
+  test_type    TEXT NOT NULL CHECK (test_type IN ('pre', 'post')),
+  score        SMALLINT NOT NULL,
+  total        SMALLINT NOT NULL,
+  play_session SMALLINT DEFAULT 1,
   percentage  NUMERIC GENERATED ALWAYS AS
               (ROUND(score::NUMERIC / NULLIF(total,0) * 100, 1)) STORED,
   answers     JSONB,
@@ -144,9 +147,9 @@ CREATE TABLE IF NOT EXISTS questions (
   UNIQUE (test_type, chapter_id, question_order)
 );
 
-ALTER TABLE questions ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Public read questions" ON questions;
 DROP POLICY IF EXISTS "Auth users read questions" ON questions;
-CREATE POLICY "Auth users read questions" ON questions FOR SELECT TO authenticated USING (true);
+CREATE POLICY "Public read questions" ON questions FOR SELECT USING (true);
 
 
 -- ══════════════════════════════════════════

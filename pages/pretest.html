@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
-  <meta charset="UTF-8">
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title data-i18n="test.pretest_title">แบบทดสอบก่อนเรียน (Pre-test) | Depression Simulation</title>
   <link rel="stylesheet" href="../style.css">
+  <script src="../lib/icons.js"></script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../lib/supabase.js"></script>
@@ -13,27 +16,40 @@
   <script type="module" src="../lib/profile.js"></script>
   <script type="module" src="../lib/data.js"></script>
   <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../lib/devconsole.js"></script>
 </head>
+
 <body class="app-layout" style="background: var(--bg-page);">
 
   <div class="app-content" style="margin-left: 0;">
     <header class="app-header" style="justify-content: center; background: var(--bg-glass);">
-      <h1 class="header-title" style="text-align: center; flex: none;">📝 <span data-i18n="test.pretest_title">แบบทดสอบก่อนเรียน (Pre-test)</span></h1>
+      <h1 class="header-title" style="text-align: center; flex: none;"><span class="icon" data-icon="file-text"></span>
+        <span data-i18n="test.pretest_title">แบบทดสอบก่อนเรียน (Pre-test)</span></h1>
     </header>
 
     <main class="app-main" style="max-width: 800px; padding-top: 48px;">
       <!-- Intro -->
-      <div id="intro-view" class="card animate-in" style="text-align: center; padding: 48px 40px; box-shadow: var(--shadow-xl); border-radius: var(--radius-xl);">
-        <div style="font-size: 64px; margin-bottom: 20px;">📝</div>
-        <h2 style="font-family: var(--font-heading); font-size: var(--text-3xl); font-weight: 700; margin-bottom: 16px; color: var(--text-primary);" data-i18n="test.intro_title">แบบทดสอบก่อนเรียน</h2>
-        <p style="color: var(--text-secondary); margin-bottom: 12px; font-size: var(--text-lg); line-height: 1.6;" data-i18n="test.intro_desc" data-i18n-html="true">แบบทดสอบชุดนี้มีทั้งหมด <strong>10 ข้อ</strong> เพื่อวัดความรู้พื้นฐาน<br>เกี่ยวกับโรคซึมเศร้าก่อนเริ่มบทเรียน</p>
-        <p style="color: var(--text-muted); font-size: var(--text-sm); margin-bottom: 40px;" data-i18n="test.intro_time">ไม่ต้องกังวลเรื่องคะแนน — ตอบตามความเข้าใจของคุณได้เลย ⏱️ ประมาณ 5-10 นาที</p>
-        <button id="start-btn" class="btn btn-primary btn-lg" style="min-width: 240px; font-size: var(--text-lg);" data-i18n="test.start_test">เริ่มทำแบบทดสอบ</button>
+      <div id="intro-view" class="card animate-in"
+        style="text-align: center; padding: 48px 40px; box-shadow: var(--shadow-xl); border-radius: var(--radius-xl);">
+        <div style="font-size: 64px; margin-bottom: 20px;"><span class="icon" data-icon="file-text"></span></div>
+        <h2
+          style="font-family: var(--font-heading); font-size: var(--text-3xl); font-weight: 700; margin-bottom: 16px; color: var(--text-primary);"
+          data-i18n="test.intro_title">แบบทดสอบก่อนเรียน</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 12px; font-size: var(--text-lg); line-height: 1.6;"
+          data-i18n="test.intro_desc" data-i18n-html="true">แบบทดสอบชุดนี้มีทั้งหมด <strong>20 ข้อ</strong>
+          เพื่อวัดความรู้พื้นฐาน<br>เกี่ยวกับโรคซึมเศร้าก่อนเริ่มบทเรียน</p>
+        <p style="color: var(--text-muted); font-size: var(--text-sm); margin-bottom: 40px;"
+          data-i18n="test.intro_time">ไม่ต้องกังวลเรื่องคะแนน — ตอบตามความเข้าใจของคุณได้เลย <span class="icon"
+            data-icon="clock"></span> ประมาณ 5-10 นาที</p>
+        <button id="start-btn" class="btn btn-primary btn-lg" style="min-width: 240px; font-size: var(--text-lg);"
+          data-i18n="test.start_test">เริ่มทำแบบทดสอบ</button>
 
         <!-- Fallback: ถ้าไม่มีคำถามใน DB ให้กด skip ผ่านได้ -->
         <div id="skip-hint" style="display:none; margin-top: 24px;">
-          <p style="color: var(--warning); font-size: var(--text-sm); font-weight: 500;" data-i18n="test.skip_hint">ไม่พบคำถามใน database</p>
-          <button id="skip-btn" class="btn btn-ghost btn-sm" style="margin-top: 8px;" data-i18n="test.skip_dev">ข้ามแบบทดสอบ (dev mode)</button>
+          <p style="color: var(--warning); font-size: var(--text-sm); font-weight: 500;" data-i18n="test.skip_hint">
+            ไม่พบคำถามใน database</p>
+          <button id="skip-btn" class="btn btn-ghost btn-sm" style="margin-top: 8px;"
+            data-i18n="test.skip_dev">ข้ามแบบทดสอบ (dev mode)</button>
         </div>
       </div>
 
@@ -44,182 +60,219 @@
             <div class="progress" style="margin-bottom: 16px; height: 10px; background: var(--surface-2);">
               <div id="quiz-progress-bar" class="progress-bar" style="width: 0%;"></div>
             </div>
-            <div class="quiz-q-label" style="font-weight: 600;"><span data-i18n="test.q_label">คำถามที่</span> <span id="q-current">1</span>/<span id="q-total">10</span></div>
-            <div class="quiz-question" id="q-text" data-i18n="test.loading_qs" style="margin-top: 12px; font-size: var(--text-2xl);">กำลังโหลดคำถาม...</div>
+            <div class="quiz-q-label" style="font-weight: 600;"><span data-i18n="test.q_label">คำถามที่</span> <span
+                id="q-current">1</span>/<span id="q-total">20</span></div>
+            <div class="quiz-question" id="q-text" data-i18n="test.loading_qs"
+              style="margin-top: 12px; font-size: var(--text-2xl);">กำลังโหลดคำถาม...</div>
           </div>
           <div class="quiz-options" id="q-options" style="gap: 16px;"></div>
           <div style="margin-top: 40px; display: flex; justify-content: space-between; align-items: center;">
-            <button id="prev-btn" class="btn btn-secondary" disabled data-i18n="test.prev_btn">← ย้อนกลับ</button>
-            <button id="next-btn" class="btn btn-primary" disabled data-i18n="test.next_btn">ข้อต่อไป →</button>
+            <button id="prev-btn" class="btn btn-secondary" disabled data-i18n="test.prev_btn"><span class="icon"
+                data-icon="arrow-left"></span> ย้อนกลับ</button>
+            <button id="next-btn" class="btn btn-primary" disabled data-i18n="test.next_btn">ข้อต่อไป <span class="icon"
+                data-icon="arrow-right"></span></button>
           </div>
         </div>
       </div>
 
       <!-- Result -->
-      <div id="result-view" class="card animate-in" style="display: none; text-align: center; padding: 56px 48px; box-shadow: var(--shadow-xl); border-radius: var(--radius-xl);">
-        <div style="font-size: 72px; margin-bottom: 16px;">🎉</div>
-        <h2 style="font-family: var(--font-heading); font-size: var(--text-3xl); font-weight: 700; margin-bottom: 12px; color: var(--text-primary);" data-i18n="test.result_done">ทำแบบทดสอบเสร็จสิ้น!</h2>
-        <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: var(--text-lg);" data-i18n="test.score_label">คุณได้คะแนน</p>
-        <div style="font-size: 80px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 16px; font-family: var(--font-heading);">
-          <span id="score-text">0</span><span style="font-size: 32px; color: var(--text-muted);">/<span id="score-total">10</span></span>
+      <div id="result-view" class="card animate-in"
+        style="display: none; text-align: center; padding: 56px 48px; box-shadow: var(--shadow-xl); border-radius: var(--radius-xl);">
+        <div style="font-size: 72px; margin-bottom: 16px;"><span class="icon" data-icon="party-popper"></span></div>
+        <h2
+          style="font-family: var(--font-heading); font-size: var(--text-3xl); font-weight: 700; margin-bottom: 12px; color: var(--text-primary);"
+          data-i18n="test.result_done">ทำแบบทดสอบเสร็จสิ้น!</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 24px; font-size: var(--text-lg);"
+          data-i18n="test.score_label">คุณได้คะแนน</p>
+        <div
+          style="font-size: 80px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 16px; font-family: var(--font-heading);">
+          <span id="score-text">0</span><span style="font-size: 32px; color: var(--text-muted);">/<span
+              id="score-total">20</span></span>
         </div>
-        <p style="color: var(--text-secondary); margin-bottom: 40px; font-size: var(--text-base); max-width: 400px; margin-left: auto; margin-right: auto;" data-i18n="test.score_saved">ระบบได้บันทึกคะแนนของคุณเรียบร้อยแล้ว ตอนนี้คุณพร้อมเริ่มบทเรียนได้แล้ว! 🚀</p>
-        <button id="dashboard-btn" class="btn btn-primary btn-lg" style="min-width: 240px; box-shadow: 0 4px 20px var(--accent-glow);" data-i18n="test.to_dashboard">เข้าสู่หน้าหลัก →</button>
+        <p style="color: var(--text-secondary); margin-bottom: 40px; font-size: var(--text-base); max-width: 400px; margin-left: auto; margin-right: auto;"
+          data-i18n="test.score_saved">ระบบได้บันทึกคะแนนของคุณเรียบร้อยแล้ว ตอนนี้คุณพร้อมเริ่มบทเรียนได้แล้ว! <span class="icon"
+            data-icon="rocket"></span></p>
+        <button id="dashboard-btn" class="btn btn-primary btn-lg"
+          style="min-width: 240px; box-shadow: 0 4px 20px var(--accent-glow);"
+          data-i18n="test.to_dashboard">เข้าสู่หน้าหลัก <span class="icon" data-icon="arrow-right"></span></button>
       </div>
     </main>
   </div>
 
   <script type="module">
+    import { getTestQuestions, saveTestResult, getTestResults } from '../lib/data.js';
+    import { setupProtectedRoute } from '../lib/guard.js';
+    import { getProfile } from '../lib/profile.js';
+
     async function init() {
       try {
-      const user = await window.guard.setupProtectedRoute();
-      if (!user) return;
+        const user = await setupProtectedRoute();
+        if (!user) return;
 
-      const profile = await window.profile.getProfile(user.id);
-      if (profile?.pretest_done) {
-        window.location.replace('dashboard.html');
-        return;
-      }
+        const params = new URLSearchParams(window.location.search);
+        const forceResult = params.get('result') === '1';
 
-      let questions = [];
-      let currentIdx = 0;
-      const answers = {};
+        const profile = await getProfile(user.id);
+        if (profile?.pretest_done && !forceResult) {
+          window.location.replace('dashboard.html');
+          return;
+        }
 
-      const introView = document.getElementById('intro-view');
-      const quizView = document.getElementById('quiz-view');
-      const resultView = document.getElementById('result-view');
-      const startBtn = document.getElementById('start-btn');
-      const skipBtn = document.getElementById('skip-btn');
-      const prevBtn = document.getElementById('prev-btn');
-      const nextBtn = document.getElementById('next-btn');
+        let questions = [];
+        let currentIdx = 0;
+        const answers = {};
 
-      startBtn.addEventListener('click', async () => {
-        window.ui.showLoading('กำลังเตรียมคำถาม...');
-        try {
-          questions = await window.data.getTestQuestions('pre');
-          if (!questions || questions.length === 0) {
-            document.getElementById('skip-hint').style.display = 'block';
-            window.ui.showToast('ไม่พบคำถามใน database — กรุณาเพิ่มข้อมูลก่อน', 'warning');
-            return;
-          }
-          document.getElementById('q-total').textContent = questions.length;
+        const introView = document.getElementById('intro-view');
+        const quizView = document.getElementById('quiz-view');
+        const resultView = document.getElementById('result-view');
+        const startBtn = document.getElementById('start-btn');
+        const skipBtn = document.getElementById('skip-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+
+        // เรียกผ่านลิงก์ ?result=1 (เช่น จาก devconsole /pretest result) — แสดงหน้าผลลัพธ์ทันที
+        // โดยดึงคะแนน pre-test ล่าสุดที่บันทึกไว้จริงมาแสดง แทนที่จะบังคับให้เล่นข้อสอบใหม่
+        if (forceResult) {
+          const results = await getTestResults(user.id);
+          const latestPre = results
+            .filter(r => r.test_type === 'pre')
+            .sort((a, b) => new Date(b.taken_at) - new Date(a.taken_at))[0];
           introView.style.display = 'none';
-          quizView.style.display = 'block';
-          renderQuestion();
-        } catch (err) {
-          console.error(err);
-          document.getElementById('skip-hint').style.display = 'block';
-          window.ui.showToast('ไม่สามารถดึงคำถามได้: ' + err.message, 'error');
-        } finally {
-          window.ui.hideLoading();
-        }
-      });
-
-      // Dev-mode skip
-      skipBtn && skipBtn.addEventListener('click', async () => {
-        window.ui.showLoading('บันทึกข้อมูล...');
-        try {
-          await window.data.saveTestResult(user.id, null, 'pre', 0, 0, []);
-          await window.profile.markPretestDone(user.id);
-          window.location.href = 'dashboard.html';
-        } catch (err) {
-          console.error(err);
-          localStorage.setItem('ds_pretest_done_' + user.id, '1');
-          window.location.href = 'dashboard.html';
-        } finally {
-          window.ui.hideLoading();
-        }
-      });
-
-      function renderQuestion() {
-        const q = questions[currentIdx];
-        document.getElementById('q-current').textContent = currentIdx + 1;
-        document.getElementById('quiz-progress-bar').style.width =
-          ((currentIdx / questions.length) * 100) + '%';
-        
-        // Translate question text
-        const lang = window.i18n ? (window.i18n.getLang ? window.i18n.getLang() : window.i18n.getLanguage()) : (localStorage.getItem('lang') || 'th');
-        let qText = q.question_text;
-        if (lang === 'en' && q.question_text_en) {
-          qText = q.question_text_en;
-        }
-        document.getElementById('q-text').textContent = qText;
-
-        const container = document.getElementById('q-options');
-        container.innerHTML = '';
-        const opts = Array.isArray(q.options) ? q.options : JSON.parse(q.options || '[]');
-        opts.forEach((opt, idx) => {
-          const div = document.createElement('div');
-          div.className = 'quiz-option' + (answers[q.id] === (opt.id ?? idx) ? ' selected' : '');
-          
-          let optText = opt.option_text || opt.text || opt;
-          if (lang === 'en' && opt.option_text_en) optText = opt.option_text_en;
-          else if (lang === 'en' && opt.text_en) optText = opt.text_en;
-          
-          div.innerHTML = `<div class="quiz-dot">${['A','B','C','D'][idx]}</div><div>${optText}</div>`;
-          div.addEventListener('click', () => {
-            container.querySelectorAll('.quiz-option').forEach(el => el.classList.remove('selected'));
-            div.classList.add('selected');
-            answers[q.id] = opt.id ?? idx;
-            nextBtn.disabled = false;
-          });
-          container.appendChild(div);
-        });
-
-        prevBtn.disabled = currentIdx === 0;
-        nextBtn.disabled = answers[q.id] === undefined;
-        
-        nextBtn.textContent = currentIdx === questions.length - 1 ? 'ส่งคำตอบ' : 'ข้อถัดไป';
-      }
-      
-      window.addEventListener('langchange', () => {
-        if (quizView.style.display === 'block' && questions.length > 0) {
-          renderQuestion();
-        }
-      });
-
-      prevBtn.addEventListener('click', () => { if (currentIdx > 0) { currentIdx--; renderQuestion(); } });
-      nextBtn.addEventListener('click', async () => {
-        if (currentIdx < questions.length - 1) {
-          currentIdx++;
-          renderQuestion();
-        } else {
-          await submitTest();
-        }
-      });
-
-      async function submitTest() {
-        window.ui.showLoading('กำลังประมวลผลคะแนน...');
-        try {
-          let score = 0;
-          const answerLog = [];
-          questions.forEach(q => {
-            const chosen = answers[q.id];
-            const opts = Array.isArray(q.options) ? q.options : JSON.parse(q.options || '[]');
-            const selectedOpt = opts.find((o, i) => (o.id ?? i) === chosen);
-            const correct = selectedOpt?.is_correct ?? false;
-            if (correct) score++;
-            answerLog.push({ q_id: q.id, chosen, correct });
-          });
-
-          await window.data.saveTestResult(user.id, null, 'pre', score, questions.length, answerLog);
-          await window.profile.markPretestDone(user.id);
-
           quizView.style.display = 'none';
           resultView.style.display = 'block';
-          document.getElementById('score-text').textContent = score;
-          document.getElementById('score-total').textContent = questions.length;
-        } catch (err) {
-          console.error(err);
-          window.ui.showToast('เกิดข้อผิดพลาดในการส่งคำตอบ: ' + err.message, 'error');
-        } finally {
-          window.ui.hideLoading();
+          document.getElementById('score-text').textContent = latestPre ? latestPre.score : 0;
+          document.getElementById('score-total').textContent = latestPre ? latestPre.total : 0;
         }
-      }
 
-      document.getElementById('dashboard-btn').addEventListener('click', () => {
-        window.location.href = 'dashboard.html';
-      });
+        startBtn.addEventListener('click', async () => {
+          window.ui.showLoading('กำลังเตรียมคำถาม...');
+          try {
+            questions = await getTestQuestions('pre');
+            if (!questions || questions.length === 0) {
+              document.getElementById('skip-hint').style.display = 'block';
+              window.ui.showToast('ไม่พบคำถามใน database — กรุณาเพิ่มข้อมูลก่อน', 'warning');
+              return;
+            }
+            document.getElementById('q-total').textContent = questions.length;
+            introView.style.display = 'none';
+            quizView.style.display = 'block';
+            renderQuestion();
+          } catch (err) {
+            console.error(err);
+            document.getElementById('skip-hint').style.display = 'block';
+            window.ui.showToast('ไม่สามารถดึงคำถามได้: ' + err.message, 'error');
+          } finally {
+            window.ui.hideLoading();
+          }
+        });
+
+        // Dev-mode skip
+        skipBtn && skipBtn.addEventListener('click', async () => {
+          window.ui.showLoading('บันทึกข้อมูล...');
+          try {
+            await window.data.saveTestResult(user.id, null, 'pre', 0, 0, []);
+            await window.profile.markPretestDone(user.id);
+            window.location.href = 'dashboard.html';
+          } catch (err) {
+            console.error(err);
+            localStorage.setItem('ds_pretest_done_' + user.id, '1');
+            window.location.href = 'dashboard.html';
+          } finally {
+            window.ui.hideLoading();
+          }
+        });
+
+        function renderQuestion() {
+          const q = questions[currentIdx];
+          document.getElementById('q-current').textContent = currentIdx + 1;
+          document.getElementById('quiz-progress-bar').style.width =
+            ((currentIdx / questions.length) * 100) + '%';
+
+          // Translate question text
+          const lang = window.i18n ? (window.i18n.getLang ? window.i18n.getLang() : window.i18n.getLanguage()) : (localStorage.getItem('lang') || 'th');
+          let qText = q.question_text;
+          if (lang === 'en' && q.question_text_en) {
+            qText = q.question_text_en;
+          }
+          document.getElementById('q-text').textContent = qText;
+
+          const container = document.getElementById('q-options');
+          container.innerHTML = '';
+          const opts = Array.isArray(q.options) ? q.options : JSON.parse(q.options || '[]');
+          opts.forEach((opt, idx) => {
+            const div = document.createElement('div');
+            div.className = 'quiz-option' + (answers[q.id] === (opt.id ?? idx) ? ' selected' : '');
+
+            let optText = opt.option_text || opt.text || opt;
+            if (lang === 'en' && opt.option_text_en) optText = opt.option_text_en;
+            else if (lang === 'en' && opt.text_en) optText = opt.text_en;
+
+            div.innerHTML = `<div class="quiz-dot">${['A', 'B', 'C', 'D'][idx]}</div><div>${optText}</div>`;
+            div.addEventListener('click', () => {
+              container.querySelectorAll('.quiz-option').forEach(el => el.classList.remove('selected'));
+              div.classList.add('selected');
+              answers[q.id] = opt.id ?? idx;
+              nextBtn.disabled = false;
+            });
+            container.appendChild(div);
+          });
+
+          prevBtn.disabled = currentIdx === 0;
+          nextBtn.disabled = answers[q.id] === undefined;
+
+          nextBtn.innerHTML = currentIdx === questions.length - 1
+            ? svgIcon('check') + ' ส่งคำตอบ'
+            : 'ข้อถัดไป ' + svgIcon('arrow-right');
+        }
+
+        window.addEventListener('langchange', () => {
+          if (quizView.style.display === 'block' && questions.length > 0) {
+            renderQuestion();
+          }
+        });
+
+        prevBtn.addEventListener('click', () => { if (currentIdx > 0) { currentIdx--; renderQuestion(); } });
+        nextBtn.addEventListener('click', async () => {
+          if (currentIdx < questions.length - 1) {
+            currentIdx++;
+            renderQuestion();
+          } else {
+            await submitTest();
+          }
+        });
+
+        async function submitTest() {
+          window.ui.showLoading('กำลังประมวลผลคะแนน...');
+          try {
+            let score = 0;
+            const answerLog = [];
+            questions.forEach(q => {
+              const chosen = answers[q.id];
+              const opts = Array.isArray(q.options) ? q.options : JSON.parse(q.options || '[]');
+              const selectedOpt = opts.find((o, i) => (o.id ?? i) === chosen);
+              const correct = selectedOpt ? (selectedOpt.correct === true || selectedOpt.correct === 'true' || selectedOpt.is_correct === true || selectedOpt.is_correct === 'true') : false;
+              if (correct) score++;
+              answerLog.push({ q_id: q.id, chosen, correct });
+            });
+
+            await window.data.saveTestResult(user.id, null, 'pre', score, questions.length, answerLog);
+            await window.profile.markPretestDone(user.id);
+
+            quizView.style.display = 'none';
+            resultView.style.display = 'block';
+            document.getElementById('score-text').textContent = score;
+            document.getElementById('score-total').textContent = questions.length;
+          } catch (err) {
+            console.error(err);
+            window.ui.showToast('เกิดข้อผิดพลาดในการส่งคำตอบ: ' + err.message, 'error');
+          } finally {
+            window.ui.hideLoading();
+          }
+        }
+
+        document.getElementById('dashboard-btn').addEventListener('click', () => {
+          window.location.href = 'dashboard.html';
+        });
       } catch (err) {
         console.error(err);
       }
@@ -227,5 +280,5 @@
     init();
   </script>
 </body>
-</html>
 
+</html>

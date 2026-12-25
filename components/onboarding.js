@@ -8,19 +8,21 @@ class AppOnboarding extends HTMLElement {
     return [
       {
         target: null,
-        title: 'ยินดีต้อนรับสู่ Depression Simulation! 🎉',
+        title: `ยินดีต้อนรับสู่ Depression Simulation! ${svgIcon('party-popper')}`,
         text: 'แพลตฟอร์มนี้จะช่วยให้คุณเรียนรู้และเข้าใจโรคซึมเศร้าผ่านบทเรียนแบบอินเทอร์แอคทีฟ มาเริ่มทัวร์แนะนำสั้นๆ กัน!',
         align: 'center'
       },
       {
-        target: '.sidebar-nav',
-        title: 'เมนูหลัก 📚',
-        text: 'ใช้เมนูด้านซ้ายเพื่อไปยังส่วนต่างๆ ได้แก่ แผนที่บทเรียน แบบประเมิน และดูความคืบหน้าของคุณ',
-        align: 'right'
+        target: window.innerWidth <= 768 ? '.bottom-nav' : '.gn-links',
+        title: `เมนูหลัก ${svgIcon('book-open')}`,
+        text: window.innerWidth <= 768
+          ? 'ใช้แถบเมนูด้านล่างเพื่อไปยังแผนที่บทเรียน แบบประเมิน และดูความคืบหน้าของคุณ'
+          : 'ใช้แถบเมนูด้านบนเพื่อไปยังส่วนต่างๆ ได้แก่ แผนที่บทเรียน แบบประเมิน และดูความคืบหน้าของคุณ',
+        align: window.innerWidth <= 768 ? 'top-left' : 'right'
       },
       {
         target: '#chatbot-fab',
-        title: 'MindBot ผู้ช่วย AI 🤖',
+        title: `MindBot ผู้ช่วย AI ${svgIcon('bot')}`,
         text: 'กดปุ่มนี้เพื่อคุยกับ MindBot ตอบคำถาม ให้คำปรึกษาเบื้องต้น และรับฟังคุณตลอด 24 ชั่วโมง',
         align: 'top-left'
       }
@@ -32,14 +34,18 @@ class AppOnboarding extends HTMLElement {
   }
 
   async startOnboarding() {
-    const user = await window.auth.getUser();
-    if (!user) return;
-    
-    const profile = await window.profile.getProfile(user.id);
-    if (!profile || profile.onboarding_done) return;
+    try {
+      const user = await window.auth.getUser();
+      if (!user) return;
 
-    this.render();
-    this.showStep(0);
+      const profile = await window.profile.getProfile(user.id);
+      if (!profile || profile.onboarding_done) return;
+
+      this.render();
+      this.showStep(0);
+    } catch (e) {
+      console.warn('Failed to start onboarding', e);
+    }
   }
 
   render() {
@@ -52,7 +58,7 @@ class AppOnboarding extends HTMLElement {
         <div class="tip-text" id="tip-text"></div>
         <div class="tip-actions">
           <button class="btn btn-ghost btn-sm" id="btn-skip">ข้าม</button>
-          <button class="btn btn-primary btn-sm" id="btn-next">ถัดไป →</button>
+          <button class="btn btn-primary btn-sm" id="btn-next">ถัดไป ${svgIcon('arrow-right')}</button>
         </div>
       </div>
     `;
@@ -76,12 +82,12 @@ class AppOnboarding extends HTMLElement {
     const ring = this.querySelector('#highlight-ring');
     
     this.querySelector('#tip-step').textContent = `${index + 1}/${steps.length}`;
-    this.querySelector('#tip-title').textContent = step.title;
+    this.querySelector('#tip-title').innerHTML = step.title;
     this.querySelector('#tip-text').textContent = step.text;
 
     // Update next button label for last step
     const nextBtn = this.querySelector('#btn-next');
-    nextBtn.textContent = index === steps.length - 1 ? 'เริ่มเลย! 🚀' : 'ถัดไป →';
+    nextBtn.innerHTML = index === steps.length - 1 ? `เริ่มเลย! ${svgIcon('rocket')}` : `ถัดไป ${svgIcon('arrow-right')}`;
 
     tip.style.display = 'block';
 
@@ -108,6 +114,14 @@ class AppOnboarding extends HTMLElement {
           tip.style.bottom = `${window.innerHeight - rect.top}px`;
           tip.style.transform = 'none';
         }
+      } else {
+        // เป้าหมายของ step นี้หาไม่เจอในหน้านี้ — เคลียร์ตำแหน่งเดิมแทนที่จะปล่อยค้างจาก step ก่อนหน้า
+        ring.style.display = 'none';
+        tip.style.left = '50%';
+        tip.style.top = '50%';
+        tip.style.right = 'auto';
+        tip.style.bottom = 'auto';
+        tip.style.transform = 'translate(-50%, -50%)';
       }
     } else {
       ring.style.display = 'none';

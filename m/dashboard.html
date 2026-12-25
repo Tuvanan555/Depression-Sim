@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="th" class="is-mobile">
+
+<head>
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>หน้าหลัก | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+    <meta name="theme-color" content="#F2F6F9">
+  <link rel="stylesheet" href="./mobile.css">
+  <script src="./mobile.js" defer></script>
+<script src="../lib/icons.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/data.js"></script>
+  <script type="module" src="../lib/content.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../lib/devconsole.js"></script>
+
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+  <script type="module" src="../components/onboarding.js"></script>
+  <script type="module" src="../components/streak-card.js"></script>
+
+  <style>
+    /* ── Dashboard-specific premium styles ── */
+    .welcome-cta { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 18px; position: relative; z-index: 1; }
+    .welcome-cta[hidden] { display: none; }
+    .btn-continue { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: var(--radius-full); background: #fff; color: #3D6A93; font-weight: 700; box-shadow: 0 6px 18px rgba(15,23,42,.18); transition: box-shadow .2s, background-color .2s; }
+    .btn-continue:hover { box-shadow: 0 10px 26px rgba(15,23,42,.26); background: #EEF4F8; }
+    .btn-continue:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .continue-meta { font-size: var(--text-sm); color: rgba(255,255,255,.92); }
+    .chapter-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+    .welcome-banner {
+      background: linear-gradient(135deg, #6B9AC4 0%, #4A7BA6 50%, #8DB8D6 100%);
+      border-radius: var(--radius-xl);
+      padding: 32px 36px;
+      color: white;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-banner::before {
+      content: '';
+      position: absolute;
+      top: -60px;
+      right: -40px;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.12) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .welcome-banner::after {
+      content: '';
+      position: absolute;
+      bottom: -50px;
+      right: 180px;
+      width: 180px;
+      height: 180px;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.07) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .welcome-banner-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .welcome-greeting {
+      font-size: var(--text-sm);
+      color: rgba(255, 255, 255, 0.75);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .welcome-name {
+      font-family: var(--font-heading);
+      font-size: var(--text-3xl);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .welcome-sub {
+      font-size: var(--text-base);
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .stat-card-premium {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-card);
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card-premium::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      right: -20px;
+      width: 90px;
+      height: 90px;
+      background: radial-gradient(circle, var(--card-color, rgba(107, 154, 196, 0.08)) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .stat-card-premium:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .stat-card-premium .card-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card-premium .card-val {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1;
+      background: var(--grad-main);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+
+    .stat-card-premium .card-lbl {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .section-header-title {
+      font-family: var(--font-heading);
+      font-size: var(--text-xl);
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body class="app-layout">
+
+  <app-sidebar></app-sidebar>
+
+  <div class="app-content">
+    <app-header title-key="nav.home" title="หน้าหลัก"></app-header>
+
+    <main class="app-main">
+
+      <!-- File-protocol fallback warning -->
+      <div id="no-js-warning"
+        style="display:flex; justify-content:center; align-items:center; height:50vh; flex-direction:column; text-align:center; padding:20px; background:var(--surface); border-radius:var(--radius-lg); margin-top:40px;">
+        <div style="font-size:48px; margin-bottom:16px;"><span class="icon" data-icon="alert-triangle"></span></div>
+        <h2 style="color:var(--danger); margin-bottom:8px;">ไม่สามารถโหลดระบบได้</h2>
+        <p style="color:var(--text-secondary); max-width:400px; line-height:1.6;">หากคุณเห็นข้อความนี้
+          กรุณาเปิดโปรเจกต์ผ่าน <b>Live Server</b> ใน VSCode ครับ</p>
+      </div>
+
+      <!-- Pre-test gate -->
+      <div id="pretest-gate" style="display:none;">
+        <div class="welcome-banner animate-in">
+          <div class="welcome-banner-content">
+            <div class="welcome-greeting" data-i18n="dashboard.welcome">ยินดีต้อนรับ</div>
+            <div class="welcome-name" id="user-display-name">...</div>
+            <div class="welcome-sub" data-i18n="dashboard.pretest_msg">เริ่มทำแบบทดสอบวัดความรู้ก่อน
+              เพื่อปลดล็อกบทเรียนทั้งหมด</div>
+          </div>
+        </div>
+
+        <!-- Locked chapter preview -->
+        <div class="chapter-grid" style="opacity:0.35; pointer-events:none; margin-bottom:32px;" id="locked-preview">
+        </div>
+
+        <!-- Pre-test CTA -->
+        <div style="max-width:540px; margin:0 auto;">
+          <div
+            style="background: linear-gradient(135deg, var(--accent-light) 0%, #f0ecff 100%); border:1.5px solid rgba(107,154,196,0.2); border-radius:var(--radius-xl); padding:44px; text-align:center; box-shadow:var(--shadow-md);">
+            <div style="font-size:52px; margin-bottom:16px;"><span class="icon" data-icon="clipboard-list"></span></div>
+            <h3
+              style="font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:700; margin-bottom:10px; color:var(--accent);"
+              data-i18n="dashboard.pretest_title">ก่อนเริ่มเรียน</h3>
+            <p style="color:var(--text-secondary); margin-bottom:8px; line-height:1.65;"
+              data-i18n="dashboard.pretest_desc">ทำแบบทดสอบวัดความรู้ก่อนเรียน เพื่อปลดล็อกบทเรียนทั้งหมด</p>
+            <p style="font-size:var(--text-sm); color:var(--text-muted); margin-bottom:28px;"><span class="icon" data-icon="file-text"></span> 20 คำถาม</p>
+            <a href="pretest.html" class="btn btn-primary btn-lg"
+              style="display:inline-flex; align-items:center; gap:8px; min-width:220px; justify-content:center;">
+              <span class="icon" data-icon="rocket"></span> <span data-i18n="dashboard.start_learning">เริ่มเรียน</span>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard หลัก -->
+      <div id="dashboard-main" style="display:none;">
+
+        <!-- Final Exam Banner (แสดงเมื่อผ่านทุกบท + post-test รายบทครบ) -->
+        <div class="card animate-in" id="dashboard-finalexam-banner" style="display:none; background: linear-gradient(135deg, #335A7E 0%, #3D6A93 55%, #4A7BA6 100%); color:white; padding:24px 30px; margin-bottom:24px; border-radius:var(--radius-xl); position:relative; overflow:hidden;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+            <div>
+              <h3 id="finalexam-banner-title" style="font-family:var(--font-heading); font-size:1.3rem; font-weight:800; margin-bottom:4px;"><span class="icon" data-icon="graduation-cap"></span> คุณเรียนจบครบทุกบทแล้ว!</h3>
+              <p id="finalexam-banner-desc" style="font-size:var(--text-sm); opacity:0.9; margin:0;">ทำแบบทดสอบสรุปรวมท้ายหลักสูตรเพื่อวัดความรู้ทั้งหมดที่เรียนมา</p>
+            </div>
+            <a id="finalexam-banner-btn" href="posttest.html" class="btn" style="background:white; color:#3D6A93; font-weight:700; border-radius:var(--radius-md); padding:10px 22px; text-decoration:none; display:inline-flex; align-items:center; gap:6px; white-space:nowrap;">
+              <span class="icon" data-icon="file-text"></span> ทำแบบทดสอบสรุปรวม
+            </a>
+          </div>
+        </div>
+
+        <!-- Replay Banner (แสดงเมื่อผ่านครบ 100%) -->
+        <div class="card animate-in" id="dashboard-replay-banner" style="display:none; background: linear-gradient(135deg, #6B9AC4 0%, #4A7BA6 60%, #8DB8D6 100%); color:white; padding:24px 30px; margin-bottom:24px; border-radius:var(--radius-xl); position:relative; overflow:hidden;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+            <div>
+              <h3 style="font-family:var(--font-heading); font-size:1.3rem; font-weight:800; margin-bottom:4px;"><span class="icon" data-icon="trophy"></span> คุณเรียนจบทุกบทเรียนแล้ว!</h3>
+              <p style="font-size:var(--text-sm); opacity:0.9; margin:0;">อยากลองทบทวนความรู้และทำคะแนนรอบใหม่ไหม? สามารถเริ่มรอบใหม่ได้ที่หน้าความคืบหน้า</p>
+            </div>
+            <a href="progress.html" class="btn" style="background:white; color:var(--accent); font-weight:700; border-radius:var(--radius-md); padding:10px 22px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+              <span class="icon" data-icon="bar-chart"></span> ไปยังหน้าความคืบหน้า
+            </a>
+            <a href="certificate.html" class="btn" style="background:rgba(255,255,255,.2); color:white; font-weight:700; border-radius:var(--radius-md); padding:10px 22px; text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
+              <span class="icon" data-icon="graduation-cap"></span> รับเกียรติบัตร
+            </a>
+          </div>
+        </div>
+
+        <div class="bento">
+        <div class="bento-main">
+        <!-- Welcome Banner -->
+        <div class="welcome-banner animate-in">
+          <div class="welcome-banner-content">
+            <div class="welcome-greeting" data-i18n="dashboard.welcome">ยินดีต้อนรับ</div>
+            <div class="welcome-name" id="user-display-name2">...</div>
+            <div class="welcome-sub" data-i18n="dashboard.subtitle">เลือกบทเรียนเพื่อเริ่มต้นการเดินทางของคุณ</div>
+            <div class="welcome-cta" id="continue-cta" hidden>
+              <a class="btn-continue" id="continue-btn" href="#"><span class="icon" data-icon="play"></span> <span id="continue-label">เล่นต่อ</span></a>
+              <span class="continue-meta" id="continue-meta"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid" style="grid-template-columns:repeat(3,1fr); margin-bottom:28px;">
+          <div class="stat-card-premium" style="--card-color:rgba(107,154,196,0.08);">
+            <div class="card-icon" style="background:var(--accent-light);"><span class="icon" data-icon="star"></span></div>
+            <div class="card-val" id="stat-score">0</div>
+            <div class="card-lbl" data-i18n="dashboard.stages_done">ด่านที่ผ่านแล้ว</div>
+          </div>
+          <div class="stat-card-premium" style="--card-color:rgba(16,185,129,0.08);">
+            <div class="card-icon" style="background:var(--mint-light);"><span class="icon" data-icon="book-open"></span></div>
+            <div class="card-val" id="stat-progress">0%</div>
+            <div class="card-lbl" data-i18n="dashboard.progress">ความคืบหน้าภาพรวม</div>
+          </div>
+          <div class="stat-card-premium" style="--card-color:rgba(91,155,181,0.08);">
+            <div class="card-icon" style="background:var(--purple-light);"><span class="icon" data-icon="trophy"></span></div>
+            <div class="card-val" id="stat-chapters">0</div>
+            <div class="card-lbl" data-i18n="dashboard.chapters_done">บททีเรียนที่ผ่านแล้ว</div>
+          </div>
+        </div>
+
+        <!-- Chapters -->
+        <div class="section-header">
+          <div class="section-header-title" data-i18n="dashboard.all_chapters">บทเรียนทั้งหมด</div>
+        </div>
+        <div class="chapter-grid" id="chapter-container"></div>
+        </div>
+
+        <aside class="bento-side">
+          <streak-card></streak-card>
+        <!-- Progress Chart -->
+        <div class="chart-section">
+          <div class="chart-title">
+            <span class="icon" data-icon="bar-chart"></span>
+            <span data-i18n="dashboard.chart_title">กราฟความคืบหน้าแต่ละบท</span>
+          </div>
+          <div class="chart-bars" id="chart-bars"></div>
+        </div>
+
+        </aside>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <chatbot-widget></chatbot-widget>
+  <app-onboarding id="onboarding"></app-onboarding>
+
+  <script type="module">
+    import { getUserProgress, checkChapterAccess, checkFinalExamAccess, getChapterTestResults } from '../lib/data.js';
+    import { setupProtectedRoute } from '../lib/guard.js';
+    import { getProfile, ensureUserProfile } from '../lib/profile.js';
+
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.documentElement.setAttribute('data-theme', savedTheme);
+
+    async function init() {
+      try {
+        const warningEl = document.getElementById('no-js-warning');
+        if (warningEl) warningEl.style.display = 'none';
+
+        const user = await setupProtectedRoute();
+        if (!user) return;
+
+        if (ensureUserProfile) {
+          await ensureUserProfile(user);
+        }
+
+        const profile = await getProfile(user.id);
+        if (!profile) { window.location.href = 'login.html'; return; }
+
+        const name = profile.username || 'ผู้ใช้งาน';
+        document.getElementById('user-display-name').textContent = name;
+        document.getElementById('user-display-name2').textContent = name;
+
+        // Pre-test gate
+        if (!profile.pretest_done) {
+          document.getElementById('pretest-gate').style.display = 'block';
+          const chapters = window.content.getAllChapters();
+          const preview = document.getElementById('locked-preview');
+          preview.innerHTML = chapters.map(ch => `
+            <div class="chapter-card locked" style="--chapter-color:${ch.color}">
+              <span class="chapter-icon">${svgIcon('lock')}</span>
+              <h3 class="chapter-title">${ch.title}</h3>
+              <p class="chapter-desc">${ch.description}</p>
+            </div>
+          `).join('');
+          if (window.i18n) window.i18n.updateDOM();
+          return;
+        }
+
+        // Dashboard main
+        document.getElementById('dashboard-main').style.display = 'block';
+
+        const progressList = await getUserProgress(user.id);
+        const chapters = window.content.getAllChapters();
+
+        // ต้องผ่านทุกด่าน + ทำ post-test ของบทก่อนหน้าให้ครบ ถึงจะปลดล็อกบทถัดไป (ตรวจสอบครั้งเดียวสำหรับบทสุดท้าย)
+        const chapterAccess = await checkChapterAccess(user.id, chapters[chapters.length - 1]?.id || 1);
+        const maxUnlockedChapter = chapterAccess.allowed
+          ? (chapters[chapters.length - 1]?.id || 1)
+          : (chapterAccess.lockedAt || 1);
+
+        const totalStages = chapters.reduce((s, ch) => s + ch.stages.length, 0);
+        const completedStages = progressList.filter(p => p.completed).length;
+        const progressPercent = totalStages > 0 ? Math.round((completedStages / totalStages) * 100) : 0;
+        const completedChapters = chapters.filter(ch => {
+          const done = progressList.filter(p => p.chapter_id === ch.id && p.completed).length;
+          return done === ch.stages.length && ch.stages.length > 0;
+        }).length;
+
+        document.getElementById('stat-progress').textContent = progressPercent + '%';
+        document.getElementById('stat-score').textContent = completedStages;
+        document.getElementById('stat-chapters').textContent = completedChapters;
+
+        if (progressPercent >= 100) {
+          const banner = document.getElementById('dashboard-replay-banner');
+          if (banner) banner.style.display = 'block';
+        }
+
+        // Final exam banner: ปลดล็อกเมื่อผ่านทุกด่าน + post-test รายบทครบทั้ง 4 บท
+        const finalExamAccess = await checkFinalExamAccess(user.id);
+        if (finalExamAccess.allowed) {
+          const chapterResults = await getChapterTestResults(user.id);
+          const feBanner = document.getElementById('dashboard-finalexam-banner');
+          const feTitle = document.getElementById('finalexam-banner-title');
+          const feDesc = document.getElementById('finalexam-banner-desc');
+          const feBtn = document.getElementById('finalexam-banner-btn');
+          if (chapterResults.final) {
+            feTitle.innerHTML = `${svgIcon('graduation-cap')} คะแนนแบบทดสอบสรุปรวม: ${chapterResults.final.score}/${chapterResults.final.total} (${chapterResults.final.pct}%)`;
+            feDesc.textContent = 'ทำแบบทดสอบสรุปรวมอีกครั้งเพื่อทบทวนความรู้ได้ทุกเมื่อ';
+            feBtn.innerHTML = `${svgIcon('repeat')} ทำอีกครั้ง`;
+          }
+          feBanner.style.display = 'block';
+        }
+
+        // Chart
+        const chartBars = document.getElementById('chart-bars');
+        chartBars.innerHTML = '';
+        chapters.forEach(chapter => {
+          const chCompleted = progressList.filter(p => p.chapter_id === chapter.id && p.completed).length;
+          const pct = chapter.stages.length > 0
+            ? Math.round((chCompleted / chapter.stages.length) * 100) : 0;
+          const row = document.createElement('div');
+          row.className = 'chart-row';
+          row.innerHTML = `
+            <div class="chart-label" title="${chapter.title}">${svgIcon(chapter.icon)} ${chapter.title}</div>
+            <div class="chart-bar-bg">
+              <div class="chart-bar-fill" style="width:0%; background:linear-gradient(90deg,#34D399,#10B981);" data-target="${pct}"></div>
+            </div>
+            <div class="chart-pct">${pct}%</div>
+          `;
+          chartBars.appendChild(row);
+        });
+        requestAnimationFrame(() => {
+          setTimeout(() => {
+            document.querySelectorAll('.chart-bar-fill').forEach(bar => {
+              bar.style.width = bar.dataset.target + '%';
+            });
+          }, 120);
+        });
+
+        if (window.i18n) window.i18n.updateDOM();
+
+        // ── CTA หลัก: ด่านถัดไปที่ควรเล่น (สิ่งสำคัญที่สุดของหน้า) ──
+        (() => {
+          const done = (c, st) => progressList.some(p => p.chapter_id === c && p.stage_id === st && p.completed);
+          for (const ch of chapters) {
+            if (ch.id > maxUnlockedChapter) break;
+            const next = ch.stages.find(st => !done(ch.id, st.id));
+            if (next) {
+              const idx = ch.stages.indexOf(next) + 1;
+              document.getElementById('continue-btn').href = `../stages/chapter${ch.id}/ch${ch.id}_st${next.id}.html`;
+              document.getElementById('continue-label').textContent = completedStages === 0 ? 'เริ่มเล่นด่านแรก' : 'เล่นต่อ';
+              document.getElementById('continue-meta').textContent = `บทที่ ${ch.id} · ด่านที่ ${idx}/${ch.stages.length} — ${next.title || ch.title}`;
+              document.getElementById('continue-cta').hidden = false;
+              return;
+            }
+          }
+        })();
+
+        // Chapter cards
+        const container = document.getElementById('chapter-container');
+        container.innerHTML = '';
+        chapters.forEach((chapter) => {
+          const chCompleted = progressList.filter(p => p.chapter_id === chapter.id && p.completed).length;
+          const isCompleted = chCompleted === chapter.stages.length && chapter.stages.length > 0;
+          const isLocked = chapter.id > maxUnlockedChapter;
+          const pct = chapter.stages.length > 0
+            ? Math.round((chCompleted / chapter.stages.length) * 100) : 0;
+
+          const card = document.createElement('div');
+          card.className = `chapter-card ${isLocked ? 'locked' : ''} ${isCompleted ? 'completed' : ''}`;
+          card.style.setProperty('--chapter-color', chapter.color);
+          card.innerHTML = `
+            <span class="chapter-icon">${isLocked ? svgIcon('lock') : svgIcon(chapter.icon)}</span>
+            <h3 class="chapter-title">${chapter.title}</h3>
+            <p class="chapter-desc">${chapter.description}</p>
+            <div class="progress" style="margin-top:auto;">
+              <div class="progress-bar" style="width:${pct}%; background:${isCompleted ? 'var(--mint)' : chapter.color};"></div>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:8px; text-align:right; font-weight:600;">
+              ${chCompleted} / ${chapter.stages.length} <span data-i18n="dashboard.stages">ด่าน</span>
+              ${isCompleted ? `<span style="color:var(--mint)"> ${svgIcon('check')}</span>` : ''}
+            </div>
+          `;
+          card.setAttribute('aria-label', `${chapter.title} — ${isLocked ? 'ยังล็อกอยู่' : `ผ่านแล้ว ${chCompleted} จาก ${chapter.stages.length} ด่าน`}`);
+          if (!isLocked) {
+            card.style.cursor = 'pointer';
+            card.setAttribute('role', 'link');
+            card.tabIndex = 0;
+            const go = () => window.location.href = `map.html?id=${chapter.id}`;
+            card.addEventListener('click', go);
+            card.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
+          } else {
+            card.setAttribute('aria-disabled', 'true');
+          }
+          container.appendChild(card);
+        });
+
+        if (window.i18n) window.i18n.updateDOM();
+
+        // Onboarding
+        if (profile.is_new_user && !profile.onboarding_done) {
+          setTimeout(() => {
+            const ob = document.getElementById('onboarding');
+            if (ob?.startOnboarding) ob.startOnboarding();
+          }, 600);
+        }
+      } catch (err) {
+        console.error('Dashboard Error:', err);
+        if (window.ui) {
+          window.ui.showToast('เกิดข้อผิดพลาดในการโหลดข้อมูล: ' + err.message, 'error');
+        }
+      }
+    }
+    init();
+  </script>
+</body>
+
+</html>

@@ -1,11 +1,13 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="th">
 
 <head>
-  <meta charset="UTF-8">
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ลงทะเบียน | Depression Simulation</title>
   <link rel="stylesheet" href="../style.css">
+  <script src="../lib/icons.js"></script>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script type="module" src="../lib/supabase.js"></script>
@@ -25,7 +27,7 @@
 
     <div class="auth-left-logo">
       <div class="auth-left-logo-icon">
-        <img src="../assets/LOGO(กอด)2.png" width="36" alt="">
+        <img src="../assets/logo.webp" width="36" alt="">
       </div>
       <span class="auth-left-logo-text">Depression Sim</span>
     </div>
@@ -116,16 +118,15 @@
   </div>
 
   <script type="module">
+    import { signUpWithEmail, loginWithGoogle } from '../lib/auth.js';
+    import { setupPublicRoute } from '../lib/guard.js';
+
     const savedTheme = localStorage.getItem('theme') || 'light';
     document.documentElement.setAttribute('data-theme', savedTheme);
 
     async function init() {
       try {
-        if (window.guard && window.guard.setupPublicRoute) {
-          window.guard.setupPublicRoute('/pages/dashboard.html');
-        }
-
-
+        setupPublicRoute('dashboard.html');
 
         const signupForm = document.getElementById('signup-form');
         const googleBtn = document.getElementById('google-signup');
@@ -138,7 +139,7 @@
           if (!name) { if (window.ui) window.ui.showToast('กรุณาใส่ชื่อผู้ใช้', 'warning'); return; }
           if (window.ui) window.ui.showLoading('กำลังสร้างบัญชี...');
           try {
-            const data = await window.auth.signUp(email, password, name);
+            const data = await signUpWithEmail(email, password, name);
             if (data?.session) {
               if (window.ui) window.ui.showToast('สร้างบัญชีสำเร็จ! กำลังนำคุณเข้าสู่แพลตฟอร์ม', 'success');
               setTimeout(() => window.location.href = 'pretest.html', 1200);
@@ -156,7 +157,7 @@
         googleBtn.addEventListener('click', async () => {
           if (window.ui) window.ui.showLoading('กำลังเชื่อมต่อ Google...');
           try {
-            await window.auth.signInWithGoogle();
+            await loginWithGoogle();
           } catch (err) {
             if (window.ui) window.ui.showToast('ไม่สามารถเชื่อมต่อ Google ได้', 'error');
             if (window.ui) window.ui.hideLoading();

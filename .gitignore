@@ -1,0 +1,12 @@
+# ความลับ — ห้ามขึ้น GitHub
+.env
+.env.*
+lib/ai-key.local.js
+
+# ไฟล์ทดสอบ/ระบบ
+test_script.mjs
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+supabase/.temp/

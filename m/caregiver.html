@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th" class="is-mobile">
+<head>
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>คู่มือสำหรับคนรอบข้าง | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+    <meta name="theme-color" content="#F2F6F9">
+  <link rel="stylesheet" href="./mobile.css">
+  <script src="./mobile.js" defer></script>
+<script src="../lib/icons.js"></script>
+  <script type="module" src="../lib/supabase.js"></script>
+  <script type="module" src="../lib/ui.js"></script>
+  <script type="module" src="../lib/auth.js"></script>
+  <script type="module" src="../lib/profile.js"></script>
+  <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../components/sidebar.js"></script>
+  <script type="module" src="../components/header.js"></script>
+  <script type="module" src="../components/chatbot-widget.js"></script>
+</head>
+<body class="app-layout">
+  <app-sidebar></app-sidebar>
+  <div class="app-content">
+    <app-header title="คู่มือสำหรับคนรอบข้าง"></app-header>
+    <main class="app-main">
+
+      <div class="page-narrow lesson">
+        <h2>คำพูดที่ไม่ควรพูด vs คำพูดที่ช่วยเยียวยา</h2>
+        <p class="lead">คนที่ซึมเศร้าไม่ได้ต้องการคำตอบสำเร็จรูป แต่ต้องการรู้สึกว่า "มีคนเข้าใจ"</p>
+        <div id="pairs" class="pairs"></div>
+
+        <h2 style="margin-top:28px">สัญญาณเตือนที่ควรใส่ใจ</h2>
+        <ul class="signs">
+          <li>เศร้า หงุดหงิด หรือเฉยชาต่อเนื่องเกิน 2 สัปดาห์</li>
+          <li>หมดความสนใจในสิ่งที่เคยชอบ ถอนตัวจากเพื่อนและครอบครัว</li>
+          <li>นอนมาก/นอนไม่หลับ กินน้อย/มากผิดปกติ อ่อนเพลียตลอด</li>
+          <li>พูดถึงความรู้สึกไร้ค่า เป็นภาระผู้อื่น หรือไม่มีอนาคต</li>
+          <li>ผลการเรียน/งานตกลงชัดเจน ดูแลตัวเองน้อยลง</li>
+          <li class="danger">พูดถึงความตาย อยากหายไป หรือมอบของรักของหวง นี่คือสัญญาณเร่งด่วน</li>
+        </ul>
+
+        <h2 style="margin-top:28px">วิธีช่วยเหลือเป็นขั้นตอน</h2>
+        <ol class="steps">
+          <li><b>เริ่มคุยอย่างอ่อนโยน</b> เลือกที่เงียบๆ บอกว่าเป็นห่วง เช่น "ช่วงนี้เห็นเธอเงียบไป เป็นห่วงนะ"</li>
+          <li><b>ฟังมากกว่าพูด</b> ไม่ตัดสิน ไม่รีบแก้ปัญหา การอยู่เคียงข้างเงียบๆ ก็มีค่า</li>
+          <li><b>ถามตรงๆ เมื่อกังวล</b> "บางครั้งคนที่รู้สึกแบบนี้อาจคิดอยากตาย เธอเคยคิดไหม" ถามด้วยความห่วงใยไม่ได้กระตุ้นให้เกิดความคิดนั้น</li>
+          <li><b>ชวนไปพบผู้เชี่ยวชาญ</b> เสนอช่วยหาข้อมูล นัดหมาย หรือไปเป็นเพื่อน</li>
+          <li><b>ดูแลตัวเองด้วย</b> ผู้ดูแลก็เหนื่อยได้ ขอความช่วยเหลือและพักบ้างเป็นเรื่องปกติ</li>
+        </ol>
+        <div class="callout danger">ถ้าเขาอยู่ในอันตรายทันที อย่าปล่อยให้อยู่คนเดียว โทร <b>1669</b> หรือสายด่วนสุขภาพจิต <b>1323</b> (ฟรี 24 ชม.)
+          <button type="button" class="btn btn-sm" id="btn-hl" style="margin-left:8px;background:var(--danger);color:#fff">ดูช่องทางช่วยเหลือ</button></div>
+      </div>
+    </main>
+  </div>
+  <chatbot-widget></chatbot-widget>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('theme') || 'light')</script>
+  <script type="module">
+
+    import { setupProtectedRoute } from '../lib/guard.js'
+    import '../lib/safety.js'
+    setupProtectedRoute()
+
+    const PAIRS = [
+      ['"สู้ๆ นะ คิดบวกสิ"', '"ฉันอยู่ตรงนี้นะ เล่าให้ฟังได้เสมอ"'],
+      ['"คนอื่นเขาลำบากกว่าเธออีก"', '"ฟังดูหนักมากเลย ขอบคุณที่ไว้ใจเล่าให้ฟัง"'],
+      ['"เดี๋ยวก็หายเอง อย่าคิดมาก"', '"เธอไม่ได้ผิดที่รู้สึกแบบนี้ เราค่อยๆ ไปด้วยกัน"'],
+      ['"ทำไมไม่ลองออกกำลังกายบ้าง"', '"ตอนนี้อยากให้ช่วยอะไรไหม หรืออยากให้ฉันอยู่เฉยๆ ข้างๆ"'],
+      ['"เธอแค่ขี้เกียจ/อ่อนแอเกินไป"', '"ฉันเข้าใจว่าแค่ลุกขึ้นมาก็เหนื่อยมากแล้ว"'],
+      ['"ฉันรู้เลยว่าเธอรู้สึกยังไง"', '"ฉันอาจไม่เข้าใจทั้งหมด แต่อยากทำความเข้าใจ"'],
+    ]
+    const box = document.getElementById('pairs')
+    PAIRS.forEach(([bad, good]) => {
+      const row = document.createElement('div'); row.className = 'pair'
+      row.innerHTML = '<div class="pair-bad"><small>ไม่ควรพูด</small><p></p></div><div class="pair-good"><small>ลองพูดแบบนี้</small><p></p></div>'
+      row.querySelector('.pair-bad p').textContent = bad
+      row.querySelector('.pair-good p').textContent = good
+      box.appendChild(row)
+    })
+    document.getElementById('btn-hl').addEventListener('click', () => showHotline())
+
+  </script>
+</body>
+</html>

@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="th">
+
 <head>
-  <meta charset="UTF-8">
+  <script src="../lib/device-redirect.js"></script>
+<meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>แผนที่ด่าน | Depression Simulation</title>
   <link rel="stylesheet" href="../style.css">
+  <script src="../lib/icons.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -17,6 +20,7 @@
   <script type="module" src="../lib/profile.js"></script>
   <script type="module" src="../lib/data.js"></script>
   <script type="module" src="../lib/guard.js"></script>
+  <script type="module" src="../lib/devconsole.js"></script>
   <script type="module" src="../components/sidebar.js"></script>
   <script type="module" src="../components/header.js"></script>
   <script type="module" src="../components/chatbot-widget.js"></script>
@@ -36,14 +40,14 @@
     }
 
     .map-title-group h1 {
-      font-size: 1.5rem;
+      font-size: 1.75rem;
       font-weight: 800;
       color: var(--text-primary);
       margin: 0 0 2px;
     }
 
     .map-title-group p {
-      font-size: var(--text-sm);
+      font-size: var(--text-base);
       color: var(--text-secondary);
       margin: 0;
     }
@@ -61,7 +65,7 @@
       border: 1.5px solid var(--border);
       background: var(--surface);
       color: var(--text-secondary);
-      font-size: .82rem;
+      font-size: .95rem;
       font-weight: 600;
       cursor: pointer;
       transition: all .2s;
@@ -80,6 +84,16 @@
       box-shadow: 0 4px 12px var(--accent-glow);
     }
 
+    .ch-tab.tab-locked {
+      cursor: not-allowed;
+      opacity: .5;
+    }
+
+    .ch-tab.tab-locked:hover {
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
     /* Progress bar */
     .progress-row {
       display: flex;
@@ -93,7 +107,7 @@
     }
 
     .progress-row .pr-label {
-      font-size: .82rem;
+      font-size: .95rem;
       font-weight: 700;
       color: var(--text-secondary);
       white-space: nowrap;
@@ -116,11 +130,11 @@
     }
 
     .pr-pct {
-      font-size: .82rem;
+      font-size: .95rem;
       font-weight: 800;
       color: var(--accent);
       white-space: nowrap;
-      min-width: 38px;
+      min-width: 42px;
       text-align: right;
     }
 
@@ -136,7 +150,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      font-size: .78rem;
+      font-size: .9rem;
       font-weight: 600;
       color: var(--text-secondary);
     }
@@ -187,13 +201,11 @@
     .row-connector .conn-line {
       width: 3px;
       height: 100%;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(99, 102, 241, .4) 0px,
-        rgba(99, 102, 241, .4) 6px,
-        transparent 6px,
-        transparent 12px
-      );
+      background: repeating-linear-gradient(to bottom,
+          rgba(107, 154, 196, .4) 0px,
+          rgba(107, 154, 196, .4) 6px,
+          transparent 6px,
+          transparent 12px);
       border-radius: 2px;
     }
 
@@ -211,13 +223,11 @@
     .h-dash {
       flex: 1;
       height: 3px;
-      background: repeating-linear-gradient(
-        to right,
-        rgba(99, 102, 241, .35) 0px,
-        rgba(99, 102, 241, .35) 6px,
-        transparent 6px,
-        transparent 12px
-      );
+      background: repeating-linear-gradient(to right,
+          rgba(107, 154, 196, .35) 0px,
+          rgba(107, 154, 196, .35) 6px,
+          transparent 6px,
+          transparent 12px);
       align-self: center;
     }
 
@@ -244,7 +254,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: 30px;
       border: 3px solid transparent;
       transition: transform .22s cubic-bezier(.34, 1.56, .64, 1), box-shadow .22s;
       position: relative;
@@ -261,9 +271,9 @@
     }
 
     .sn-circle.state-active {
-      background: linear-gradient(135deg, #4338ca, #6366f1);
-      border-color: #818cf8;
-      box-shadow: 0 0 0 4px rgba(99, 102, 241, .18), 0 0 22px rgba(99, 102, 241, .55);
+      background: linear-gradient(135deg, #3d6a93, #6b9ac4);
+      border-color: #7fa8c9;
+      box-shadow: 0 0 0 4px rgba(107, 154, 196, .18), 0 0 22px rgba(107, 154, 196, .55);
       animation: pulseNode 2.4s ease-in-out infinite;
     }
 
@@ -285,8 +295,15 @@
     }
 
     @keyframes pulseNode {
-      0%, 100% { box-shadow: 0 0 0 4px rgba(99, 102, 241, .15), 0 0 20px rgba(99, 102, 241, .5); }
-      50%       { box-shadow: 0 0 0 9px rgba(99, 102, 241, .06), 0 0 32px rgba(99, 102, 241, .8); }
+
+      0%,
+      100% {
+        box-shadow: 0 0 0 4px rgba(107, 154, 196, .15), 0 0 20px rgba(107, 154, 196, .5);
+      }
+
+      50% {
+        box-shadow: 0 0 0 9px rgba(107, 154, 196, .06), 0 0 32px rgba(107, 154, 196, .8);
+      }
     }
 
     /* Spinning ring */
@@ -300,7 +317,9 @@
     }
 
     @keyframes spinRing {
-      to { transform: rotate(360deg); }
+      to {
+        transform: rotate(360deg);
+      }
     }
 
     /* Check badge */
@@ -322,11 +341,11 @@
 
     /* Label */
     .sn-label {
-      font-size: 10.5px;
+      font-size: 13px;
       font-weight: 700;
       color: var(--text-secondary);
       text-align: center;
-      max-width: 82px;
+      max-width: 96px;
       line-height: 1.35;
     }
 
@@ -345,7 +364,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
-      font-size: .78rem;
+      font-size: .88rem;
       color: var(--text-primary);
       box-shadow: var(--shadow-md);
       opacity: 0;
@@ -436,7 +455,7 @@
     }
 
     .modal-titles .modal-ch-name {
-      font-size: .72rem;
+      font-size: .82rem;
       font-weight: 700;
       color: var(--accent);
       text-transform: uppercase;
@@ -445,13 +464,13 @@
     }
 
     .modal-titles .modal-stage-name {
-      font-size: 1.15rem;
+      font-size: 1.3rem;
       font-weight: 800;
       color: var(--text-primary);
     }
 
     .modal-desc-text {
-      font-size: .88rem;
+      font-size: 1rem;
       color: var(--text-secondary);
       line-height: 1.65;
       margin-bottom: 22px;
@@ -465,15 +484,26 @@
     }
 
     .modal-status-badge {
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 50px;
-      font-size: .72rem;
+      font-size: .82rem;
       font-weight: 700;
     }
 
-    .badge-done     { background: #d1fae5; color: #059669; }
-    .badge-active   { background: #ede9fe; color: #6d28d9; }
-    .badge-locked   { background: var(--surface-2); color: var(--text-muted); }
+    .badge-done {
+      background: #d1fae5;
+      color: #059669;
+    }
+
+    .badge-active {
+      background: #e6f0f5;
+      color: #335a7e;
+    }
+
+    .badge-locked {
+      background: var(--surface-2);
+      color: var(--text-muted);
+    }
 
     .modal-actions {
       display: flex;
@@ -484,7 +514,7 @@
       flex: 1;
       padding: 11px 18px;
       border-radius: var(--radius-md);
-      font-size: .9rem;
+      font-size: 1rem;
       font-weight: 700;
       cursor: pointer;
       font-family: inherit;
@@ -504,7 +534,7 @@
     }
 
     .btn-modal-primary {
-      background: linear-gradient(135deg, var(--accent), #7b5cf0);
+      background: linear-gradient(135deg, var(--accent), #4a7ba6);
       color: white;
       box-shadow: 0 4px 14px var(--accent-glow);
     }
@@ -525,29 +555,37 @@
       <!-- Header bar -->
       <div class="map-header-bar">
         <div class="map-title-group">
-          <h1>🗺️ แผนที่บทเรียน</h1>
+          <h1><span class="icon" data-icon="map"></span> แผนที่บทเรียน</h1>
           <p>เลือกด่านที่ต้องการเรียนรู้ กดที่โหนดเพื่อดูรายละเอียดและเริ่มเล่น</p>
         </div>
         <div class="chapter-tabs" id="chapter-tabs">
-          <button class="ch-tab active" data-ch="1">🧬 บทที่ 1</button>
-          <button class="ch-tab" data-ch="2">😔 บทที่ 2</button>
-          <button class="ch-tab" data-ch="3">💊 บทที่ 3</button>
-          <button class="ch-tab" data-ch="4">🌱 บทที่ 4</button>
+          <button class="ch-tab active" data-ch="1"><span class="icon" data-icon="dna"></span> บทที่ 1</button>
+          <button class="ch-tab" data-ch="2"><span class="icon" data-icon="handshake"></span> บทที่ 2</button>
+          <button class="ch-tab" data-ch="3"><span class="icon" data-icon="stethoscope"></span> บทที่ 3</button>
+          <button class="ch-tab" data-ch="4"><span class="icon" data-icon="sprout"></span> บทที่ 4</button>
         </div>
       </div>
 
       <!-- Progress -->
       <div class="progress-row">
         <div class="pr-label" id="ch-name-label">สาเหตุของโรคซึมเศร้า</div>
-        <div class="pr-track"><div class="pr-fill" id="pr-fill"></div></div>
+        <div class="pr-track">
+          <div class="pr-fill" id="pr-fill"></div>
+        </div>
         <div class="pr-pct" id="pr-pct">0%</div>
       </div>
 
       <!-- Legend -->
       <div class="legend-row">
-        <div class="leg-item"><div class="leg-dot" style="background:#10b981;"></div>ผ่านแล้ว</div>
-        <div class="leg-item"><div class="leg-dot" style="background:#6366f1;box-shadow:0 0 5px #6366f1;"></div>ด่านปัจจุบัน</div>
-        <div class="leg-item"><div class="leg-dot" style="background:var(--border-strong);"></div>ล็อค</div>
+        <div class="leg-item">
+          <div class="leg-dot" style="background:#10b981;"></div>ผ่านแล้ว
+        </div>
+        <div class="leg-item">
+          <div class="leg-dot" style="background:#6b9ac4;box-shadow:0 0 5px #6b9ac4;"></div>ด่านปัจจุบัน
+        </div>
+        <div class="leg-item">
+          <div class="leg-dot" style="background:var(--border-strong);"></div>ล็อก
+        </div>
       </div>
 
       <!-- Map -->
@@ -557,7 +595,7 @@
       <div class="modal-overlay" id="modal-overlay">
         <div class="modal-card">
           <div class="modal-icon-row">
-            <div class="modal-icon-bg" id="m-icon">🎯</div>
+            <div class="modal-icon-bg" id="m-icon"><span class="icon" data-icon="target"></span></div>
             <div class="modal-titles">
               <div class="modal-ch-name" id="m-ch-name"></div>
               <div class="modal-stage-name" id="m-stage-name"></div>
@@ -579,54 +617,62 @@
   <chatbot-widget></chatbot-widget>
 
   <script type="module">
+    import { getUserProgress, checkChapterAccess } from '../lib/data.js';
+    import { setupProtectedRoute } from '../lib/guard.js';
+
     // ── Data written directly in this file ────────────────────────
     const CHAPTERS = {
       1: {
         name: 'สาเหตุของโรคซึมเศร้า',
         stages: [
-          { id: 1, emoji: '🏁', title: 'START: บทนำ',             desc: 'ด่านเริ่มต้น เรียนรู้ภาพรวมของโรคซึมเศร้า',                 code: '', type: 'start' },
-          { id: 2, emoji: '🧬', title: 'ปัจจัยทางพันธุกรรม',      desc: 'หากญาติสายตรงป่วย ความเสี่ยงเพิ่มขึ้น 2-3 เท่า',             code: 'GEN001' },
-          { id: 3, emoji: '🧠', title: 'การทำงานของสมอง',          desc: 'Prefrontal Cortex ทำงานลดลงในภาวะซึมเศร้า',                   code: 'BRN002' },
-          { id: 4, emoji: '⚡', title: 'สารสื่อประสาท',            desc: 'ความผิดปกติของ Serotonin และ Norepinephrine',                   code: 'SER003' },
-          { id: 5, emoji: '🔬', title: 'ระบบฮอร์โมน',              desc: 'HPA axis และ Cortisol ที่สูงเกินไปส่งผลต่ออารมณ์',            code: 'HPA004' },
-          { id: 6, emoji: '😟', title: 'ปัจจัยจิตใจ',              desc: 'รูปแบบความคิดเชิงลบและประสบการณ์วัยเด็ก',                     code: 'PSY005' },
-          { id: 7, emoji: '🌍', title: 'ปัจจัยสิ่งแวดล้อม',        desc: 'เหตุการณ์ชีวิตที่กดดันและบาดแผลทางใจ',                       code: 'ENV006' },
-          { id: 8, emoji: '👥', title: 'ปัจจัยสังคม',              desc: 'การขาดการสนับสนุนทางสังคมและความโดดเดี่ยว',                   code: 'SOC007' },
-          { id: 9, emoji: '😰', title: 'ความเครียดเรื้อรัง',        desc: 'ความเครียดสะสมที่ส่งผลต่อสุขภาพจิตในระยะยาว',               code: 'STR008' },
-          { id: 10, emoji: '🏆', title: 'GOAL: จบบทที่ 1',          desc: 'ยินดีด้วย! คุณเข้าใจสาเหตุของโรคซึมเศร้าครบถ้วนแล้ว',      code: '', type: 'goal' }
+          { id: 1, icon: 'flag', title: 'START: บทนำ', desc: 'ด่านเริ่มต้น เรียนรู้ภาพรวมของโรคซึมเศร้า', code: '', type: 'start' },
+          { id: 2, stageId: 1, icon: 'dna', title: 'ปัจจัยทางพันธุกรรม', desc: 'หากญาติสายตรงป่วย ความเสี่ยงเพิ่มขึ้น 2-3 เท่า', code: 'GEN001' },
+          { id: 3, stageId: 2, icon: 'brain', title: 'การทำงานของสมอง', desc: 'Prefrontal Cortex ทำงานลดลงในภาวะซึมเศร้า', code: 'BRN002' },
+          { id: 4, stageId: 3, icon: 'zap', title: 'สารสื่อประสาท', desc: 'ความผิดปกติของ Serotonin และ Norepinephrine', code: 'SER003' },
+          { id: 5, stageId: 4, icon: 'microscope', title: 'ระบบฮอร์โมน', desc: 'HPA axis และ Cortisol ที่สูงเกินไปส่งผลต่ออารมณ์', code: 'HPA004' },
+          { id: 6, stageId: 5, icon: 'moon', title: 'การนอนหลับ', desc: 'วงจรการนอนหลับและการตื่นที่ผิดปกติ', code: 'SLP005' },
+          { id: 7, stageId: 6, icon: 'message-square', title: 'ปัจจัยจิตใจ', desc: 'รูปแบบความคิดเชิงลบและประสบการณ์วัยเด็ก', code: 'PSY006' },
+          { id: 8, stageId: 7, icon: 'refresh-cw', title: 'ปัจจัยทางความคิด', desc: 'Cognitive triad และความคิดเชิงลบอัตโนมัติ', code: 'COG007' },
+          { id: 9, stageId: 8, icon: 'activity', title: 'ปัจจัยทางพฤติกรรม', desc: 'การเก็บตัวและ Learned helplessness', code: 'BHV008' },
+          { id: 10, stageId: 9, icon: 'users', title: 'ปัจจัยสังคม', desc: 'การขาดการสนับสนุนทางสังคมและความโดดเดี่ยว', code: 'SOC009' },
+          { id: 11, icon: 'trophy', title: 'GOAL: จบบทที่ 1', desc: 'ยินดีด้วย! คุณเข้าใจสาเหตุของโรคซึมเศร้าครบถ้วนแล้ว', code: '', type: 'goal' }
         ]
       },
       2: {
-        name: 'อาการและการวินิจฉัย',
+        name: 'ทักษะทางสังคม',
         stages: [
-          { id: 1, emoji: '🏁', title: 'START: บทนำ',             desc: 'เรียนรู้วิธีสังเกตและระบุอาการของโรคซึมเศร้า',                code: '', type: 'start' },
-          { id: 2, emoji: '😔', title: 'อาการทางอารมณ์',           desc: 'ความเศร้า หดหู่ สิ้นหวัง ไม่มีความสุขในสิ่งที่เคยชอบ',     code: 'SYM101' },
-          { id: 3, emoji: '🛌', title: 'อาการทางร่างกาย',           desc: 'นอนไม่หลับหรือนอนมากเกินไป เบื่ออาหาร เหนื่อยล้า',         code: 'SYM102' },
-          { id: 4, emoji: '🧩', title: 'อาการทางความคิด',           desc: 'สมาธิสั้น ลังเล ตัดสินใจยาก ความคิดเชิงลบ',                code: 'SYM103' },
-          { id: 5, emoji: '📋', title: 'เกณฑ์การวินิจฉัย',         desc: 'DSM-5 กำหนดต้องมีอาการอย่างน้อย 5 ข้อ เป็นเวลา 2 สัปดาห์', code: 'SYM104' },
-          { id: 6, emoji: '🔍', title: 'การประเมิน PHQ-9',          desc: 'แบบประเมินมาตรฐานสำหรับโรคซึมเศร้าที่ใช้ทั่วโลก',          code: 'SYM105' },
-          { id: 7, emoji: '🏆', title: 'GOAL: จบบทที่ 2',          desc: 'ยินดีด้วย! คุณเข้าใจอาการและการวินิจฉัยโรคซึมเศร้าแล้ว',   code: '', type: 'goal' }
+          { id: 1, icon: 'flag', title: 'START: บทนำ', desc: 'เรียนรู้วิธีสังเกตและระบุอาการของโรคซึมเศร้า', code: '', type: 'start' },
+          { id: 2, stageId: 1, icon: 'message-circle', title: 'ความสามารถทางการแสดงออก', desc: 'การสื่อสารและการขอความช่วยเหลือ', code: 'EXP101' },
+          { id: 3, stageId: 2, icon: 'lightbulb', title: 'ทักษะด้านการรับรู้', desc: 'การรับรู้อารมณ์และความรู้สึก', code: 'PER102' },
+          { id: 4, stageId: 3, icon: 'puzzle', title: 'ความสามารถทางความคิด', desc: 'ทักษะการคิดและการแก้ปัญหา', code: 'CON103' },
+          { id: 5, icon: 'trophy', title: 'GOAL: จบบทที่ 2', desc: 'ยินดีด้วย! คุณเข้าใจอาการและการวินิจฉัยโรคซึมเศร้าแล้ว', code: '', type: 'goal' }
         ]
       },
       3: {
-        name: 'การรักษาและบำบัด',
+        name: 'อาการและการแสดงออก',
         stages: [
-          { id: 1, emoji: '🏁', title: 'START: บทนำ',             desc: 'ภาพรวมของแนวทางการรักษาโรคซึมเศร้าในปัจจุบัน',               code: '', type: 'start' },
-          { id: 2, emoji: '💊', title: 'การรักษาด้วยยา',           desc: 'ยาต้านซึมเศร้าประเภท SSRI, SNRI และ TCA หลักการทำงาน',      code: 'TRT201' },
-          { id: 3, emoji: '🗣️', title: 'จิตบำบัด CBT',            desc: 'Cognitive Behavioral Therapy ปรับรูปแบบความคิดและพฤติกรรม',  code: 'TRT202' },
-          { id: 4, emoji: '⚡', title: 'การบำบัดด้วยไฟฟ้า (ECT)',  desc: 'ECT สำหรับผู้ที่ไม่ตอบสนองต่อยาหรือมีความเสี่ยงสูง',      code: 'TRT203' },
-          { id: 5, emoji: '🧘', title: 'จิตบำบัดอื่นๆ',            desc: 'DBT, IPT, Mindfulness-Based Cognitive Therapy',              code: 'TRT204' },
-          { id: 6, emoji: '🏆', title: 'GOAL: จบบทที่ 3',          desc: 'ยินดีด้วย! คุณเข้าใจการรักษาและบำบัดโรคซึมเศร้าแล้ว',     code: '', type: 'goal' }
+          { id: 1, icon: 'flag', title: 'START: บทนำ', desc: 'ภาพรวมของแนวทางการรักษาโรคซึมเศร้าในปัจจุบัน', code: '', type: 'start' },
+          { id: 2, stageId: 1, icon: 'heart-crack', title: 'อาการทางอารมณ์', desc: 'ทำความเข้าใจอารมณ์ดิ่ง เศร้า หงุดหงิดง่าย', code: 'MOD201' },
+          { id: 3, stageId: 2, icon: 'puzzle', title: 'อาการทางความคิด', desc: 'สมาธิสั้น การตัดสินใจช้าลง', code: 'THK202' },
+          { id: 4, stageId: 3, icon: 'clock', title: 'อาการทางการเคลื่อนไหว', desc: 'ร่างกายรู้สึกหนักอึ้ง เคลื่อนไหวช้าลง', code: 'MTR203' },
+          { id: 5, stageId: 4, icon: 'thermometer', title: 'อาการทางกาย', desc: 'อาการทางกายที่เชื่อมโยงกับสภาวะจิตใจ', code: 'SOM204' },
+          { id: 6, stageId: 5, icon: 'users', title: 'อาการทางสัมพันธภาพ', desc: 'ผลกระทบต่อคนรอบข้างและการสร้างพื้นที่ปลอดภัย', code: 'REL205' },
+          { id: 7, icon: 'trophy', title: 'GOAL: จบบทที่ 3', desc: 'ยินดีด้วย! คุณเข้าใจการรักษาและบำบัดโรคซึมเศร้าแล้ว', code: '', type: 'goal' }
         ]
       },
       4: {
         name: 'การดูแลตนเองและฟื้นฟู',
         stages: [
-          { id: 1, emoji: '🏁', title: 'START: บทนำ',             desc: 'เรียนรู้การดูแลตนเองเพื่อสุขภาพจิตที่ดีในชีวิตประจำวัน',   code: '', type: 'start' },
-          { id: 2, emoji: '🏃', title: 'การออกกำลังกาย',           desc: 'ออกกำลังกาย 30 นาทีต่อวัน ช่วยเพิ่ม Endorphin และ Serotonin', code: 'LIF301' },
-          { id: 3, emoji: '😴', title: 'การนอนหลับที่ดี',          desc: 'จัดตารางการนอนให้สม่ำเสมอ 7-9 ชั่วโมงต่อคืน',             code: 'LIF302' },
-          { id: 4, emoji: '🤝', title: 'ระบบสนับสนุนทางสังคม',    desc: 'การมีคนรับฟังและช่วยเหลือส่งผลสำคัญต่อการฟื้นฟู',          code: 'LIF303' },
-          { id: 5, emoji: '🏆', title: 'GOAL: จบบทที่ 4',          desc: 'ยินดีด้วย! คุณสำเร็จทุกบทเรียนในโปรแกรมนี้แล้ว! 🎉',      code: '', type: 'goal' }
+          { id: 1, icon: 'flag', title: 'START: บทนำ', desc: 'เรียนรู้การดูแลตนเองเพื่อสุขภาพจิตที่ดีในชีวิตประจำวัน', code: '', type: 'start' },
+          { id: 2, stageId: 1, icon: 'sprout', title: 'การรับมือภาวะสิ้นยินดี', desc: 'การฟื้นฟูความสุขในชีวิตประจำวัน', code: 'ANH301' },
+          { id: 3, stageId: 2, icon: 'heart-crack', title: 'การจัดการการปฏิเสธ', desc: 'เรียนรู้การรับมือกับการถูกปฏิเสธ', code: 'REJ302' },
+          { id: 4, stageId: 3, icon: 'dove', title: 'การปลดปล่อยเรื่องในอดีต', desc: 'จัดการกับเรื่องราวที่ยังไม่ได้รับการสะสาง', code: 'UNF303' },
+          { id: 5, stageId: 4, icon: 'waves', title: 'การกำกับอารมณ์', desc: 'เทคนิคการควบคุมและปรับสมดุลอารมณ์', code: 'EMO304' },
+          { id: 6, stageId: 5, icon: 'shield', title: 'กลยุทธ์การเผชิญปัญหา', desc: 'การสร้าง Coping strategies ที่ดี', code: 'COP305' },
+          { id: 7, stageId: 6, icon: 'handshake', title: 'การสร้างความเห็นอกเห็นใจ', desc: 'Empathy และการยอมรับตนเอง', code: 'EMP306' },
+          { id: 8, stageId: 7, icon: 'compass', title: 'การค้นหาความหมายชีวิต', desc: 'Sense of purpose และเป้าหมายชีวิต', code: 'SNS307' },
+          { id: 9, stageId: 8, icon: 'globe', title: 'เครือข่ายสนับสนุน', desc: 'Social support network', code: 'NET308' },
+          { id: 10, icon: 'trophy', title: 'GOAL: จบบทที่ 4', desc: 'ยินดีด้วย! คุณสำเร็จทุกบทเรียนในโปรแกรมนี้แล้ว!', code: '', type: 'goal' }
         ]
       }
     };
@@ -635,18 +681,38 @@
     let curChapter = 1;
     let completedIds = [];
     let curUser = null;
+    let maxUnlockedChapter = 1;
 
     async function init() {
-      curUser = await window.guard.setupProtectedRoute();
+      curUser = await setupProtectedRoute();
       if (!curUser) return;
 
+      // ── Access Gate: ต้องทำ pre-test ก่อน และต้องผ่านบทก่อนหน้า + post-test ครบก่อนถึงจะปลดล็อกบทถัดไป ──
+      const access = await checkChapterAccess(curUser.id, 4);
+      if (access.reason === 'pretest_required') {
+        window.location.replace('pretest.html');
+        return;
+      }
+      maxUnlockedChapter = access.allowed ? 4 : (access.lockedAt || 1);
+
       const p = new URLSearchParams(window.location.search);
-      curChapter = parseInt(p.get('id') || '1', 10);
+      let requested = parseInt(p.get('id') || '1', 10);
+      if (requested > maxUnlockedChapter) {
+        if (window.ui) window.ui.showToast('บทนี้ยังไม่ปลดล็อก ต้องผ่านและทำ post-test บทก่อนหน้าให้ครบก่อน', 'warning');
+        requested = maxUnlockedChapter;
+      }
+      curChapter = requested;
+
+      renderTabLocks();
 
       // Highlight correct tab
       document.querySelectorAll('.ch-tab').forEach(t => {
         t.classList.toggle('active', parseInt(t.dataset.ch) === curChapter);
       });
+
+      const url = new URL(window.location.href);
+      url.searchParams.set('id', curChapter);
+      window.history.replaceState({}, '', url);
 
       await loadProgress();
       renderMap(curChapter);
@@ -654,9 +720,19 @@
       setupTabs();
     }
 
+    function renderTabLocks() {
+      document.querySelectorAll('.ch-tab').forEach(t => {
+        const chNum = parseInt(t.dataset.ch, 10);
+        const locked = chNum > maxUnlockedChapter;
+        t.classList.toggle('tab-locked', locked);
+        t.disabled = locked;
+        t.title = locked ? 'ต้องผ่านและทำ post-test ของบทก่อนหน้าให้ครบก่อน' : '';
+      });
+    }
+
     async function loadProgress() {
       try {
-        const prog = await window.data.getUserProgress(curUser.id);
+        const prog = await getUserProgress(curUser.id);
         completedIds = prog
           .filter(x => x.completed && x.chapter_id === curChapter)
           .map(x => x.stage_id);
@@ -668,7 +744,12 @@
     function setupTabs() {
       document.querySelectorAll('.ch-tab').forEach(tab => {
         tab.addEventListener('click', async () => {
-          curChapter = parseInt(tab.dataset.ch);
+          const chNum = parseInt(tab.dataset.ch, 10);
+          if (chNum > maxUnlockedChapter) {
+            if (window.ui) window.ui.showToast('บทนี้ยังไม่ปลดล็อก ต้องผ่านและทำ post-test บทก่อนหน้าให้ครบก่อน', 'warning');
+            return;
+          }
+          curChapter = chNum;
           document.querySelectorAll('.ch-tab').forEach(t => t.classList.remove('active'));
           tab.classList.add('active');
           await loadProgress();
@@ -695,7 +776,7 @@
       document.getElementById('pr-fill').style.width = pct + '%';
 
       // Determine active stage = first uncompleted playable
-      const firstActive = playable.find(s => !completedIds.includes(s.id));
+      const firstActive = playable.find(s => !completedIds.includes(s.stageId || s.id));
 
       // Build rows of 5 nodes each (snake pattern)
       const ROW_SIZE = 5;
@@ -715,8 +796,9 @@
         rowEl.className = 'snake-row' + (isReversed ? ' reverse' : '');
 
         displayRow.forEach((stage, i) => {
+          const targetStageId = stage.stageId || stage.id;
           // Determine state
-          const isDone = stage.type === 'start' || completedIds.includes(stage.id);
+          const isDone = stage.type === 'start' || completedIds.includes(targetStageId);
           const isActive = stage === firstActive;
           const isGoal = stage.type === 'goal';
 
@@ -725,8 +807,7 @@
           if (isGoal) stateClass = isDone ? 'state-goal' : 'state-locked';
 
           const isLocked = !isDone && !isActive && !isGoal;
-          const icon = isDone && !stage.type ? '✓' : stage.emoji;
-
+          const iconName = isDone && !stage.type ? 'check' : stage.icon;
           // Node wrapper
           const nodeWrap = document.createElement('div');
           nodeWrap.className = 'stage-node-wrap';
@@ -737,7 +818,7 @@
           // Circle
           const circle = document.createElement('div');
           circle.className = 'sn-circle ' + stateClass;
-          circle.textContent = icon;
+          circle.innerHTML = svgIcon(iconName);
 
           // Glow ring for active
           if (isActive) {
@@ -750,7 +831,7 @@
           if (isDone && !stage.type) {
             const chk = document.createElement('div');
             chk.className = 'sn-check';
-            chk.textContent = '✓';
+            chk.innerHTML = svgIcon('check');
             circle.appendChild(chk);
           }
 
@@ -762,7 +843,7 @@
           // Tooltip
           const tip = document.createElement('div');
           tip.className = 'sn-tooltip';
-          tip.innerHTML = '<div class="sn-tooltip-title">' + stage.emoji + ' ' + stage.title + '</div>' +
+          tip.innerHTML = '<div class="sn-tooltip-title">' + svgIcon(stage.icon) + ' ' + stage.title + '</div>' +
             '<div class="sn-tooltip-desc">' + stage.desc + '</div>';
 
           node.append(circle, label, tip);
@@ -800,7 +881,8 @@
     // ── Modal ──────────────────────────────────────────────────────
     function openModal(stage, chId, isDone, isActive) {
       const ch = CHAPTERS[chId];
-      document.getElementById('m-icon').textContent = stage.emoji || '🎯';
+      const targetStageId = stage.stageId || stage.id;
+      document.getElementById('m-icon').innerHTML = svgIcon(stage.icon || 'target');
       document.getElementById('m-ch-name').textContent = ch.name;
       document.getElementById('m-stage-name').textContent = stage.title;
       document.getElementById('m-desc').textContent = stage.desc;
@@ -808,13 +890,13 @@
       const badge = document.getElementById('m-badge');
       if (isDone) {
         badge.className = 'modal-status-badge badge-done';
-        badge.textContent = '✅ ผ่านแล้ว';
+        badge.textContent = 'ผ่านแล้ว';
       } else if (isActive) {
         badge.className = 'modal-status-badge badge-active';
-        badge.textContent = '▶ ด่านปัจจุบัน';
+        badge.textContent = 'ด่านปัจจุบัน';
       } else {
         badge.className = 'modal-status-badge badge-locked';
-        badge.textContent = '🔁 เล่นซ้ำได้';
+        badge.textContent = 'เล่นซ้ำได้';
       }
 
       const playBtn = document.getElementById('btn-m-play');
@@ -822,12 +904,12 @@
         playBtn.style.display = 'none';
       } else if (stage.type === 'goal') {
         playBtn.style.display = '';
-        playBtn.textContent = '📝 ทำแบบทดสอบหลังเรียน';
+        playBtn.innerHTML = `${svgIcon('file-text')} ทำแบบทดสอบหลังเรียน`;
         playBtn.onclick = () => { location.href = 'posttest.html?chapter=' + chId; };
       } else {
         playBtn.style.display = '';
-        playBtn.textContent = isDone ? '🔁 เล่นซ้ำ' : '▶ เริ่มเล่น';
-        playBtn.onclick = () => { location.href = 'play.html?ch=' + chId + '&st=' + stage.id; };
+        playBtn.innerHTML = isDone ? `${svgIcon('repeat')} เล่นซ้ำ` : `${svgIcon('play')} เริ่มเล่น`;
+        playBtn.onclick = () => { location.href = '../stages/chapter' + chId + '/ch' + chId + '_st' + targetStageId + '.html'; };
       }
 
       document.getElementById('modal-overlay').classList.add('open');

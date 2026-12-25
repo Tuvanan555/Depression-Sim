@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Admin Portal | Depression Simulation</title>
+  <link rel="stylesheet" href="../style.css">
+  <link rel="stylesheet" href="./admin.css">
+  <script src="../lib/icons.js"></script>
+  <script type="module" src="./admin.js"></script>
+</head>
+<body class="admin-body">
+
+  <!-- ─── Login ─────────────────────────────────────────────── -->
+  <main id="view-login" class="adm-login" hidden>
+    <form id="login-form" class="glass-card adm-login-card" autocomplete="on">
+      <div class="adm-login-icon"><span class="icon" data-icon="shield"></span></div>
+      <h1>Admin Portal</h1>
+      <p>สำหรับผู้ดูแลระบบเท่านั้น</p>
+      <label>อีเมล
+        <input class="form-input" type="email" id="login-email" required autocomplete="username">
+      </label>
+      <label>รหัสผ่าน
+        <input class="form-input" type="password" id="login-password" required autocomplete="current-password">
+      </label>
+      <div id="login-error" class="adm-error" role="alert" hidden></div>
+      <button class="btn btn-primary" type="submit" id="login-btn">เข้าสู่ระบบ</button>
+      <a class="adm-back" href="../pages/login.html">← กลับไปหน้าผู้ใช้ทั่วไป</a>
+    </form>
+  </main>
+
+  <!-- ─── App ───────────────────────────────────────────────── -->
+  <div id="view-app" hidden>
+    <header class="adm-top glass-card">
+      <div class="adm-brand"><span class="icon" data-icon="shield"></span> Admin Portal</div>
+      <nav class="adm-tabs" role="tablist">
+        <button role="tab" class="adm-tab active" data-tab="questions"><span class="icon" data-icon="file-text"></span> คลังข้อสอบ</button>
+        <button role="tab" class="adm-tab" data-tab="users"><span class="icon" data-icon="users"></span> ผู้ใช้งาน</button>
+        <button role="tab" class="adm-tab" data-tab="alerts"><span class="icon" data-icon="alert-triangle"></span> แจ้งเตือน <span class="adm-badge red" id="alert-badge" hidden>0</span></button>
+        <button role="tab" class="adm-tab" data-tab="ai"><span class="icon" data-icon="bot"></span> การใช้ AI</button>
+      </nav>
+      <div class="adm-top-right">
+        <span id="adm-who" class="adm-who"></span>
+        <button class="btn btn-ghost btn-sm" id="btn-theme" aria-label="สลับธีม"><span class="icon" data-icon="moon"></span></button>
+        <button class="btn btn-ghost btn-sm" id="btn-logout"><span class="icon" data-icon="log-out"></span> ออกจากระบบ</button>
+      </div>
+    </header>
+
+    <main class="adm-main">
+      <!-- Questions -->
+      <section id="tab-questions" class="adm-panel">
+        <div class="adm-toolbar">
+          <select id="q-type" class="form-input">
+            <option value="">ทุกประเภท</option>
+            <option value="pre">Pre-test</option>
+            <option value="post">Post-test</option>
+          </select>
+          <select id="q-chapter" class="form-input">
+            <option value="">ทุกบท</option>
+            <option value="none">ไม่ระบุบท (Pre / สรุปรวม)</option>
+            <option value="1">บทที่ 1</option><option value="2">บทที่ 2</option>
+            <option value="3">บทที่ 3</option><option value="4">บทที่ 4</option>
+          </select>
+          <input id="q-search" class="form-input" type="search" placeholder="ค้นหาข้อความคำถาม…">
+          <button class="btn btn-primary" id="q-add"><span class="icon" data-icon="plus"></span> เพิ่มข้อสอบ</button>
+        </div>
+        <div id="q-count" class="adm-count"></div>
+        <div id="q-list" class="adm-list"></div>
+      </section>
+
+      <!-- Users -->
+      <section id="tab-users" class="adm-panel" hidden>
+        <div class="adm-toolbar">
+          <input id="u-search" class="form-input" type="search" placeholder="ค้นหาชื่อหรืออีเมล…">
+          <button class="btn btn-ghost" id="u-refresh"><span class="icon" data-icon="refresh-cw"></span> รีเฟรช</button>
+        </div>
+        <div id="u-count" class="adm-count"></div>
+        <div class="adm-table-wrap"><table class="adm-table">
+          <thead><tr><th>ผู้ใช้</th><th>อีเมล</th><th>สตรีค</th><th>เหรียญ</th><th>สมัครเมื่อ</th><th>สถานะ</th><th></th></tr></thead>
+          <tbody id="u-body"></tbody>
+        </table></div>
+      </section>
+
+      <!-- Alerts / moderation -->
+      <section id="tab-alerts" class="adm-panel" hidden>
+        <div class="adm-toolbar">
+          <label class="switch"><input type="checkbox" id="al-all"> แสดงที่จัดการแล้วด้วย</label>
+          <button class="btn btn-ghost" id="al-refresh"><span class="icon" data-icon="refresh-cw"></span> รีเฟรช</button>
+        </div>
+        <div id="al-count" class="adm-count"></div>
+        <div id="al-list" class="adm-list"></div>
+      </section>
+
+      <!-- AI usage -->
+      <section id="tab-ai" class="adm-panel" hidden>
+        <div class="adm-stats" id="ai-stats"></div>
+        <div class="adm-table-wrap"><table class="adm-table">
+          <thead><tr><th>ผู้ใช้</th><th>อีเมล</th><th class="num">ข้อความ</th><th class="num">Token รวม</th><th>ใช้ล่าสุด</th></tr></thead>
+          <tbody id="ai-body"></tbody>
+        </table></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ─── Question editor modal ─────────────────────────────── -->
+  <div class="adm-modal-backdrop" id="q-modal" hidden>
+    <form class="adm-modal glass-card" id="q-form">
+      <h3 id="q-modal-title">เพิ่มข้อสอบ</h3>
+      <div class="adm-row">
+        <label>ประเภท
+          <select id="f-type" class="form-input" required>
+            <option value="pre">Pre-test</option><option value="post">Post-test</option>
+          </select>
+        </label>
+        <label>บท
+          <select id="f-chapter" class="form-input">
+            <option value="">ไม่ระบุ (Pre / สรุปรวม)</option>
+            <option value="1">บทที่ 1</option><option value="2">บทที่ 2</option>
+            <option value="3">บทที่ 3</option><option value="4">บทที่ 4</option>
+          </select>
+        </label>
+        <label>ลำดับ
+          <input id="f-order" class="form-input" type="number" min="1" required>
+        </label>
+      </div>
+      <label>คำถาม
+        <textarea id="f-text" class="form-input" rows="3" required></textarea>
+      </label>
+      <fieldset class="adm-options">
+        <legend>ตัวเลือก (เลือกวงกลมหน้าข้อที่เป็นเฉลย)</legend>
+        <div id="f-options"></div>
+        <button type="button" class="btn btn-ghost btn-sm" id="f-add-opt"><span class="icon" data-icon="plus"></span> เพิ่มตัวเลือก</button>
+      </fieldset>
+      <label>คำอธิบายเฉลย
+        <textarea id="f-expl" class="form-input" rows="2"></textarea>
+      </label>
+      <div id="f-error" class="adm-error" role="alert" hidden></div>
+      <div class="adm-modal-actions">
+        <button type="button" class="btn btn-ghost" id="f-cancel">ยกเลิก</button>
+        <button type="submit" class="btn btn-primary" id="f-save">บันทึก</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast-container" id="toast-container"></div>
+</body>
+</html>
