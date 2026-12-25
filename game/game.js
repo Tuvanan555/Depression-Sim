@@ -1,6 +1,6 @@
 // ══════════════════════════════════════════════════════════════════
 //  เมืองหมอกเทา — เกม 3D มุมมองจากด้านบน (Three.js)
-//  URL: game/index.html?ch=1&st=1
+//  URL: game/play.html?ch=1&st=1  (ห้ามตั้งชื่อ index.html — Vercel cleanUrls จะตัดเป็น /game แล้วไฟล์ CSS/JS พาธเพี้ยน)
 // ══════════════════════════════════════════════════════════════════
 import * as THREE from 'three'
 import { getStage, CHAPTERS, PROLOGUE, STAGE_COUNT } from './stages.js'

@@ -1,3 +1,9 @@
 {
-  "cleanUrls": true
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/admin", "destination": "/admin/admin" },
+    { "source": "/admin/", "destination": "/admin/admin" },
+    { "source": "/game", "destination": "/game/play" },
+    { "source": "/game/", "destination": "/game/play" }
+  ]
 }

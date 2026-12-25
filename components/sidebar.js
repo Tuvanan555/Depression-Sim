@@ -113,7 +113,7 @@ class AppSidebar extends HTMLElement {
             </button>
             <div class="gn-drop gn-umenu glass-card" id="gn-umenu" hidden>
               <a href="${pageHref('profile.html')}" class="gn-drop-row${isActive({ file: 'profile.html' }) ? ' active" aria-current="page' : ''}">${svgIcon('user')} <span>โปรไฟล์ของฉัน</span></a>
-              <a class="gn-drop-row admin" id="gn-admin" href="${assetHref('admin/index.html')}" hidden>${svgIcon('shield')} <span>Admin Portal</span><b class="adm-count" hidden>0</b></a>
+              <a class="gn-drop-row admin" id="gn-admin" href="${assetHref('admin/admin.html')}" hidden>${svgIcon('shield')} <span>Admin Portal</span><b class="adm-count" hidden>0</b></a>
               <button class="gn-drop-row" data-action="theme">${svgIcon('moon')} <span>สลับโหมดสว่าง / มืด</span></button>
               <button class="gn-drop-row" data-action="switchview">${svgIcon('maximize')} <span>${switchLabel}</span></button>
               <div class="nav-sep" role="separator"></div>
@@ -142,7 +142,7 @@ class AppSidebar extends HTMLElement {
           <div class="nav-group" role="group" aria-label="บัญชีและการตั้งค่า">
             <div class="nav-group-label">บัญชีและการตั้งค่า</div>
             <a href="${pageHref('profile.html')}" class="more-row">${svgIcon('user')} <span>โปรไฟล์ของฉัน</span></a>
-            <a class="more-row" id="sheet-admin" href="${assetHref('admin/index.html')}" hidden>${svgIcon('shield')} <span>Admin Portal</span><b class="adm-count" hidden>0</b></a>
+            <a class="more-row" id="sheet-admin" href="${assetHref('admin/admin.html')}" hidden>${svgIcon('shield')} <span>Admin Portal</span><b class="adm-count" hidden>0</b></a>
             <button class="more-row" data-action="theme">${svgIcon('moon')} <span>สลับโหมดสว่าง / มืด</span></button>
             <button class="more-row" data-action="switchview">${svgIcon('maximize')} <span>${switchLabel}</span></button>
             <button class="more-row danger" data-action="logout">${svgIcon('log-out')} <span>ออกจากระบบ</span></button>
@@ -327,7 +327,7 @@ class AppSidebar extends HTMLElement {
 AppSidebar.prototype.startAdminAlerts = async function () {
   const sb = window.supabase
   if (!sb?.from || this._admCh) return
-  const alertsHref = assetHref('admin/index.html') + '#alerts'
+  const alertsHref = assetHref('admin/admin.html') + '#alerts'
   for (const id of ['gn-admin', 'sheet-admin']) { const a = this.querySelector('#' + id); if (a) a.href = alertsHref }
   const setCount = n => {
     this._admOpen = n
